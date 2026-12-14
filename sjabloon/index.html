@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nieuwe app</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* Pas --kleur aan naar de kleur van je tegel in apps.js */
+:root{color-scheme:light dark;--kleur:#1f6feb;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#ddd,#333);--soft:light-dark(#f4f4f4,#1c1c1c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--kleur);color:#fff;padding:max(20px,calc(env(safe-area-inset-top,0px) + 14px)) 16px 24px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
+h1{margin:0;font-size:36px;line-height:1.1}
+main{padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font:inherit;color:inherit;touch-action:manipulation}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">&#8249; Apps</a>
+  <h1>Nieuwe app</h1>
+</header>
+<main>
+  <p>Hier komt je app.</p>
+  <button type="button" id="teller">Aantal keer getikt: 0</button>
+</main>
+<script>
+{
+// Opslaan op dit toestel. Geef elke app een eigen sleutel.
+const KEY = 'nieuwe-app-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
+const store = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} };
+
+const S = Object.assign({ tikken: 0 }, load());
+const b = document.getElementById('teller');
+const render = () => { b.textContent = `Aantal keer getikt: ${S.tikken}` };
+b.addEventListener('click', () => { S.tikken++; store(S); render(); });
+render();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

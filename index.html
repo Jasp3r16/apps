@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mijn apps</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apps">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apps-180.png">
+<link rel="icon" href="icons/apps-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101012);--ink:light-dark(#121214,#f4f4f6);--mut:light-dark(#6b6b72,#a2a2aa);--line:light-dark(#d6d6dc,#3a3a42);--soft:light-dark(#f3f3f5,#1b1b1f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:max(28px,calc(env(safe-area-inset-top,0px) + 20px)) max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#dag{color:var(--mut);margin:0;font-weight:500;min-height:1.5em}
+h1{font:600 clamp(38px,9vw,52px)/1.05 "Inter Tight",Inter,system-ui,sans-serif;margin:2px 0 28px;letter-spacing:-.01em}
+</style>
+<p id="dag"></p>
+<h1>Mijn apps</h1>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 14px}
+@media(min-width:560px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:inherit;border-radius:20px}
+.app:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.ic{width:100%;max-width:76px;aspect-ratio:1;border-radius:23%;display:grid;place-items:center;overflow:hidden;color:#fff;font:600 30px/1 "Inter Tight",Inter,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -8px rgba(0,0,0,.35);transition:transform .12s}
+a.app:active .ic{transform:scale(.92)}
+.ic img{width:100%;height:100%;display:block}
+.nm{font-size:13px;font-weight:500;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.leeg .ic{background:transparent;border:2px dashed var(--line);box-shadow:none;color:var(--line);font-size:28px;font-weight:400}
+.leeg .nm{color:var(--mut)}
+</style>
+<nav id="grid" aria-label="Apps"></nav>
+
+<style>
+#info{margin:40px 0 0;color:var(--mut);font-size:14px;max-width:46ch}
+</style>
+<p id="info">Lege plekken vul je in apps.js. Hoe dat werkt staat in LEESMIJ.md.</p>
+
+</main>
+<script src="apps.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const apps=Array.isArray(self.APPS)?self.APPS:[];
+document.getElementById('grid').innerHTML=apps.map(a=>{
+  if(!a.map)return `<div class="app leeg" aria-label="Lege plek"><span class="ic">+</span><span class="nm">${esc(a.naam||'Leeg')}</span></div>`;
+  const naam=a.naam||a.map;
+  const ic=a.icoon?`<img src="${esc(a.icoon)}" alt="">`:esc(naam.trim().charAt(0).toUpperCase());
+  return `<a class="app" href="${esc(a.map)}/"><span class="ic" style="background:${esc(a.kleur||'#121214')}">${ic}</span><span class="nm">${esc(naam)}</span></a>`;
+}).join('');
+const d=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('dag').textContent=d.charAt(0).toUpperCase()+d.slice(1);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

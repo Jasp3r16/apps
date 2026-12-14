@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loempia-fietstocht</title>
+<meta name="theme-color" content="#e07a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loempia">
+<link rel="apple-touch-icon" href="../icons/loempia.png">
+<link rel="icon" href="../icons/loempia.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150c05);--ink:light-dark(#24140a,#fbf1e7);--mut:light-dark(#7a6352,#c2ab97);--line:light-dark(#f0dcc6,#3b2614);--soft:light-dark(#fff4e8,#23150a);--tint:light-dark(#fbd9b0,#5a3412);--band:light-dark(#e07a12,#7a3b08);--hot:light-dark(#d3311f,#ff6a4d)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding:clamp(20px,4vw,40px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(20px,4vw,40px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.in{max-width:760px;margin:0 auto;position:relative}
+h1,h2,.big{font-family:Fredoka,Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;overflow:hidden;padding-top:max(clamp(20px,4vw,40px),calc(env(safe-area-inset-top,0px) + 14px))}
+.roll{position:absolute;right:-30px;top:-34px;width:min(56vw,300px);opacity:.16;pointer-events:none}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 2px;color:#fff;text-decoration:none;font-weight:500;opacity:.9}
+header h1{font-size:clamp(34px,7vw,48px)}
+#sub{margin:6px 0 0;opacity:.92;font-weight:500;min-height:1.5em}
+#chips{display:flex;gap:8px;overflow-x:auto;margin-top:18px;padding-bottom:2px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;font-weight:600;display:flex;align-items:center;gap:8px;max-width:220px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{font-weight:600;opacity:.85}
+.chip[aria-current=true]{background:#fff;color:#8a4207;border-color:#fff}
+.chip.add{border-style:dashed}
+</style>
+<header class="band">
+  <div class="in">
+    <svg class="roll" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-28 100 100)" fill="#fff"><rect x="18" y="66" width="164" height="68" rx="34"/></g><g transform="rotate(-28 100 100)" style="stroke:var(--band)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M64 70c10 20 10 40 0 60M100 68c10 22 10 42 0 64M136 70c10 20 10 40 0 60"/></g></svg>
+    <a class="back" href="../">&#8249; Apps</a>
+    <h1>Loempia-fietstocht</h1>
+    <p id="sub"></p>
+    <nav id="chips" aria-label="Tenten"></nav>
+  </div>
+</header>
+
+<style>
+#ed h2{font-size:30px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;font-size:17px;padding:10px 12px}
+input{height:48px}
+textarea{min-height:88px;resize:vertical}
+.crit{list-style:none;padding:0;margin:20px 0 0}
+.crit li{padding:12px 0;border-top:1px solid var(--line)}
+.crit .hd{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:8px}
+.crit .wd{color:var(--hot);font-weight:600}
+.r{display:flex;gap:6px}
+.r button{flex:1;min-width:0;padding:0;min-height:48px;font-weight:600;font-size:17px}
+.r button.f{background:var(--tint);border-color:var(--tint)}
+.r button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.sum{display:flex;align-items:center;gap:16px;margin:8px 0 18px;padding:16px;border-radius:16px;background:var(--soft)}
+.sum .big{font-size:56px;color:var(--band)}
+.sum small{display:block;color:var(--mut);font-size:14px}
+.sum .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.sum .bar i{display:block;height:100%;background:var(--band);width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section class="band" id="ed">
+  <div class="in">
+    <h2 id="eh">Tent 1</h2>
+    <div class="fields">
+      <div><label for="tn">Naam van de tent</label><input id="tn" autocomplete="off" placeholder="Bijvoorbeeld Tentje Bram"></div>
+      <div><label for="tl">Locatie</label><input id="tl" autocomplete="off" placeholder="Straat of plek"></div>
+    </div>
+    <ul class="crit" id="crit"></ul>
+    <div class="sum">
+      <span class="big" id="av">0</span>
+      <div style="flex:1"><strong>Gemiddelde</strong><small id="avs">Nog niks gescoord</small><div class="bar"><i id="avb"></i></div></div>
+    </div>
+    <label for="nt">Notities</label>
+    <textarea id="nt" placeholder="Wat viel op?"></textarea>
+    <div class="row"><button type="button" id="del">Tent verwijderen</button></div>
+  </div>
+</section>
+
+<style>
+#st{background:var(--soft)}
+#st h2{font-size:30px;margin-bottom:12px}
+.rk{display:grid;grid-template-columns:2em minmax(0,1.3fr) minmax(0,1fr) 2.6em;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);margin-bottom:6px;padding:8px 12px;min-height:52px}
+.rk .n{font-family:Fredoka,Inter,sans-serif;font-size:20px;color:var(--mut)}
+.rk.w .n{color:var(--hot)}
+.rk .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .b{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.rk .b i{display:block;height:100%;background:var(--band)}
+.rk .s{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#none{color:var(--mut);margin:0}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#share{background:var(--band);color:#fff;border-color:var(--band);font-weight:600;flex:1 1 160px;min-height:52px}
+#copy{flex:1 1 160px;min-height:52px;font-weight:600}
+#msg{min-height:1.5em;margin:8px 0 0;color:var(--mut);font-size:14px}
+</style>
+<section class="band" id="st">
+  <div class="in">
+    <h2>Tussenstand</h2>
+    <div id="rank"></div>
+    <p id="none">Geef een tent een score, dan komt hij hier te staan.</p>
+    <div class="ex">
+      <button type="button" id="share">Deel uitslag</button>
+      <button type="button" id="copy">Kopieer uitslag</button>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding-bottom:calc(clamp(20px,4vw,40px) + env(safe-area-inset-bottom,0px))!important}
+.set{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+</style>
+<footer class="band">
+  <div class="in set">
+    <button type="button" id="undo" disabled>Ongedaan maken</button>
+    <button type="button" id="reset">Nieuwe tocht</button>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='loempia-v1';
+const CR=[
+  {k:'smaak',l:'Smaak & vulling',w:['Flauw','Matig','Oké','Lekker','Top!']},
+  {k:'knap',l:'Knapperigheid',w:['Slap','Zacht','Goed','Krokant','Perfect']},
+  {k:'saus',l:'Saus & dip',w:['Geen','Mwah','Oké','Lekker','Heerlijk']},
+  {k:'prijs',l:'Prijs-kwaliteit',w:['Duur','Matig','Oké','Goed','Top deal']},
+  {k:'vers',l:'Versheid & warmte',w:['Oud','Lauw','Oké','Warm','Vers!']},
+  {k:'plek',l:'Locatie & sfeer',w:['Slecht','Matig','Oké','Leuk','Super']},
+  {k:'tot',l:'Totaalervaring',w:['Nope','Meh','Oké','Leuk','Geweldig']}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=x=>x.toFixed(1).replace('.',',');
+const tent=()=>({name:'',loc:'',scores:{},notes:''});
+let S,hist=[];
+const armed={};
+
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.tents)&&j.tents.length)return j}catch(e){}return null}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
+const avg=t=>{const v=Object.values(t.scores);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+const label=(t,i)=>t.name.trim()||`Tent ${i+1}`;
+const ranked=()=>S.tents.map((t,i)=>({t,i,n:label(t,i),a:avg(t)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a);
+
+$('crit').innerHTML=CR.map(c=>`<li><div class="hd"><span>${esc(c.l)}</span><span class="wd" id="w-${c.k}"></span></div><div class="r">${[1,2,3,4,5].map(v=>`<button type="button" data-k="${c.k}" data-v="${v}" aria-label="${esc(c.l)}: ${v}, ${esc(c.w[v-1])}">${v}</button>`).join('')}</div></li>`).join('');
+
+function render(){
+  if(S.cur>=S.tents.length)S.cur=S.tents.length-1;
+  const t=S.tents[S.cur],r=ranked();
+  $('sub').textContent=r.length?`${r.length} ${r.length===1?'tent':'tenten'} gescoord · koploper ${r[0].n} met ${nl(r[0].a)}`:'Tik op een cijfer om te scoren';
+  $('chips').innerHTML=S.tents.map((x,i)=>{const a=avg(x);return `<button type="button" class="chip" data-i="${i}" aria-current="${i===S.cur}"><span>${esc(label(x,i))}</span>${a!==null?`<b>${nl(a)}</b>`:''}</button>`}).join('')+'<button type="button" class="chip add" id="add">+ Tent</button>';
+  $('eh').textContent=label(t,S.cur);
+  if(document.activeElement!==$('tn'))$('tn').value=t.name;
+  if(document.activeElement!==$('tl'))$('tl').value=t.loc;
+  if(document.activeElement!==$('nt'))$('nt').value=t.notes;
+  for(const c of CR){
+    const v=t.scores[c.k]||0;
+    $('w-'+c.k).textContent=v?c.w[v-1]:'';
+    for(const b of document.querySelectorAll(`.r button[data-k="${c.k}"]`)){
+      const bv=+b.dataset.v;b.setAttribute('aria-pressed',String(bv===v));b.classList.toggle('f',bv<v);
+    }
+  }
+  const a=avg(t),n=Object.keys(t.scores).length;
+  $('av').textContent=a===null?'0':nl(a);
+  $('avs').textContent=n?`${n} van de ${CR.length} punten gescoord`:'Nog niks gescoord';
+  $('avb').style.width=a===null?'0':`${a/5*100}%`;
+  $('rank').innerHTML=r.map((x,j)=>`<button type="button" class="rk${j===0?' w':''}" data-i="${x.i}"><span class="n">${j+1}</span><span class="t">${esc(x.n)}</span><span class="b"><i style="width:${x.a/5*100}%"></i></span><span class="s">${nl(x.a)}</span></button>`).join('');
+  $('none').hidden=r.length>0;
+  $('share').disabled=$('copy').disabled=!r.length;
+  $('undo').disabled=!hist.length;
+}
+
+function text(){
+  const d=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  const r=ranked(),med=['🥇','🥈','🥉'];
+  let o=`Loempia-fietstocht, ${d}\n\n`;
+  r.forEach((x,j)=>{
+    o+=`${med[j]||(j+1)+'.'} ${x.n}: ${nl(x.a)}/5\n`;
+    if(x.t.loc.trim())o+=`   ${x.t.loc.trim()}\n`;
+    if(j<3)for(const c of CR){const v=x.t.scores[c.k];if(v)o+=`   ${c.l}: ${'★'.repeat(v)}${'☆'.repeat(5-v)}\n`}
+    if(x.t.notes.trim())o+=`   ${x.t.notes.trim()}\n`;
+    o+='\n';
+  });
+  if(r[0])o+=`Winnaar: ${r[0].n}!`;
+  return o.trim();
+}
+function say(m){$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>{$('msg').textContent=''},3000)}
+function copy(){navigator.clipboard.writeText(text()).then(()=>say('Uitslag gekopieerd. Plak hem in WhatsApp of je notities.')).catch(()=>say('Kopiëren lukte niet.'))}
+function twoStep(id,ask,done){
+  const b=$(id),orig=b.textContent;
+  if(!armed[id]){armed[id]=setTimeout(()=>{armed[id]=0;b.textContent=orig},3000);b.textContent=ask;return}
+  clearTimeout(armed[id]);armed[id]=0;b.textContent=orig;done();
+}
+
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='add'){S.tents.push(tent());S.cur=S.tents.length-1;store();render();b.scrollIntoView?.({inline:'end',block:'nearest'});$('tn').focus();return}
+  S.cur=+b.dataset.i;store();render();
+});
+$('crit').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=S.tents[S.cur],k=b.dataset.k,v=+b.dataset.v;
+  if(t.scores[k]===v)delete t.scores[k];else t.scores[k]=v;
+  store();render();
+});
+$('tn').addEventListener('input',e=>{S.tents[S.cur].name=e.target.value;store();render()});
+$('tl').addEventListener('input',e=>{S.tents[S.cur].loc=e.target.value;store()});
+$('nt').addEventListener('input',e=>{S.tents[S.cur].notes=e.target.value;store()});
+$('del').addEventListener('click',()=>twoStep('del','Zeker? Tik nog eens',()=>{
+  snap();
+  if(S.tents.length>1){S.tents.splice(S.cur,1);S.cur=Math.max(0,S.cur-1)}else S.tents=[tent()];
+  store();render();
+}));
+$('rank').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  S.cur=+b.dataset.i;store();render();$('ed').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('share').addEventListener('click',()=>{
+  if(navigator.share)navigator.share({title:'Loempia-fietstocht',text:text()}).catch(()=>{});
+  else copy();
+});
+$('copy').addEventListener('click',copy);
+$('reset').addEventListener('click',()=>twoStep('reset','Alles wissen? Tik nog eens',()=>{snap();S={tents:[tent()],cur:0};store();render()}));
+$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());store();render()});
+
+S=load()||{tents:[tent()],cur:0};
+if(typeof S.cur!=='number')S.cur=0;
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
