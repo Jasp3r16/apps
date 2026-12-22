@@ -22,7 +22,7 @@ sjabloon/         startpunt voor een nieuwe app
 ## Nieuwe app toevoegen
 
 1. Kopieer de map `sjabloon` en geef hem een korte naam zonder spaties, bijvoorbeeld `darten`.
-2. Bouw de app in `darten/index.html`. Geef hem een eigen opslagsleutel (`KEY`).
+2. Bouw de app in `darten/index.html`. Geef hem een eigen opslagsleutel (`KEY`) en sla elke wijziging meteen op met `bewaar()`, dan blijft alles staan als je de pagina ververst.
 3. Vervang in `apps.js` een lege plek door:
    `{ map: 'darten', naam: 'Darten', kleur: '#1f6feb' },`
    Een icoon mag erbij met `icoon: 'icons/darten.png'` (PNG van 180x180). Zonder icoon toont de tegel de eerste letter.

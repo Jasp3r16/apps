@@ -18,11 +18,14 @@ header{background:var(--kleur);color:#fff;padding:max(20px,calc(env(safe-area-in
 h1{margin:0;font-size:36px;line-height:1.1}
 main{padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font:inherit;color:inherit;touch-action:manipulation}
+#opslag{background:#fff;color:#141414;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px;font-weight:500}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <a class="back" href="../">&#8249; Apps</a>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
   <h1>Nieuwe app</h1>
 </header>
 <main>
@@ -32,14 +35,25 @@ button{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 <script>
 {
 // Opslaan op dit toestel. Geef elke app een eigen sleutel.
+// Sla na elke wijziging op met bewaar(), ook halverwege invullen, dan overleeft alles verversen.
+// Blokkeert de browser opslaan (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
 const KEY = 'nieuwe-app-v1';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
-const store = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} };
+const W = (() => { try { const o = JSON.parse(window.name); return o && typeof o === 'object' && !Array.isArray(o) ? o : {} } catch (e) { return {} } })();
+let opslagOk = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true } catch (e) { return false } })();
+const melding = () => { document.getElementById('opslag').hidden = opslagOk };
+const haal = k => { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v) } catch (e) {} return k in W ? W[k] : null };
+const bewaar = (k, v) => {
+  W[k] = v; try { window.name = JSON.stringify(W) } catch (e) {}
+  try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { opslagOk = false }
+  melding();
+};
 
-const S = Object.assign({ tikken: 0 }, load());
+const S = Object.assign({ tikken: 0 }, haal(KEY));
 const b = document.getElementById('teller');
 const render = () => { b.textContent = `Aantal keer getikt: ${S.tikken}` };
-b.addEventListener('click', () => { S.tikken++; store(S); render(); });
+b.addEventListener('click', () => { S.tikken++; bewaar(KEY, S); render(); });
+melding();
 render();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});

@@ -45,11 +45,13 @@ header h1{font-size:clamp(34px,7vw,48px)}
 .chip b{font-weight:600;opacity:.85}
 .chip[aria-current=true]{background:#fff;color:#8a4207;border-color:#fff}
 .chip.add{border-style:dashed}
+#opslag{background:#fff;color:#24140a;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500;position:relative}
 </style>
 <header class="band">
   <div class="in">
     <svg class="roll" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-28 100 100)" fill="#fff"><rect x="18" y="66" width="164" height="68" rx="34"/></g><g transform="rotate(-28 100 100)" style="stroke:var(--band)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M64 70c10 20 10 40 0 60M100 68c10 22 10 42 0 64M136 70c10 20 10 40 0 60"/></g></svg>
     <a class="back" href="../">&#8249; Apps</a>
+    <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De scores blijven alleen bewaard zolang dit tabblad open is.</p>
     <h1>Loempia-fietstocht</h1>
     <p id="sub"></p>
     <nav id="chips" aria-label="Tenten"></nav>
@@ -140,7 +142,7 @@ footer{border-top:1px solid var(--line);padding-bottom:calc(clamp(20px,4vw,40px)
 <script>
 {
 const $=id=>document.getElementById(id);
-const KEY='loempia-v1';
+const KEY='loempia-v1',KU=KEY+'-terug';
 const CR=[
   {k:'smaak',l:'Smaak & vulling',w:['Flauw','Matig','Oké','Lekker','Top!']},
   {k:'knap',l:'Knapperigheid',w:['Slap','Zacht','Goed','Krokant','Perfect']},
@@ -155,9 +157,19 @@ const tent=()=>({name:'',loc:'',scores:{},notes:''});
 let S,hist=[];
 const armed={};
 
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.tents)&&j.tents.length)return j}catch(e){}return null}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
+// Opslag op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt
+// window.name de scores vast zolang het tabblad open blijft en verschijnt er een melding.
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+function haal(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null}
+function bewaar(k,v){
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
+  $('opslag').hidden=opslagOk;
+}
+function load(){const j=haal(KEY);return j&&Array.isArray(j.tents)&&j.tents.length?j:null}
+function store(){bewaar(KEY,S)}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();bewaar(KU,hist)}
 const avg=t=>{const v=Object.values(t.scores);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 const label=(t,i)=>t.name.trim()||`Tent ${i+1}`;
 const ranked=()=>S.tents.map((t,i)=>({t,i,n:label(t,i),a:avg(t)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a);
@@ -241,10 +253,12 @@ $('share').addEventListener('click',()=>{
 });
 $('copy').addEventListener('click',copy);
 $('reset').addEventListener('click',()=>twoStep('reset','Alles wissen? Tik nog eens',()=>{snap();S={tents:[tent()],cur:0};store();render()}));
-$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());store();render()});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());bewaar(KU,hist);store();render()});
 
 S=load()||{tents:[tent()],cur:0};
 if(typeof S.cur!=='number')S.cur=0;
+{const h=haal(KU);if(Array.isArray(h))hist=h.filter(x=>typeof x==='string').slice(-30)}
+$('opslag').hidden=opslagOk;
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }

@@ -53,11 +53,13 @@ header{background:var(--band);color:#fff;position:relative;overflow:hidden}
 #pips{display:flex;gap:4px;margin-top:22px}
 #pips i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}
 #pips i.on{background:#fff}
+#opslag{background:#fff;color:#151012;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500}
 </style>
 <header class="band">
   <div class="suit" aria-hidden="true">&#9827;&#xFE0E;</div>
   <div class="in">
     <a class="back" href="../">&#8249; Apps</a>
+    <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
     <div class="top"><h1>Klaverjassen</h1><span id="rl">Ronde 1 van 16</span></div>
     <div class="teams">
       <div class="team">
@@ -200,16 +202,26 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 <script>
 {
 const $=id=>document.getElementById(id);
-const KEY='klaverjas-v1';
+const KEY='klaverjas-v1',KD=KEY+'-invoer',KU=KEY+'-terug';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const other=t=>t==='a'?'b':'a';
 const blank=()=>({go:null,pa:'',pb:'',ra:0,rb:0,pit:false,verz:null});
 const fresh=()=>({names:['Wij','Zij'],max:16,sample:false,rounds:[]});
 let S,hist=[],ed=-1,f=blank(),armed=0,armT;
 
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.rounds))return j}catch(e){}return null}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
+// Opslag op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt
+// window.name de stand vast zolang het tabblad open blijft en verschijnt er een melding.
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+function haal(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null}
+function bewaar(k,v){
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
+  $('opslag').hidden=opslagOk;
+}
+function load(){const j=haal(KEY);return j&&Array.isArray(j.rounds)?j:null}
+function store(){bewaar(KEY,S)}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();bewaar(KU,hist)}
 const names=()=>({a:(S.names[0]||'').trim()||'Wij',b:(S.names[1]||'').trim()||'Zij'});
 
 function calc(r){
@@ -289,6 +301,7 @@ function form(){
   $('save').disabled=bad;
   $('save').textContent=ed>=0?'Wijziging opslaan':'Ronde opslaan';
   $('cancel').hidden=ed<0;$('del').hidden=ed<0;
+  bewaar(KD,{f,ed});
 }
 
 const digits=(v,n)=>v.replace(/[^0-9]/g,'').slice(0,n);
@@ -332,7 +345,7 @@ $('rows').addEventListener('click',e=>{
 });
 $('undo').addEventListener('click',()=>{
   if(!hist.length)return;
-  S=JSON.parse(hist.pop());ed=-1;f=blank();
+  S=JSON.parse(hist.pop());bewaar(KU,hist);ed=-1;f=blank();
   $('n0').value=S.names[0];$('n1').value=S.names[1];
   store();render();
 });
@@ -347,15 +360,22 @@ $('max').addEventListener('change',e=>{S.max=+e.target.value;store();render()});
 $('n0').addEventListener('input',e=>{S.names[0]=e.target.value;store();render()});
 $('n1').addEventListener('input',e=>{S.names[1]=e.target.value;store();render()});
 
-function start(d){
-  S=d&&Array.isArray(d.rounds)?d:(load()||fresh());
+function start(){
+  S=load()||fresh();
   if(S.sample){S.rounds=[];S.sample=false;store()}
   if(!Array.isArray(S.names))S.names=['Wij','Zij'];
   if(!S.max)S.max=16;
+  const h=haal(KU);if(Array.isArray(h))hist=h.filter(x=>typeof x==='string').slice(-40);
+  const d=haal(KD);
+  if(d&&d.f&&typeof d.f==='object'){
+    f=Object.assign(blank(),d.f);
+    ed=Number.isInteger(d.ed)&&d.ed>=0&&d.ed<S.rounds.length?d.ed:-1;
+  }
+  $('opslag').hidden=opslagOk;
   $('n0').value=S.names[0];$('n1').value=S.names[1];
   render();
 }
-start({});
+start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script>
