@@ -124,7 +124,7 @@ Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties 
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px). Zo is het belangrijkste getal altijd zichtbaar.
 
-Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-bar-style` op `default` en een `theme-color` die gelijk is aan `--bg` (#fff licht, #000 donker). Dit moet bij de eerste app op de iPhone getest worden.
+Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-bar-style` op `default` en een `theme-color` die gelijk is aan `--bg` (#fff licht, #000 donker). Getest op de iPhone 15 met klaverjas (december 2026): dit werkt.
 
 ## Onderdelen
 
