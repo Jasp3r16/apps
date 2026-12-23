@@ -86,10 +86,12 @@ Een status herken je nooit alleen aan kleur. Er staat altijd een woord bij, en m
 
 | Status | Vlak | Teken | Tekst |
 | --- | --- | --- | --- |
-| Nat | `--nat`, witte tekst | druppel | "Nat! … krijgt …" |
-| Gehaald | `--veld` | vinkje | "… halen het: … tegen …" |
-| Verzaakt | `--ink`, tekst `--bg` | kruis | "… verzaakt: … krijgt …" |
+| Nat | `--nat`, witte tekst | druppel | "Nat! … krijgt …" of "Nat! … krijgen …" |
+| Gehaald | `--veld` | vinkje | "… haalt het: … tegen …" of "… halen het: … tegen …" |
+| Verzaakt | `--ink`, tekst `--bg` | kruis | "… verzaakt: … krijgt …" of "… verzaken: … krijgen …" |
 | Nog niet klaar | `--veld` | geen | wat er nog moet ("Kies eerst wie er gaat.") |
+
+Het werkwoord past bij de naam: enkelvoud bij één naam, meervoud bij Wij, Zij en namen van meer mensen (zie Per app, Klaverjas).
 
 Een natte ronde in de skyline van klaverjas is gearceerd. Blauw kan daar niet: op koraalrood haalt het maar 2,3:1.
 
@@ -130,7 +132,7 @@ Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 | 44 px | kleine knoppen in een rij (+20 +50 +100 0, Pit, Verzaakt) |
 | 48 px | gewone knoppen, tenten kiezen, cijfers 1–5 |
 | 56 px | hoofdknop en invoervelden |
-| 64 px | bediening van afstand (stretch) en knoppen met twee regels tekst ("… gaan") |
+| 64 px | bediening van afstand (stretch) en knoppen met twee regels tekst ("… gaan", "… gaat") |
 
 - Geen schaduw, geen verloop, geen glas of vervaging (`box-shadow`, `gradient` en `backdrop-filter` komen niet voor).
 
@@ -162,7 +164,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |
 | Voortgang | balkjes van 6 px hoog met 4 px ertussen. Op de achtergrond vol `--ink` en leeg `--lijn`. Op het vlak zijn ze 8 px hoog, zodat de rand leesbaar blijft: vol `--op-app`, leeg een rand van 2 px (zie Kleur) |
 | Week (bolletjes) | zeven bolletjes van 14 px met 12 px ertussen, van maandag tot zondag. Gedaan is een gevuld bolletje, niet gedaan een rand van 2 px, en om vandaag staat een extra ring (2 px, 3 px ervan af) |
-| Rondes klaverjas (skyline) | zestien kolommen van 16 px breed langs een middenlijn van 1 px, verdeeld over de hele breedte. Boven de lijn wat het linkerteam kreeg, eronder wat het rechterteam kreeg. 200 punten is de volle hoogte, meer wordt afgekapt. Hoeken 3 px. Op het vlak in `--op-app`. Een natte ronde is gearceerd: schuine strepen met een rand van 1,5 px, zodat je hem zonder kleur herkent. Een ronde die nog moet komen is een kleine stip, de volgende ronde een grotere. Links ervan staat welk team boven en welk onder staat (15 px) |
+| Rondes klaverjas (skyline) | zestien kolommen van 16 px breed langs een middenlijn van 1 px, verdeeld over de hele breedte. Boven de lijn wat het linkerteam kreeg, eronder wat het rechterteam kreeg. 200 punten is de volle hoogte, meer wordt afgekapt. Hoeken 3 px. Op het vlak in `--op-app`. Een natte ronde is gearceerd: schuine strepen met een rand van 1,5 px, zodat je hem zonder kleur herkent. Een ronde die nog moet komen is een kleine stip, de volgende ronde een grotere. Links ervan staat welk team boven en welk onder staat (15 px, hoogstens 120 px breed: "Jasper en Anne" past, een langere naam krijgt puntjes) |
 | Tabel | kop van 15 px `--mut`, rijen met lijnen. Wie ging staat met een bolletje voor de score |
 
 ## Beweging
@@ -205,7 +207,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Stretch | | "Deze week" | het aantal keer deze week, ochtend en avond samen, met "keer" erachter | de week als bolletjes. Gedaan als je die dag minstens één routine deed |
 
 - Het teken staat per app in `index.html`. Een app zonder teken toont alleen zijn naam.
-- Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen.
+- Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen. Klaverjas gebruikt precies dezelfde regel (zie Per app).
 - Een lange naam wordt afgekapt met puntjes, een getal nooit.
 - Zijn er nog geen gegevens, of zijn ze kapot, dan staat er op de plek van het getal een rustige regel van 18 px: "Nog niet gespeeld", "Nog geen tent gescoord" of "Nog niet gestretcht". Heeft stretch wel oudere vinkjes maar deze week nog geen, dan staat er "0 keer" met lege bolletjes.
 - De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
@@ -217,6 +219,8 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Per app
 
 - **Klaverjas** (op tafel): het koraalrode vlak loopt van bovenaan het scherm tot onder de skyline. Daarop staan de kopregel, de namen (aantikbaar), de stand naast elkaar op 66 px, het woordlabel "… voor" en de skyline. Daaronder, op de achtergrond, staat de invoer. Pit en Verzaakt staan in de kolom van het team. Vlak, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 760, ook met een melding van twee regels en namen als "Jasper en Anne" (Ronde opslaan eindigt dan op 753 px). Bij heel lange namen (zoals 37 tekens) worden de knoppen "… gaan" en de melding hoger en zakt Ronde opslaan eronder, net als vóór Kleurvlakken.
+  - Een werkwoord bij een teamnaam past bij die naam, in de app en op het hoofdscherm. Wij en Zij, en namen van meer mensen (met "en", "&", "+" of een komma), krijgen het meervoud: "Wij gaan", "Jasper en Anne halen het: 118 tegen 44.", "Nat! Zij krijgen 162.", "Wij verzaken: Zij krijgen 182.", "Zij winnen met 1.714 tegen 1.628". Eén naam krijgt het enkelvoud: "Jasper gaat", "Anne haalt het", "Nat! Jasper krijgt 162.", "Anne verzaakt: Jasper krijgt 182.", "Jasper wint met …".
+  - Die regel (`meer()`) staat letterlijk gelijk in `index.html` en `klaverjas/index.html`, met bij beide een opmerking. Verander je hem, doe dat dan in beide.
 - **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit.
   - Op het beginscherm staan de keuze ochtend/avond, de titel, Start (omgekeerd) en de week op het lavendelblauwe vlak. De lijst met oefeningen staat eronder op de achtergrond.
   - Tijdens het oefenen en op het klaarscherm is het hele scherm het vlak, als uitzondering op "het vlak staat bovenaan". Vorige en Volgende hebben een rand, Pauze en "Terug naar het begin" zijn omgekeerd. Bij klaarzetten en wissel wordt het scherm zwart (zie Kleur en Onderdelen).

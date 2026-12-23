@@ -89,7 +89,8 @@ main{padding-top:0}
    200 punten is de volle hoogte. Een natte ronde is gearceerd, zodat je hem ook zonder kleur herkent. Een ronde die
    nog moet komen is een stip, de volgende ronde een grotere stip. */
 .sky{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;margin-top:8px}
-.sky-lab{display:flex;flex-direction:column;justify-content:space-between;max-width:72px;font-size:15px;line-height:1.2}
+/* de namen links van de skyline: tot 120 px, zodat "Jasper en Anne" past; een langere naam krijgt puntjes */
+.sky-lab{display:flex;flex-direction:column;justify-content:space-between;max-width:120px;font-size:15px;line-height:1.2}
 .sky-lab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sky-rij{position:relative;display:flex;justify-content:space-between;gap:2px;height:56px}
 .sky-rij::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:currentColor}
@@ -202,8 +203,8 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <h2 id="eh" class="vh">Ronde 1</h2>
     <div class="seg" id="seg" role="group" aria-label="Wie gaat er?">
       <i class="vak"></i><i class="vak"></i>
-      <button type="button" id="goA" aria-pressed="false"><span data-nm="a">Wij</span> gaan</button>
-      <button type="button" id="goB" aria-pressed="false"><span data-nm="b">Zij</span> gaan</button>
+      <button type="button" id="goA" aria-pressed="false">Wij gaan</button>
+      <button type="button" id="goB" aria-pressed="false">Zij gaan</button>
     </div>
     <div class="twee">
       <div class="kol" role="group" id="ka">
@@ -284,6 +285,12 @@ function load(){const j=haal(KEY);return j&&Array.isArray(j.rounds)?j:null}
 function store(){bewaar(KEY,S)}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();bewaar(KU,hist)}
 const names=()=>({a:(S.names[0]||'').trim()||'Wij',b:(S.names[1]||'').trim()||'Zij'});
+// Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: gaan, halen, krijgen, verzaken, winnen.
+// Eén naam krijgt het enkelvoud: gaat, haalt, krijgt, verzaakt, wint.
+// LET OP: meer() staat letterlijk ook in het hoofdscherm (index.html, GETAL.klaverjas). Houd beide precies gelijk,
+// anders zegt het hoofdscherm "Jasper wint" en de app "Jasper winnen".
+const meer=s=>/^(wij|zij)$/i.test(s)||/ en |&|\+|,/i.test(s);
+const ww=(s,een,veel)=>meer(s)?veel:een; // het werkwoord dat bij de naam past, bijv. ww('Jasper','wint','winnen')
 
 // Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
 function rol(el, tekst) {
@@ -341,7 +348,7 @@ function render(){
   }).join('');
   if(nieuw>=0&&!rust.matches)$('verloop').children[nieuw]?.querySelectorAll('b').forEach(b=>b.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'}));
   nieuw=-1;
-  for(const el of document.querySelectorAll('[data-nm]'))el.textContent=nm[el.dataset.nm];
+  $('goA').textContent=`${nm.a} ${ww(nm.a,'gaat','gaan')}`;$('goB').textContent=`${nm.b} ${ww(nm.b,'gaat','gaan')}`;
   $('h0').textContent=nm.a;$('h1').textContent=nm.b;
   $('rows').innerHTML=S.rounds.map((r,i)=>{
     const c=res[i];
@@ -356,7 +363,7 @@ function render(){
   $('empty').hidden=n>0;$('note').hidden=!S.sample;
   const showEnd=done&&ed<0;
   $('entry').hidden=showEnd;$('end').hidden=!showEnd;
-  if(showEnd)$('win').textContent=ta===tb?`Gelijkspel: ${fmt(ta)} tegen ${fmt(tb)}`:`${ta>tb?nm.a:nm.b} wint met ${fmt(Math.max(ta,tb))} tegen ${fmt(Math.min(ta,tb))}`;
+  if(showEnd)$('win').textContent=ta===tb?`Gelijkspel: ${fmt(ta)} tegen ${fmt(tb)}`:`${ta>tb?nm.a:nm.b} ${ww(ta>tb?nm.a:nm.b,'wint','winnen')} met ${fmt(Math.max(ta,tb))} tegen ${fmt(Math.min(ta,tb))}`;
   $('undo').disabled=!hist.length;
   $('max').value=String(S.max);
   form();
@@ -385,18 +392,18 @@ function form(){
   }
   $('vA').setAttribute('aria-pressed',String(f.verz==='a'));
   $('vB').setAttribute('aria-pressed',String(f.verz==='b'));
-  $('vA').setAttribute('aria-label',`${nm.a} verzaakt`);$('vB').setAttribute('aria-label',`${nm.b} verzaakt`);
+  $('vA').setAttribute('aria-label',`${nm.a} ${ww(nm.a,'verzaakt','verzaken')}`);$('vB').setAttribute('aria-label',`${nm.b} ${ww(nm.b,'verzaakt','verzaken')}`);
   let msg,bad=true,cls='';
   const ok=pa!==null&&pb!==null&&pa+pb===162;
   if(f.verz){
     const w=other(f.verz),t=162+(+f.ra||0)+(+f.rb||0);
-    msg=esc(`${nm[f.verz]} verzaakt: ${nm[w]} krijgt ${t}.`);bad=false;cls='verz';
+    msg=esc(`${nm[f.verz]} ${ww(nm[f.verz],'verzaakt','verzaken')}: ${nm[w]} ${ww(nm[w],'krijgt','krijgen')} ${t}.`);bad=false;cls='verz';
   }else if(!f.go){msg='Kies eerst wie er gaat.'}
   else if(!ok){msg=pa!==null&&pb!==null?`Samen moet het 162 zijn, nu ${pa+pb}.`:'Vul de punten van één team in, de rest rekent zichzelf uit.'}
   else{
     const c=calc(f),o=other(f.go);bad=false;
-    if(c.nat){msg=`<b>Nat!</b> ${esc(nm[o])} krijgt ${c[o]}.`;cls='nat'}
-    else{msg=esc(`${nm[f.go]} halen het: ${c[f.go]} tegen ${c[o]}.`);cls='ok'}
+    if(c.nat){msg=`<b>Nat!</b> ${esc(nm[o])} ${ww(nm[o],'krijgt','krijgen')} ${c[o]}.`;cls='nat'}
+    else{msg=esc(`${nm[f.go]} ${ww(nm[f.go],'haalt','halen')} het: ${c[f.go]} tegen ${c[o]}.`);cls='ok'}
     if(c.pit)msg+=esc(` Pit voor ${nm[c.pit]}.`);
   }
   const pv=$('pv'),tx=pv.querySelector('.tx');

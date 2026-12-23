@@ -158,6 +158,8 @@ const GETAL={
     rounds.map(r=>{const c=calc(r);ta+=c.a;tb+=c.b;return c});
     const nm={a:(names[0]||'').trim()||'Wij',b:(names[1]||'').trim()||'Zij'};
     // Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen.
+    // LET OP: meer() staat letterlijk ook in klaverjas/index.html (voor gaan, halen, krijgen, verzaken en winnen).
+    // Houd beide precies gelijk, anders zegt het hoofdscherm "Jasper wint" en de app "Jasper winnen".
     const meer=s=>/^(wij|zij)$/i.test(s)||/ en |&|\+|,/i.test(s);
     const d=ta-tb,klaar=n>=max,w=d>0?nm.a:nm.b;
     const zin=!d?{tekst:klaar?'Gelijkspel':'Gelijke stand'}
