@@ -31,9 +31,9 @@ Lettergroottes komen alleen uit deze reeks. Eén scherm gebruikt er hoogstens vi
 | Maat | Waarvoor |
 | --- | --- |
 | 15 px | labels boven een getal, uitleg, kleine knoppen (+20, Pit), lijstdetails |
-| 18 px | lopende tekst, knoppen, namen in rijen |
-| 24 px | koppen (Ronde 14, naam van de oefening, naam van de tent), getallen in de balk bovenin |
-| 44 px | titel en getallen op het hoofdscherm |
+| 18 px | lopende tekst, knoppen, namen in rijen, uitleg bij een oefening van stretch (die lees je van wat verder af bij het klaarzetten) |
+| 24 px | koppen (Ronde 14, naam van de tent), getallen in de balk bovenin |
+| 44 px | titel en getallen op het hoofdscherm, titel van een app, naam en kant van de oefening bij stretch (op 2 meter leesbaar) |
 | 66 px | twee getallen naast elkaar (stand bij klaverjas) |
 | 152 px | het ene grote getal van een scherm (timer, gemiddelde) |
 
@@ -61,6 +61,8 @@ Elke app heeft één eigen kleur `--app` met een tekstkleur `--op-app`. Dat is d
 | Klaverjas | #b3122d | wit | 6,9:1 | |
 | Loempia | #f0901f (tegel #e07a12) | zwart | 8,7:1 | #fbd9b0 licht, #5a3412 donker |
 | Stretch | #17684f | wit | 6,7:1 | |
+
+Stretch heeft daarnaast `--vlak`: het vlak achter de timer bij klaarzetten en wissel. In licht is dat #000 (`--ink`), in donker #17684f (`--app`), want een wit vlak is 's avonds te fel. De tekst erop is in beide wit (21:1 en 6,7:1). In donker haalt het groene vlak 3,1:1 tegen de zwarte achtergrond.
 
 Voortgang heeft een eigen kleur `--voortgang`, want een balk moet minstens 3:1 halen tegen de lege balk (`--lijn`), ook in donker. Met `--app` lukt dat niet overal, en `--app` lichter maken zou het contrast van de hoofdknop breken.
 
@@ -118,7 +120,7 @@ Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties 
 ## Opbouw van een scherm
 
 1. **Kopregel.** Links `‹ Apps` (18 px, terug naar het hoofdscherm), rechts één regel context in 15 px `--mut` (bijvoorbeeld "Ronde 14 van 16"). Er is geen gekleurde kopbalk.
-2. **Het grote getal.** Een label van 15 px `--mut` staat erboven, het getal eronder, zonder kader. Twee getallen naast elkaar staan links en rechts uitgelijnd, met een dunne lijn ertussen.
+2. **Het grote getal.** Een label van 15 px `--mut` staat erboven, het getal eronder, zonder kader. Twee getallen naast elkaar staan links en rechts uitgelijnd, met een dunne lijn ertussen. Eén uitzondering: de timer van stretch staat bij klaarzetten en wissel in een vol vlak (zie Onderdelen).
 3. **Invoer of uitleg.** In rijen, met de hoofdknop over de volle breedte onderaan.
 4. **Lijsten.** Rijen met lijnen ertussen, van dichtbij te lezen.
 
@@ -133,6 +135,7 @@ Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-b
 | Groot getal | klasse `getal`: 650, breedte 85%, -0,02 em, regelafstand 1 |
 | Rollend getal | elk cijfer schuift naar zijn nieuwe waarde (functie `rol()` in het sjabloon). Alleen voor scores: de stand, het gemiddelde, een teller. Het element krijgt `role="img"` en een `aria-label` met de waarde, zodat VoiceOver het getal voorleest. De cijferstroken zelf zijn `aria-hidden` |
 | Timer | gewone tekst: het cijfer springt elke seconde naar de nieuwe waarde en rolt niet. Houdt `role="timer"` |
+| Klaarzetvlak (stretch) | bij klaarzetten en wissel staat de timer in een vol vlak `--vlak` met witte cijfers, en het woord "Maak je klaar" of "Wissel" (15 px, 600) naast de cijfers op hun onderlijn. Bij bezig is er geen vlak. Zo zie je van afstand, ook zonder kleur, of je je klaarmaakt of bezig bent. Het vlak loopt 8 px de marge in, zodat de cijfers recht onder de naam staan. Met of zonder vlak blijft alles even groot, zodat er niets verspringt |
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
@@ -173,6 +176,12 @@ Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-b
 
 - **Klaverjas** (op tafel): de stand staat naast elkaar op 66 px, met daaronder de rondebalkjes en dan de invoer. Pit en Verzaakt staan in de kolom van het team. Stand, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 852.
 - **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit.
+  - Naam (600) en kant (400) van de oefening staan op 44 px, zodat ze op 2 meter leesbaar zijn. Op die regel van de kant komt ook "Nu achteruit" bij de armcirkels. Een lange naam of kant loopt door op twee regels.
+  - Heeft een oefening geen kant, dan krijgt het figuurtje die ruimte. Heeft ze halverwege een wissel (armcirkels), dan staat de regel er vanaf het begin, zodat er halverwege niets verspringt.
+  - "Oefening 2 van 8" staat niet in beeld (de balk bovenin toont dat al), wel in de tekst voor VoiceOver.
+  - De kopregel heeft links `‹ Stop` en rechts `Geluid aan`/`Geluid uit`.
+  - Op 393 × 760 (de iPhone 15 zonder statusbalk en thuisbalk) is het vlak van het figuurtje minstens 150 px hoog.
+  - Liggend (de telefoon ligt plat en kan draaien) staan naam en kant links met het figuurtje eronder, en timer en knoppen rechts. De uitleg valt dan weg. Mooi hoeft het liggend niet te zijn, maar timer, naam en de drie knoppen blijven zichtbaar zonder scrollen.
 - **Loempia** (buiten, in de zon): het gemiddelde op 152 px boven de zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1.
 
 ## Offline

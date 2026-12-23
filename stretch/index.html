@@ -3,150 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17684f">
+<title>Stretch</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Stretch">
 <link rel="apple-touch-icon" href="../icons/stretch.png">
 <link rel="icon" href="../icons/stretch.png">
-<title>Stretch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1412);--ink:light-dark(#111715,#eef5f2);--mut:light-dark(#5b6a65,#a3b4ae);--line:light-dark(#dbe4e0,#26352f);--soft:light-dark(#f0f5f3,#16211d);--groen:light-dark(#17684f,#1d7d60);--band:light-dark(#17684f,#0f4636);--ver:light-dark(#a9bcb5,#4c625a)}
+/* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,.tijd{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0}
-button{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 16px;font-weight:500;touch-action:manipulation;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.vol{background:var(--groen);border-color:var(--groen);color:#fff;font-weight:600}
-.in{max-width:640px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1,h2{font-size:24px;font-weight:600;line-height:1.15}
 [hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer),background-color 240ms var(--veer),color 240ms var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hoofd{width:100%;min-height:56px;background:var(--app);color:var(--op-app);font-weight:600}
+.hoofd:disabled{background:var(--veld);color:var(--mut)}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{flex:none;display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.kop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opslag{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--veld);font-size:15px}
+/* Groot getal: iets smaller gezet, zodat het groter kan. Met de klasse rol schuiven de cijfers naar hun nieuwe waarde:
+   alleen voor scores. Een timer is gewone tekst en springt. */
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+.rol{display:flex}
+.rol .c{display:block;height:1em;overflow:hidden}
+.rol .sep{overflow:visible}
+.rol .band{display:block;transform:translateY(calc(var(--d,0) * -1em));transition:transform var(--rustig) var(--veer)}
+.rol .band>span{display:block;height:1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Stretch ---------- */
+:root{--app:#17684f;--op-app:#fff;--voortgang:light-dark(#17684f,#36a682);
+  --ver:light-dark(#bdbdbd,#5c5c5c);
+  /* vlak achter de timer bij klaarzetten en wissel: in licht zwart, in donker de appkleur (wit is 's avonds te fel); tekst wit */
+  --vlak:light-dark(#000,#17684f)}
 /* alleen voor VoiceOver; koppen krijgen focus bij een schermwissel, zonder rand */
-.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [tabindex="-1"]:focus{outline:none}
-/* klok en batterij zijn wit (black-translucent): in lichte modus een strook in de kopkleur erachter, zodat ze leesbaar blijven */
-@media (prefers-color-scheme:light){body::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--band);pointer-events:none}}
+.kop button{min-height:44px;padding:0;background:none;border-radius:0}
 
 /* figuurtjes */
 .fig{display:block;width:100%;height:100%}
 .fig path,.fig line{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor}
 .fig .v{stroke:var(--ver)}
 .fig circle{fill:currentColor}
-.fig .g{stroke:var(--line);stroke-width:3}
+.fig .g{stroke:var(--lijn);stroke-width:3}
 
-/* begin */
-header{background:var(--band);color:#fff;padding:max(16px,calc(env(safe-area-inset-top,0px) + 8px)) 0 28px}
-.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
-header .back:focus-visible,header button:focus-visible{outline-color:#fff}
-#opslag{background:#fff;color:#111715;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500}
-.keus{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.22);margin:4px 0 20px}
-.keus button{min-height:44px;border-radius:10px;border-color:transparent;background:transparent;color:#fff}
-.keus button[aria-pressed=true]{background:#fff;color:#0f4636;font-weight:600}
-h1{font-size:clamp(36px,9vw,48px);margin-top:4px}
-#duur{margin:8px 0 22px;opacity:.9}
-header .knoppen{display:flex;flex-direction:column;gap:10px}
-#start{background:#fff;color:#0f4636;border-color:#fff;min-height:58px;font-size:18px;font-weight:600}
-#opnieuw{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
-#week{padding-top:24px}
-.dagen{display:grid;grid-template-columns:auto repeat(7,1fr);gap:8px 5px;align-items:center;justify-items:center;font-size:13px;color:var(--mut)}
-.dagen .r{justify-self:start;padding-right:6px;font-size:14px;color:var(--ink)}
-.dagen b{display:grid;place-items:center;width:100%;max-width:34px;aspect-ratio:1;border-radius:50%;background:var(--soft);font-weight:600;font-size:15px;color:transparent}
-.dagen .ja{background:var(--groen);color:#fff}
+/* begin: keuze ochtend/avond, titel, start, de week en de oefeningen */
+.seg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.seg>*{grid-row:1}
+.seg .vak{border-radius:12px;background:var(--veld)}
+.seg .vak:first-child,.seg button:first-of-type{grid-column:1}
+.seg .vak+.vak,.seg button+button{grid-column:2}
+/* het zwarte blok schuift naar de gekozen routine; de knoppen zelf zijn doorzichtig */
+.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(50% - 4px);border-radius:12px;background:var(--ink);
+  transform:translateX(calc(var(--pos,0) * (100% + 8px)));transition:transform var(--rustig) var(--veer)}
+.seg.direct::before{transition:none}
+.seg button,.seg button[aria-pressed=true]{position:relative;background:transparent}
+.seg button[aria-pressed=true]{color:var(--bg);font-weight:600;transition-delay:120ms}
+#titel{font-size:44px;margin-top:24px}
+#duur{margin-top:8px}
+#start{margin-top:24px}
+#opnieuw{margin-top:8px}
+#week{margin-top:32px}
+.dagen{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:8px 4px;align-items:center;justify-items:center;font-size:15px;color:var(--mut)}
+.dagen .r{justify-self:start;padding-right:8px;color:var(--ink)}
 .dagen .nu:not(b){color:var(--ink);font-weight:600}
-.dagen b.nu:not(.ja){box-shadow:inset 0 0 0 2px var(--groen)}
-#telt{margin:12px 0 0;color:var(--mut);font-size:15px}
-#lijst{list-style:none;padding:0;margin:24px 0 0}
-#lijst li{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+/* gedaan: vol bolletje met een vinkje; vandaag: een rand eromheen */
+.dagen b{display:grid;place-items:center;width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;background:var(--lijn)}
+.dagen b.ja{background:var(--voortgang);color:var(--bg)}
+.dagen b.nu{outline:2px solid var(--ink);outline-offset:2px}
+.dagen svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#telt{margin-top:12px}
+#lijst{list-style:none;padding:0;margin:32px 0 0}
+#lijst li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--lijn)}
+#lijst li:last-child{border-bottom:1px solid var(--lijn)}
 #lijst .p{height:68px}
-#lijst strong{font-weight:600;display:block;line-height:1.3}
-#lijst small{font-size:14px;color:var(--mut);display:block;line-height:1.4;margin-top:2px}
-#lijst time{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
-.noot{font-size:14px;color:var(--mut);margin:8px 0 0;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+#lijst strong{display:block;font-weight:600;line-height:1.3}
+#lijst small{display:block;font-size:15px;color:var(--mut);margin-top:4px}
+#lijst time{font-size:15px;color:var(--mut)}
+#noot{margin-top:16px}
 
-/* bezig */
-#bezig{min-height:100dvh;display:flex;flex-direction:column;padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-#balk{display:flex;gap:4px}
-#balk i{flex:1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
-#balk i::after{content:"";display:block;height:100%;width:100%;background:var(--groen);transform-origin:left;transform:scaleX(var(--v,0))}
-.boven{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.boven button{background:none;border-color:transparent;padding:0 4px;color:var(--mut)}
-#beeld{flex:1 1 180px;min-height:130px;max-height:340px;margin:4px 0}
-#bezig.klaarzet #beeld{opacity:.55}
-#fase{margin:0;font-weight:600;color:light-dark(#17684f,#5fc7a4);min-height:1.5em}
-#naam{font-size:clamp(27px,7.4vw,38px)}
-.tijd{font-size:clamp(76px,24vw,120px);font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 4px}
-#tip{margin:0;min-height:4.5em;max-width:46ch}
-#straks{margin:6px 0 14px;color:var(--mut);font-size:15px;min-height:1.5em}
-.bed{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}
-.bed button{min-height:58px;padding:0 6px}
+/* bezig: de telefoon ligt op de grond. Naam, kant en timer zijn op 2 meter leesbaar; het figuurtje krijgt de rest.
+   Het scherm scrolt nooit: het figuurtje krimpt als de tekst meer ruimte nodig heeft. */
+#bezig{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#balk{display:flex;gap:4px;margin-top:4px}
+#balk i{flex:1;height:6px;border-radius:3px;background:var(--lijn);overflow:hidden}
+#balk i::after{content:"";display:block;height:100%;background:var(--voortgang);transform-origin:left;transform:scaleX(var(--v,0))}
+#bezig .kop{margin-top:4px}
+#geluid{color:var(--mut)}
+#beeld{position:relative;flex:1 1 0;min-height:0;margin-top:8px;transition:opacity var(--rustig) var(--veer)}
+#beeld .fig{position:absolute;inset:0}
+.klaarzet #beeld{opacity:.55}
+#naam{font-size:44px;margin-top:8px;overflow-wrap:anywhere}
+/* de regel van de kant: ook voor "Nu achteruit". Zonder kant krijgt het figuurtje de ruimte,
+   maar bij een oefening met een wissel halverwege staat de regel er vanaf het begin, zodat er niets verspringt. */
+#kant{font-size:44px;line-height:1.15;min-height:1.15em;overflow-wrap:anywhere}
+#bezig:not(.metkant) #kant{display:none}
+/* de timer; bij klaarzetten en wissel in een vol vlak met het woord ernaast. Het vlak loopt 8 px de marge in,
+   zodat de cijfers recht onder de naam staan. Ook zonder vlak blijft de ruimte gelijk: er verspringt niets. */
+#vlak{display:flex;align-items:flex-end;align-items:last baseline;gap:8px;margin:8px -8px 0;padding:12px 8px;border-radius:12px;
+  transition:background-color 240ms var(--veer),color 240ms var(--veer)}
+.klaarzet #vlak{background:var(--vlak);color:#fff}
+.tijd{flex:none;font-size:152px;text-box:trim-both cap alphabetic}
+@supports not (text-box:trim-both cap alphabetic){.tijd{margin:-.115em 0 -.155em}}
+/* het woord staat op de onderlijn van de cijfers en mag het vlak niet hoger maken, anders verspringt er iets */
+#woord{flex:1 1 0;font-size:15px;font-weight:600;line-height:1.25;text-box:trim-end text alphabetic}
+#tip{margin-top:12px;color:var(--mut)}
+#straks{margin-top:4px}
+.bed{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin-top:16px}
+.bed button{min-height:64px;padding:0 4px}
+
+/* liggend: hoeft niet mooi, maar naam, kant, timer en de drie knoppen blijven zichtbaar zonder scrollen */
+@media (orientation:landscape) and (max-height:500px){
+  #bezig{display:grid;height:100dvh;min-height:0;max-width:none;column-gap:24px;
+    grid-template-columns:minmax(0,1fr) 336px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"balk balk" "kop kop" "naam vlak" "kant vlak" "beeld vlak" "beeld bed"}
+  #balk{grid-area:balk}
+  #bezig .kop{grid-area:kop}
+  #naam{grid-area:naam;margin-top:0}
+  #kant{grid-area:kant}
+  #beeld{grid-area:beeld}
+  #vlak{grid-area:vlak;align-self:start}
+  .bed{grid-area:bed}
+  #tip,#straks{display:none}
+}
 
 /* klaar */
-#klaar{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-#klaar .p{height:210px}
-#klaar h2{font-size:clamp(36px,9vw,48px);margin-top:16px}
-#klaar p{color:var(--mut);margin:8px 0 24px}
-@media (max-width:350px){.bed{grid-template-columns:repeat(3,1fr)}.bed button{padding:0 2px;font-size:15px}}
-@media (max-height:620px){#beeld{min-height:90px;flex-basis:90px}.tijd{font-size:64px;margin:4px 0}#straks{margin-bottom:8px}}
-@media (max-height:520px) and (orientation:landscape){#beeld{min-height:90px}.tijd{font-size:56px}#tip{min-height:0}}
+#kfig{height:200px}
+#kkop{font-size:44px;margin-top:24px}
+#ktekst{margin-top:8px}
+.midden{margin:auto 0;padding:24px 0}
 </style>
 </head>
 <body>
 
-<div id="begin">
-  <header><div class="in">
-    <a class="back" href="../">&#8249; Apps</a>
-    <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
-    <div class="keus" role="group" aria-label="Kies je routine">
-      <button type="button" data-r="ochtend">Ochtend</button>
-      <button type="button" data-r="avond">Avond</button>
-    </div>
-    <h1 id="titel"></h1>
-    <p id="duur"></p>
-    <div class="knoppen">
-      <button type="button" id="start">Start</button>
-      <button type="button" id="opnieuw" hidden>Begin opnieuw</button>
-    </div>
-  </div></header>
-  <main class="in">
-    <section id="week" aria-label="Deze week">
-      <div class="dagen" id="dagen"></div>
-      <p id="telt"></p>
-    </section>
-    <ol id="lijst"></ol>
-    <p class="noot" id="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
-  </main>
-</div>
+<main id="begin">
+  <div class="kop"><a href="../">&#8249; Apps</a></div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
+  <div class="seg keus" id="keus" role="group" aria-label="Kies je routine">
+    <i class="vak"></i><i class="vak"></i>
+    <button type="button" data-r="ochtend">Ochtend</button>
+    <button type="button" data-r="avond">Avond</button>
+  </div>
+  <h1 id="titel"></h1>
+  <p id="duur" class="mut"></p>
+  <button type="button" class="hoofd" id="start">Start</button>
+  <button type="button" id="opnieuw" hidden>Begin opnieuw</button>
+  <section id="week" aria-label="Deze week">
+    <div class="dagen" id="dagen"></div>
+    <p id="telt" class="klein mut"></p>
+  </section>
+  <ol id="lijst"></ol>
+  <p class="klein mut" id="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
+</main>
 
-<div id="bezig" class="in" hidden>
+<main id="bezig" hidden>
   <div id="balk" aria-hidden="true"></div>
-  <div class="boven">
+  <div class="kop">
     <button type="button" id="stop">&#8249; Stop</button>
     <button type="button" id="geluid"></button>
   </div>
   <div id="beeld"></div>
-  <p id="fase"></p>
-  <p id="sr" class="sr" aria-live="polite"></p>
+  <p id="sr" class="vh" aria-live="polite"></p>
   <h2 id="naam" tabindex="-1"></h2>
-  <div class="tijd" id="tijd" role="timer"></div>
+  <p id="kant"></p>
+  <div id="vlak">
+    <div class="tijd getal" id="tijd" role="timer"></div>
+    <span id="woord"></span>
+  </div>
   <p id="tip"></p>
-  <p id="straks"></p>
+  <p id="straks" class="klein mut"></p>
   <div class="bed">
     <button type="button" id="vorige">Vorige</button>
-    <button type="button" id="pauze" class="vol">Pauze</button>
+    <button type="button" id="pauze" class="hoofd">Pauze</button>
     <button type="button" id="volgende">Volgende</button>
   </div>
-</div>
+</main>
 
-<div id="klaar" class="in" hidden>
-  <div class="p" id="kfig"></div>
-  <h2 id="kkop" tabindex="-1"></h2>
-  <p id="ktekst"></p>
-  <button type="button" class="vol" id="terug">Terug naar het begin</button>
-</div>
+<main id="klaar" hidden>
+  <div class="kop"><a href="../">&#8249; Apps</a></div>
+  <div class="midden">
+    <div id="kfig"></div>
+    <h2 id="kkop" tabindex="-1"></h2>
+    <p id="ktekst" class="mut"></p>
+  </div>
+  <button type="button" class="hoofd" id="terug">Terug naar het begin</button>
+</main>
 
 <script>
 {
@@ -349,18 +422,22 @@ const dezeWeek = r => week().filter(d => gedaan(r).includes(d)).length;
 const klok = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // ---------- Schermen ----------
+const VINK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>';
+let eersteKeer = true; // bij het openen schuift het blok van ochtend/avond niet, het staat meteen goed
 function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; scrollTo(0, 0) }
 function begin(focus) {
   toon('begin'); melding();
   const q = S.sessie && S.sessie.r === R, X = ROUTINES[R];
   document.querySelectorAll('.keus button').forEach(k => k.setAttribute('aria-pressed', k.dataset.r === R));
+  const keus = $('keus'); keus.classList.toggle('direct', eersteKeer); keus.style.setProperty('--pos', R === 'avond' ? 1 : 0);
+  if (eersteKeer) { keus.offsetWidth; keus.classList.remove('direct'); eersteKeer = false }
   $('titel').textContent = X.titel;
   $('duur').textContent = `${OEF.length} oefeningen, ${klok(TOTAAL)} minuten, geen spullen nodig`;
   $('start').textContent = q ? `Ga verder bij ${STAP[S.sessie.n].o.naam}` : 'Start';
   $('opnieuw').hidden = !q;
   const nu = iso(new Date()), L = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], D = week();
   $('dagen').innerHTML = '<span></span>' + L.map((l, i) => `<span${D[i] === nu ? ' class="nu"' : ''}>${l}</span>`).join('')
-    + [['ochtend', 'Ochtend'], ['avond', 'Avond']].map(([r, t]) => `<span class="r">${t}</span>` + D.map((d, i) => { const ja = gedaan(r).includes(d); return `<b class="${ja ? 'ja' : ''}${d === nu ? ' nu' : ''}" role="img" aria-label="${t} ${L[i]}: ${ja ? 'gedaan' : 'niet gedaan'}">✓</b>` }).join('')).join('');
+    + [['ochtend', 'Ochtend'], ['avond', 'Avond']].map(([r, t]) => `<span class="r">${t}</span>` + D.map((d, i) => { const ja = gedaan(r).includes(d); return `<b class="${ja ? 'ja' : ''}${d === nu ? ' nu' : ''}" role="img" aria-label="${t} ${L[i]}: ${ja ? 'gedaan' : 'niet gedaan'}">${ja ? VINK : ''}</b>` }).join('')).join('');
   const tot = S.dagen.length + S.avond.length, w = dezeWeek('ochtend') + dezeWeek('avond');
   $('telt').textContent = tot ? `${w} keer deze week, ${tot} keer in totaal` : 'Je eerste vinkje komt hier na de laatste oefening.';
   $('lijst').innerHTML = OEF.map(o => `<li><div class="p">${teken(o, stil(o))}</div><div><strong>${o.naam}</strong><small>${o.tip}</small></div><time>${o.kanten ? '2 × ' : ''}${klok(o.duur)}</time></li>`).join('');
@@ -369,7 +446,7 @@ function begin(focus) {
   if (focus) $(focus).focus();
 }
 
-let n = 0, eind = 0, rest = 0, loopt = false, vorigeSec = -1, fig0 = 0, stil0 = 0, raf = 0, tik = 0, gemeld = -1;
+let n = 0, eind = 0, rest = 0, loopt = false, vorigeSec = -1, fig0 = 0, stil0 = 0, raf = 0, tik = 0, gemeld = -1, faseNu = '';
 const over = () => loopt ? Math.max(0, (eind - performance.now()) / 1000) : rest;
 // Volgende ronde: elk frame als het figuurtje beweegt. Staat het stil (klaarzetten, beweging verminderen),
 // dan is één tik net na elke hele seconde genoeg voor de timer en de piepjes.
@@ -382,6 +459,7 @@ function stap(nr, r) {
   n = nr; rest = r === undefined ? STAP[n].duur : r; eind = performance.now() + rest * 1000; vorigeSec = -1; fig0 = stil0 = performance.now();
   const s = STAP[n], w = STAP.slice(n + 1).find(x => x.i !== s.i);
   $('bezig').classList.toggle('klaarzet', s.klaar);
+  $('bezig').classList.toggle('metkant', !!(s.o.kanten || s.o.wissel));
   $('naam').textContent = s.o.naam;
   $('tip').textContent = s.o.tip;
   $('straks').textContent = w ? `Straks: ${w.o.naam}` : 'Dit is de laatste';
@@ -390,8 +468,12 @@ function stap(nr, r) {
 function fase() {
   const s = STAP[n], half = s.o.wissel && !s.klaar && over() <= s.duur / 2;
   const t = s.klaar ? (s.j ? `Wissel: ${s.kant.toLowerCase()}` : `Maak je klaar${s.kant ? `: ${s.kant.toLowerCase()}` : ''}`) : half ? s.o.wissel : s.kant || `Oefening ${s.i + 1} van ${OEF.length}`;
-  if ($('fase').textContent !== t) { // VoiceOver: bij een nieuwe oefening ook de naam noemen
-    $('fase').textContent = t; $('sr').textContent = (gemeld !== s.i ? `${s.o.naam}. ` : '') + t; gemeld = s.i;
+  if (faseNu !== t) { // VoiceOver: bij een nieuwe oefening ook de naam noemen
+    faseNu = t; $('sr').textContent = (gemeld !== s.i ? `${s.o.naam}. ` : '') + t; gemeld = s.i;
+    // In beeld: de kant (of "Nu achteruit") groot, en bij klaarzetten en wissel het woord naast de timer.
+    // "Oefening 2 van 8" hoort alleen VoiceOver; in beeld toont de balk bovenin dat al.
+    $('kant').textContent = half ? s.o.wissel : s.kant || '';
+    $('woord').textContent = s.klaar ? (s.j ? 'Wissel' : 'Maak je klaar') : '';
   }
 }
 function beeld() {
