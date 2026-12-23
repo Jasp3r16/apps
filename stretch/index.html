@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Stretch">
 <link rel="apple-touch-icon" href="../icons/stretch.png">
 <link rel="icon" href="../icons/stretch.png">
-<title>Ochtendstretch</title>
+<title>Stretch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -25,6 +25,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .vol{background:var(--groen);border-color:var(--groen);color:#fff;font-weight:600}
 .in{max-width:640px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 [hidden]{display:none!important}
+/* alleen voor VoiceOver; koppen krijgen focus bij een schermwissel, zonder rand */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[tabindex="-1"]:focus{outline:none}
+/* klok en batterij zijn wit (black-translucent): in lichte modus een strook in de kopkleur erachter, zodat ze leesbaar blijven */
+@media (prefers-color-scheme:light){body::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--band);pointer-events:none}}
 
 /* figuurtjes */
 .fig{display:block;width:100%;height:100%}
@@ -38,18 +43,21 @@ header{background:var(--band);color:#fff;padding:max(16px,calc(env(safe-area-ins
 .back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
 header .back:focus-visible,header button:focus-visible{outline-color:#fff}
 #opslag{background:#fff;color:#111715;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500}
+.keus{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.22);margin:4px 0 20px}
+.keus button{min-height:44px;border-radius:10px;border-color:transparent;background:transparent;color:#fff}
+.keus button[aria-pressed=true]{background:#fff;color:#0f4636;font-weight:600}
 h1{font-size:clamp(36px,9vw,48px);margin-top:4px}
 #duur{margin:8px 0 22px;opacity:.9}
 header .knoppen{display:flex;flex-direction:column;gap:10px}
 #start{background:#fff;color:#0f4636;border-color:#fff;min-height:58px;font-size:18px;font-weight:600}
 #opnieuw{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 #week{padding-top:24px}
-.dagen{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;padding:0;margin:0}
-.dagen li{text-align:center;font-size:13px;color:var(--mut)}
-.dagen b{display:grid;place-items:center;aspect-ratio:1;max-width:46px;margin:0 auto 4px;border-radius:50%;background:var(--soft);font-weight:600;font-size:17px;color:transparent}
-.dagen .ja b{background:var(--groen);color:#fff}
-.dagen .nu{color:var(--ink);font-weight:600}
-.dagen .nu:not(.ja) b{box-shadow:inset 0 0 0 2px var(--groen)}
+.dagen{display:grid;grid-template-columns:auto repeat(7,1fr);gap:8px 5px;align-items:center;justify-items:center;font-size:13px;color:var(--mut)}
+.dagen .r{justify-self:start;padding-right:6px;font-size:14px;color:var(--ink)}
+.dagen b{display:grid;place-items:center;width:100%;max-width:34px;aspect-ratio:1;border-radius:50%;background:var(--soft);font-weight:600;font-size:15px;color:transparent}
+.dagen .ja{background:var(--groen);color:#fff}
+.dagen .nu:not(b){color:var(--ink);font-weight:600}
+.dagen b.nu:not(.ja){box-shadow:inset 0 0 0 2px var(--groen)}
 #telt{margin:12px 0 0;color:var(--mut);font-size:15px}
 #lijst{list-style:none;padding:0;margin:24px 0 0}
 #lijst li{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -92,7 +100,11 @@ header .knoppen{display:flex;flex-direction:column;gap:10px}
   <header><div class="in">
     <a class="back" href="../">&#8249; Apps</a>
     <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
-    <h1>Ochtendstretch</h1>
+    <div class="keus" role="group" aria-label="Kies je routine">
+      <button type="button" data-r="ochtend">Ochtend</button>
+      <button type="button" data-r="avond">Avond</button>
+    </div>
+    <h1 id="titel"></h1>
     <p id="duur"></p>
     <div class="knoppen">
       <button type="button" id="start">Start</button>
@@ -101,11 +113,11 @@ header .knoppen{display:flex;flex-direction:column;gap:10px}
   </div></header>
   <main class="in">
     <section id="week" aria-label="Deze week">
-      <ul class="dagen" id="dagen"></ul>
+      <div class="dagen" id="dagen"></div>
       <p id="telt"></p>
     </section>
     <ol id="lijst"></ol>
-    <p class="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
+    <p class="noot" id="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
   </main>
 </div>
 
@@ -116,8 +128,9 @@ header .knoppen{display:flex;flex-direction:column;gap:10px}
     <button type="button" id="geluid"></button>
   </div>
   <div id="beeld"></div>
-  <p id="fase" aria-live="polite"></p>
-  <h2 id="naam"></h2>
+  <p id="fase"></p>
+  <p id="sr" class="sr" aria-live="polite"></p>
+  <h2 id="naam" tabindex="-1"></h2>
   <div class="tijd" id="tijd" role="timer"></div>
   <p id="tip"></p>
   <p id="straks"></p>
@@ -130,23 +143,25 @@ header .knoppen{display:flex;flex-direction:column;gap:10px}
 
 <div id="klaar" class="in" hidden>
   <div class="p" id="kfig"></div>
-  <h2>Klaar, goedemorgen!</h2>
+  <h2 id="kkop" tabindex="-1"></h2>
   <p id="ktekst"></p>
   <button type="button" class="vol" id="terug">Terug naar het begin</button>
 </div>
 
 <script>
 {
-// ---------- Oefeningen: hier pas je de routine aan ----------
+// ---------- Oefeningen: hier pas je de routines aan (OCHTEND en AVOND) ----------
 // duur in seconden (per kant als er 'kanten' staan). houd: de twee of meer houdingen van het figuurtje.
 // Houding: h=hoofd, s=schouder, p=heup, v=voeten, a=handen, k=knieën (alleen als je ze zelf wilt zetten), b=bolling rug.
+// stil: welke houding in de lijst staat (0 = eerste, .5 = halverwege). tempo: seconden per beweging.
 // Knieën en ellebogen rekent het figuurtje zelf uit. De grond ligt op y=118.
 const staan = { h: [101, 3], s: [100, 20], p: [100, 62], v: [[100, 118], [104, 118]] };
-const OEF = [
-  { naam: 'Kat-koe', duur: 60, tip: 'Op handen en knieën. Maak je rug rustig bol, en daarna hol. Beweeg mee met je adem.',
+const KATKOE = { naam: 'Kat-koe', duur: 60, tip: 'Op handen en knieën. Maak je rug rustig bol, en daarna hol. Beweeg mee met je adem.',
     houd: [
       { h: [154, 95], s: [137, 80], p: [96, 90], v: [[68, 118], [70, 118]], a: [[137, 118], [141, 118]], b: -17 },
-      { h: [155, 68], s: [137, 80], p: [96, 90], v: [[68, 118], [70, 118]], a: [[137, 118], [141, 118]], b: 13 }] },
+      { h: [155, 68], s: [137, 80], p: [96, 90], v: [[68, 118], [70, 118]], a: [[137, 118], [141, 118]], b: 13 }] };
+const OCHTEND = [
+  KATKOE,
   { naam: 'Uitvalspas met draai', duur: 60, kanten: ['Linkervoet voor', 'Rechtervoet voor'], tip: 'Grote stap naar voren, handen op de grond. Draai één arm naar het plafond, kijk mee, en kom weer terug.',
     houd: [
       { h: [142, 68], s: [126, 76], p: [88, 93], v: [[130, 118], [38, 118]], a: [[118, 114], [122, 114]] },
@@ -159,19 +174,19 @@ const OEF = [
     houd: [
       { h: [109, 49], s: [103, 66], p: [79, 100], v: [[98, 118], [104, 118]], a: [[128, 76], [130, 76]] },
       { h: [104, 47], s: [99, 65], p: [77, 101], v: [[98, 118], [104, 118]], a: [[124, 74], [126, 74]] }] },
-  { naam: '90/90 heupdraai', duur: 60, tip: 'Zit met je handen achter je en je voeten wijd. Laat beide knieën rustig naar links zakken, en dan naar rechts.',
+  { naam: '90/90 heupdraai', duur: 60, stil: 0, tip: 'Zit met je handen achter je en je voeten wijd. Laat beide knieën rustig naar links zakken, en dan naar rechts.',
     houd: [
       { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[46, 106], [104, 114]], a: [[72, 88], [128, 88]] },
       { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[78, 92], [122, 92]], a: [[72, 88], [128, 88]] },
       { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[96, 114], [154, 106]], a: [[72, 88], [128, 88]] },
       { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[78, 92], [122, 92]], a: [[72, 88], [128, 88]] }] },
-  { naam: 'Grote armcirkels', duur: 60, wissel: 'Nu achteruit', tip: 'Sta rechtop en maak langzaam zo groot mogelijke cirkels. Eerst vooruit, halverwege achteruit.', tempo: 3.4, recht: 1,
+  { naam: 'Grote armcirkels', duur: 60, wissel: 'Nu achteruit', tip: 'Sta rechtop en maak langzaam zo groot mogelijke cirkels. Eerst vooruit, halverwege achteruit.', tempo: 3.4, recht: 1, stil: .2,
     houd: Array.from({ length: 12 }, (_, i) => { const w = i / 12 * 2 * Math.PI, q = w - .3, p = z => [100 + 40 * Math.sin(z), 24 - 40 * Math.cos(z)]; return { ...staan, a: [p(w), p(q)] } }) },
   { naam: 'Op één been staan', duur: 30, kanten: ['Linkerbeen', 'Rechterbeen'], tip: 'Kijk naar een vast punt en houd je knie los. Te makkelijk? Doe je ogen dicht, met een muur binnen handbereik.',
     houd: [
       { h: [102, 3], s: [101, 20], p: [100, 62], v: [[100, 118], [114, 88]], a: [[130, 42], [72, 44]] },
       { h: [99, 3], s: [99, 20], p: [100, 62], v: [[100, 118], [113, 85]], a: [[128, 36], [70, 38]] }] },
-  { naam: 'Van de grond opstaan', duur: 45, tip: 'Ga zitten en sta weer op, drie keer. Gebruik je handen zo min mogelijk. Rustig is moeilijker dan snel.', tempo: 6,
+  { naam: 'Van de grond opstaan', duur: 45, tip: 'Ga zitten en sta weer op, drie keer. Gebruik je handen zo min mogelijk. Rustig is moeilijker dan snel.', tempo: 9.6, stil: 1 / 6,
     houd: (() => {
       const zit = { h: [98, 53], s: [94, 70], p: [90, 110], v: [[116, 116], [122, 118]], a: [[118, 90], [120, 92]] };
       const kniel = { h: [102, 31], s: [98, 48], p: [94, 90], v: [[122, 118], [66, 118]], a: [[124, 76], [122, 80]] };
@@ -179,6 +194,49 @@ const OEF = [
       return [zit, kniel, op, op, kniel, zit];
     })() },
 ];
+const AVOND = [
+  { naam: 'Nek', duur: 15, kanten: ['Links', 'Rechts'], tip: 'Laat je oor rustig naar je schouder zakken. Houd je schouders laag en trek niet aan je hoofd.',
+    houd: [
+      { ...staan, h: [100, 3], v: [[96, 118], [106, 118]], a: [[112, 58], [88, 58]] },
+      { ...staan, h: [111, 7], v: [[96, 118], [106, 118]], a: [[112, 58], [88, 58]] }] },
+  { naam: 'Schouders', duur: 20, kanten: ['Linkerarm', 'Rechterarm'], tip: 'Rol je schouders een paar keer los. Trek dan je gestrekte arm met je andere hand voor je borst langs.',
+    houd: [
+      { ...staan, v: [[96, 118], [106, 118]], a: [[86, 32], [62, 28]] },
+      { ...staan, v: [[96, 118], [106, 118]], a: [[82, 28], [61, 22]] }] },
+  { naam: 'Zijbuiging', duur: 20, kanten: ['Naar links', 'Naar rechts'], tip: 'Eén arm omhoog, leun rustig opzij. Maak jezelf lang en zak niet naar voren.', stil: .5,
+    houd: [
+      { ...staan, h: [104, 3], v: [[92, 118], [110, 118]], a: [[98, -19], [106, 58]] },
+      { h: [130, 13], s: [118, 24], p: [100, 62], v: [[92, 118], [110, 118]], a: [[150, 2], [122, 62]] }] },
+  { naam: 'Staande quad', duur: 30, kanten: ['Linkerbeen', 'Rechterbeen'], tip: 'Trek je hiel naar je bil en houd je knieën naast elkaar. Zoek steun bij een muur.',
+    houd: [
+      { ...staan, v: [[80, 66], [102, 118]], a: [[81, 55], [137, 34]] },
+      { ...staan, v: [[84, 60], [102, 118]], a: [[84, 53], [137, 34]] }] },
+  { naam: 'Lage lunge', duur: 30, kanten: ['Linkervoet voor', 'Rechtervoet voor'], tip: 'Grote stap naar voren, achterste knie op de grond. Duw je heup zacht naar voren tot je rek voelt aan de voorkant.', stil: .5,
+    houd: [
+      { h: [90, 35], s: [87, 52], p: [86, 94], v: [[118, 118], [36, 118]], k: [[114, 91], [64, 117]], a: [[112, 82], [110, 84]] },
+      { h: [99, 37], s: [97, 54], p: [94, 96], v: [[118, 118], [36, 118]], k: [[122, 92], [64, 117]], a: [[121, 83], [118, 85]] }] },
+  KATKOE,
+  { naam: 'Voorwaartse vouw', duur: 45, tip: 'Zit met gestrekte benen en reik vanuit je heupen naar je tenen. Je knieën mogen licht buigen.', stil: .5,
+    houd: [
+      { h: [80, 54], s: [76, 71], p: [70, 113], v: [[126, 116], [128, 118]], a: [[107, 95], [109, 97]] },
+      { h: [118, 80], s: [103, 88], p: [70, 113], v: [[126, 116], [128, 118]], a: [[138, 106], [140, 108]] }] },
+  { naam: 'Zittende draai', duur: 23, kanten: ['Linkerknie omhoog', 'Rechterknie omhoog'], tip: 'Zet je voet over je andere been. Draai je romp naar de knie die omhoog staat en duw zacht met je elleboog.',
+    houd: [
+      { h: [86, 51], s: [84, 69], p: [84, 111], v: [[112, 118], [140, 118]], a: [[116, 82], [54, 94]] },
+      { h: [80, 51], s: [82, 69], p: [84, 111], v: [[112, 118], [140, 118]], a: [[118, 76], [49, 90]] }] },
+  { naam: 'Figuur-vier', duur: 30, kanten: ['Linkerenkel op je knie', 'Rechterenkel op je knie'], tip: 'Lig op je rug met je enkel over je andere knie. Trek dat onderste bovenbeen rustig naar je toe.', stil: .5,
+    houd: [
+      { h: [32, 111], s: [50, 115], p: [92, 115], v: [[106, 86], [134, 96]], k: [[80, 90], [106, 90]], a: [[86, 102], [88, 104]] },
+      { h: [32, 111], s: [50, 115], p: [92, 115], v: [[95, 80], [122, 84]], k: [[70, 95], [95, 86]], a: [[80, 98], [82, 100]] }] },
+  { naam: 'Uitrekken', duur: 20, tip: 'Sta rustig op, armen groot omhoog. Neem een paar diepe ademhalingen.', stil: .5,
+    houd: [
+      { ...staan, v: [[96, 118], [106, 118]], a: [[106, -19], [94, -19]] },
+      { ...staan, v: [[96, 118], [106, 118]], a: [[132, -4], [68, -4]] }] },
+];
+const ROUTINES = {
+  ochtend: { titel: 'Ochtendstretch', klaar: 'Klaar, goedemorgen!', oef: OCHTEND, noot: 'Je bent \'s ochtends stijver, dus begin klein.' },
+  avond: { titel: 'Avondstretch', klaar: 'Klaar, lekker gerekt!', oef: AVOND, noot: 'Ook fijn na het hardlopen, als je spieren warm zijn.' },
+};
 const KLAARZET = 6, WISSEL = 4; // seconden om van houding of van kant te wisselen
 
 // ---------- Opslag (zelfde manier als het sjabloon) ----------
@@ -193,18 +251,26 @@ const bewaar = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { opslagOk = false }
   melding();
 };
-// dagen: datums waarop je klaar was. sessie: waar je gebleven bent, of null.
-const S = Object.assign({ dagen: [], geluid: true, sessie: null }, haal(KEY));
+// dagen: datums waarop je de ochtendroutine deed, avond: idem voor de avondroutine. sessie: waar je gebleven bent, of null.
+const S = Object.assign({ dagen: [], avond: [], geluid: true, sessie: null }, haal(KEY));
 const sla = () => bewaar(KEY, S);
 
 // ---------- Stappen ----------
-const STAP = [];
-OEF.forEach((o, i) => (o.kanten || [null]).forEach((kant, j) => {
-  STAP.push({ i, o, kant, j, klaar: true, duur: j ? WISSEL : KLAARZET });
-  STAP.push({ i, o, kant, j, klaar: false, duur: o.duur });
-}));
-const TOTAAL = STAP.reduce((t, s) => t + s.duur, 0);
-if (S.sessie && !(STAP[S.sessie.n] && S.sessie.rest > 0 && S.sessie.rest <= STAP[S.sessie.n].duur)) S.sessie = null;
+let R, OEF, STAP, TOTAAL;
+function kies(r) {
+  R = r; OEF = ROUTINES[r].oef; STAP = [];
+  OEF.forEach((o, i) => (o.kanten || [null]).forEach((kant, j) => {
+    STAP.push({ i, o, kant, j, klaar: true, duur: j ? WISSEL : KLAARZET });
+    STAP.push({ i, o, kant, j, klaar: false, duur: o.duur });
+  }));
+  TOTAAL = STAP.reduce((t, s) => t + s.duur, 0);
+}
+const gedaan = r => r === 'avond' ? S.avond : S.dagen;
+if (S.sessie) { // sessies van voor de avondroutine hebben geen r
+  S.sessie.r = ROUTINES[S.sessie.r] ? S.sessie.r : 'ochtend'; kies(S.sessie.r);
+  if (!(STAP[S.sessie.n] && S.sessie.rest > 0 && S.sessie.rest <= STAP[S.sessie.n].duur)) S.sessie = null;
+}
+if (!S.sessie) kies(new Date().getHours() < 14 ? 'ochtend' : 'avond');
 
 // ---------- Figuurtje ----------
 const rust = matchMedia('(prefers-reduced-motion:reduce)');
@@ -213,7 +279,7 @@ function gewricht(a, b, l, kant) { // punt tussen a en b bij twee even lange bot
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(0, l * l - d * d / 4));
   return [(a[0] + b[0]) / 2 + kant * h * dy / d, (a[1] + b[1]) / 2 - kant * h * dx / d];
 }
-function teken(o, t, spiegel) {
+function houding(o, t) { // de vijf lijnen (achterbeen, achterarm, romp, voorbeen, voorarm) en het hoofd op moment t
   const n = o.houd.length, x = ((t % 1) + 1) % 1 * n, i = Math.floor(x) % n;
   let f = x - i; if (!o.recht) f = f * f * (3 - 2 * f);
   const A = o.houd[i], B = o.houd[(i + 1) % n], m = k => mix(A[k], B[k], f);
@@ -221,30 +287,57 @@ function teken(o, t, spiegel) {
   const k = A.k ? m('k') : v.map(q => gewricht(p, q, 28, 1));
   const e = a.map(q => gewricht(s, q, 20, -1));
   const r = q => q.map(z => z.toFixed(1)).join(' ');
-  const lijn = (kl, ...q) => `<path class="${kl}" d="M${q.map(r).join('L')}"/>`;
+  const lijn = (...q) => `M${q.map(r).join('L')}`;
   const c = [(s[0] + p[0]) / 2, (s[1] + p[1]) / 2 + 2 * b];
-  return `<svg class="fig" viewBox="10 -28 180 156" aria-hidden="true"><line class="g" x1="20" y1="125" x2="180" y2="125"/><g${spiegel ? ' transform="translate(200 0) scale(-1 1)"' : ''}>`
-    + lijn('v', p, k[1], v[1]) + lijn('v', s, e[1], a[1])
-    + `<path d="M${r(s)}Q${r(c)} ${r(p)}"/>` + lijn('', p, k[0], v[0]) + lijn('', s, e[0], a[0])
-    + `<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="10"/></g></svg>`;
+  return [lijn(p, k[1], v[1]), lijn(s, e[1], a[1]), `M${r(s)}Q${r(c)} ${r(p)}`, lijn(p, k[0], v[0]), lijn(s, e[0], a[0]), h[0].toFixed(1), h[1].toFixed(1)];
 }
-const stil = i => i === 4 ? 0 : i === 5 ? .2 : i === 7 ? 1 / 6 : 1 / OEF[i].houd.length; // herkenbaarste houding voor de lijst
+const SPIEGEL = 'translate(200 0) scale(-1 1)';
+function teken(o, t, spiegel) {
+  const d = houding(o, t);
+  return `<svg class="fig" viewBox="10 -28 180 156" aria-hidden="true"><line class="g" x1="20" y1="125" x2="180" y2="125"/><g${spiegel ? ` transform="${SPIEGEL}"` : ''}>`
+    + `<path class="v" d="${d[0]}"/><path class="v" d="${d[1]}"/><path d="${d[2]}"/><path class="" d="${d[3]}"/><path class="" d="${d[4]}"/>`
+    + `<circle cx="${d[5]}" cy="${d[6]}" r="10"/></g></svg>`;
+}
+// Het bewegende figuurtje: één keer opbouwen, daarna alleen de attributen bijwerken die veranderen.
+let fig = null;
+function figuur(o, t, spiegel) {
+  const d = houding(o, t), sp = spiegel ? SPIEGEL : '';
+  if (!fig) { $('beeld').innerHTML = teken(o, t, spiegel); const g = $('beeld').querySelector('g'); fig = { g, el: [...g.children], d, sp }; return }
+  if (fig.sp !== sp) { if (sp) fig.g.setAttribute('transform', sp); else fig.g.removeAttribute('transform'); fig.sp = sp }
+  for (let i = 0; i < 5; i++) if (fig.d[i] !== d[i]) fig.el[i].setAttribute('d', d[i]);
+  if (fig.d[5] !== d[5]) fig.el[5].setAttribute('cx', d[5]);
+  if (fig.d[6] !== d[6]) fig.el[5].setAttribute('cy', d[6]);
+  fig.d = d;
+}
+const stil = o => o.stil === undefined ? 1 / o.houd.length : o.stil; // herkenbaarste houding voor de lijst
 
 // ---------- Geluid en scherm aanhouden ----------
 let ac = null;
 function piep(hz, n = 1) {
   if (!S.geluid || !ac) return;
+  if (ac.state !== 'running') ac.resume().catch(() => {}); // na een onderbreking (bellen, Siri, wekker) weer aanzetten
   for (let i = 0; i < n; i++) {
     const t = ac.currentTime + i * .22, o = ac.createOscillator(), g = ac.createGain();
     o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .2);
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .21);
   }
 }
-function geluidAan() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}) } catch (e) {} }
-let slot = null;
+// 'playback': ook piepen als je iPhone op stil staat. Dat pauzeert wel je muziek; met Geluid uit speelt die gewoon door.
+function geluidAan() {
+  if (!S.geluid) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch (e) {}
+}
+let slot = null, vraagt = false; // vraagt: er loopt al een aanvraag, dan geen tweede (die zou blijven hangen)
 async function wakker(aan) {
   try {
-    if (aan && !slot && navigator.wakeLock) { const s = await navigator.wakeLock.request('screen'); if (!loopt) { s.release(); return } slot = s; s.addEventListener('release', () => { if (slot === s) slot = null }) }
+    if (aan && !slot && !vraagt && navigator.wakeLock) {
+      vraagt = true;
+      try { const s = await navigator.wakeLock.request('screen'); if (!loopt) { s.release(); return } slot = s; s.addEventListener('release', () => { if (slot === s) slot = null }) }
+      finally { vraagt = false }
+    }
     if (!aan && slot) { const s = slot; slot = null; await s.release() }
   } catch (e) {}
 }
@@ -252,40 +345,54 @@ async function wakker(aan) {
 // ---------- Datums ----------
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const week = () => { const n = new Date(), m = (n.getDay() + 6) % 7; return Array.from({ length: 7 }, (_, i) => iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - m + i))) };
-const dezeWeek = () => week().filter(d => S.dagen.includes(d)).length;
+const dezeWeek = r => week().filter(d => gedaan(r).includes(d)).length;
 const klok = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // ---------- Schermen ----------
 function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; scrollTo(0, 0) }
-function begin() {
+function begin(focus) {
   toon('begin'); melding();
+  const q = S.sessie && S.sessie.r === R, X = ROUTINES[R];
+  document.querySelectorAll('.keus button').forEach(k => k.setAttribute('aria-pressed', k.dataset.r === R));
+  $('titel').textContent = X.titel;
   $('duur').textContent = `${OEF.length} oefeningen, ${klok(TOTAAL)} minuten, geen spullen nodig`;
-  $('start').textContent = S.sessie ? `Ga verder bij ${STAP[S.sessie.n].o.naam}` : 'Start';
-  $('opnieuw').hidden = !S.sessie;
-  const nu = iso(new Date()), L = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-  $('dagen').innerHTML = week().map((d, i) => { const ja = S.dagen.includes(d); return `<li class="${ja ? 'ja' : ''}${d === nu ? ' nu' : ''}"${ja ? ` aria-label="${L[i]}, gedaan"` : ''}><b aria-hidden="true">✓</b>${L[i]}</li>` }).join('');
-  const w = dezeWeek();
-  $('telt').textContent = S.dagen.length ? `${w} keer deze week, ${S.dagen.length} keer in totaal` : 'Je eerste vinkje komt hier na de laatste oefening.';
+  $('start').textContent = q ? `Ga verder bij ${STAP[S.sessie.n].o.naam}` : 'Start';
+  $('opnieuw').hidden = !q;
+  const nu = iso(new Date()), L = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], D = week();
+  $('dagen').innerHTML = '<span></span>' + L.map((l, i) => `<span${D[i] === nu ? ' class="nu"' : ''}>${l}</span>`).join('')
+    + [['ochtend', 'Ochtend'], ['avond', 'Avond']].map(([r, t]) => `<span class="r">${t}</span>` + D.map((d, i) => { const ja = gedaan(r).includes(d); return `<b class="${ja ? 'ja' : ''}${d === nu ? ' nu' : ''}" role="img" aria-label="${t} ${L[i]}: ${ja ? 'gedaan' : 'niet gedaan'}">✓</b>` }).join('')).join('');
+  const tot = S.dagen.length + S.avond.length, w = dezeWeek('ochtend') + dezeWeek('avond');
+  $('telt').textContent = tot ? `${w} keer deze week, ${tot} keer in totaal` : 'Je eerste vinkje komt hier na de laatste oefening.';
+  $('lijst').innerHTML = OEF.map(o => `<li><div class="p">${teken(o, stil(o))}</div><div><strong>${o.naam}</strong><small>${o.tip}</small></div><time>${o.kanten ? '2 × ' : ''}${klok(o.duur)}</time></li>`).join('');
+  $('noot').textContent = `${X.noot} Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.`;
+  $('balk').innerHTML = OEF.map(() => '<i></i>').join('');
+  if (focus) $(focus).focus();
 }
-$('lijst').innerHTML = OEF.map((o, i) => `<li><div class="p">${teken(o, stil(i))}</div><div><strong>${o.naam}</strong><small>${o.tip}</small></div><time>${o.kanten ? '2 × ' : ''}${klok(o.duur)}</time></li>`).join('');
-$('balk').innerHTML = OEF.map(() => '<i></i>').join('');
 
-let n = 0, eind = 0, rest = 0, loopt = false, vorigeSec = -1, fig0 = 0, raf = 0;
+let n = 0, eind = 0, rest = 0, loopt = false, vorigeSec = -1, fig0 = 0, stil0 = 0, raf = 0, tik = 0, gemeld = -1;
 const over = () => loopt ? Math.max(0, (eind - performance.now()) / 1000) : rest;
+// Volgende ronde: elk frame als het figuurtje beweegt. Staat het stil (klaarzetten, beweging verminderen),
+// dan is één tik net na elke hele seconde genoeg voor de timer en de piepjes.
+function plan() {
+  cancelAnimationFrame(raf); clearTimeout(tik);
+  if (rust.matches || STAP[n].klaar) tik = setTimeout(ronde, over() % 1 * 1000 + 10); else raf = requestAnimationFrame(ronde);
+}
 
 function stap(nr, r) {
-  n = nr; rest = r === undefined ? STAP[n].duur : r; eind = performance.now() + rest * 1000; vorigeSec = -1; fig0 = performance.now();
+  n = nr; rest = r === undefined ? STAP[n].duur : r; eind = performance.now() + rest * 1000; vorigeSec = -1; fig0 = stil0 = performance.now();
   const s = STAP[n], w = STAP.slice(n + 1).find(x => x.i !== s.i);
   $('bezig').classList.toggle('klaarzet', s.klaar);
   $('naam').textContent = s.o.naam;
   $('tip').textContent = s.o.tip;
   $('straks').textContent = w ? `Straks: ${w.o.naam}` : 'Dit is de laatste';
-  S.sessie = { n, rest }; sla(); fase(); beeld();
+  S.sessie = { r: R, n, rest }; sla(); fase(); beeld();
 }
 function fase() {
   const s = STAP[n], half = s.o.wissel && !s.klaar && over() <= s.duur / 2;
   const t = s.klaar ? (s.j ? `Wissel: ${s.kant.toLowerCase()}` : `Maak je klaar${s.kant ? `: ${s.kant.toLowerCase()}` : ''}`) : half ? s.o.wissel : s.kant || `Oefening ${s.i + 1} van ${OEF.length}`;
-  if ($('fase').textContent !== t) $('fase').textContent = t;
+  if ($('fase').textContent !== t) { // VoiceOver: bij een nieuwe oefening ook de naam noemen
+    $('fase').textContent = t; $('sr').textContent = (gemeld !== s.i ? `${s.o.naam}. ` : '') + t; gemeld = s.i;
+  }
 }
 function beeld() {
   const s = STAP[n], o = s.o, r = over(), sec = Math.ceil(r);
@@ -293,13 +400,12 @@ function beeld() {
     if (loopt && !s.klaar && o.wissel && vorigeSec > s.duur / 2 && sec <= s.duur / 2) piep(660, 2);
     if (loopt && s.klaar && sec <= 3 && sec > 0 && vorigeSec !== -1) piep(440);
     vorigeSec = sec; $('tijd').textContent = klok(sec); fase();
-    S.sessie = { n, rest: Math.max(.1, r) }; sla();
     const som = STAP.filter(x => x.i === s.i), af = som.filter(x => STAP.indexOf(x) < n).reduce((t, x) => t + x.duur, 0) + s.duur - r, tot = som.reduce((t, x) => t + x.duur, 0);
     [...$('balk').children].forEach((el, i) => el.style.setProperty('--v', i < s.i ? 1 : i > s.i ? 0 : af / tot));
   }
-  let t = rust.matches || s.klaar ? stil(s.i) : (performance.now() - fig0) / 1000 / (o.tempo ? o.tempo * (s.i === 7 ? 1.6 : 1) : 5);
+  let t = rust.matches || s.klaar ? stil(o) : (performance.now() - fig0) / 1000 / (o.tempo || 5);
   if (!s.klaar && o.wissel && r <= s.duur / 2) t = -t;
-  if (loopt || !$('beeld').firstChild || r === s.duur || s.klaar) $('beeld').innerHTML = teken(o, t, s.j === 1);
+  if (loopt || !fig || r === s.duur || s.klaar) figuur(o, t, s.j === 1);
 }
 function ronde() {
   if (!loopt) return;
@@ -309,21 +415,23 @@ function ronde() {
     if (volg.klaar) piep(volg.j ? 660 : 523, 2); else piep(880);
     stap(n + 1);
   }
-  beeld(); raf = requestAnimationFrame(ronde);
+  beeld(); plan();
 }
 function speel(aan) {
   if (aan === loopt) return;
-  if (aan) { eind = performance.now() + rest * 1000; loopt = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(ronde) }
-  else { rest = over(); loopt = false; cancelAnimationFrame(raf); S.sessie = { n, rest: Math.max(.1, rest) }; sla() }
+  if (aan) { eind = performance.now() + rest * 1000; fig0 += performance.now() - stil0; loopt = true; plan() } // figuurtje gaat verder waar het stond
+  else { rest = over(); stil0 = performance.now(); loopt = false; cancelAnimationFrame(raf); clearTimeout(tik); S.sessie = { r: R, n, rest: Math.max(.1, rest) }; sla() }
   $('pauze').textContent = loopt ? 'Pauze' : 'Verder';
   wakker(loopt);
 }
 function af() {
   speel(false); S.sessie = null;
-  const d = iso(new Date()); if (!S.dagen.includes(d)) S.dagen.push(d);
+  const d = iso(new Date()); if (!gedaan(R).includes(d)) gedaan(R).push(d);
   sla(); piep(523, 1); setTimeout(() => piep(784, 2), 250);
   toon('klaar'); $('kfig').innerHTML = teken({ houd: [{ ...staan, a: [[132, -14], [68, -14]] }] }, 0);
-  const w = dezeWeek(); $('ktekst').textContent = w === 1 ? 'Je eerste keer deze week.' : `Dat is ${w} keer deze week.`;
+  const w = dezeWeek(R); $('kkop').textContent = ROUTINES[R].klaar;
+  $('ktekst').textContent = w === 1 ? `Je eerste ${R}routine van deze week.` : `Dat is ${w} keer de ${R}routine deze week.`;
+  $('kkop').focus();
 }
 const spring = r => { // naar begin van deze oefening, de vorige of de volgende
   const i = STAP[n].i;
@@ -331,17 +439,20 @@ const spring = r => { // naar begin van deze oefening, de vorige of de volgende
   const b = STAP.findIndex(x => x.i === i);
   stap(n - b > 1 || (n > b && STAP[n].duur - over() > 3) || !i ? b : STAP.findIndex(x => x.i === i - 1));
 };
-const geluidTekst = () => { $('geluid').textContent = S.geluid ? 'Geluid aan' : 'Geluid uit'; $('geluid').setAttribute('aria-pressed', S.geluid) };
+const geluidTekst = () => { $('geluid').textContent = S.geluid ? 'Geluid aan' : 'Geluid uit' };
 
-$('start').onclick = () => { geluidAan(); const q = S.sessie; toon('bezig'); geluidTekst(); q ? stap(q.n, q.rest) : stap(0); speel(true) };
+$('start').onclick = () => { geluidAan(); const q = S.sessie && S.sessie.r === R ? S.sessie : null; toon('bezig'); geluidTekst(); gemeld = -1; q ? stap(q.n, q.rest) : stap(0); speel(true); $('naam').focus() };
 $('opnieuw').onclick = () => { S.sessie = null; $('start').onclick() };
 $('pauze').onclick = () => { geluidAan(); speel(!loopt) };
 $('volgende').onclick = () => spring(1);
 $('vorige').onclick = () => spring(-1);
-$('stop').onclick = () => { speel(false); begin() };
-$('geluid').onclick = () => { S.geluid = !S.geluid; geluidAan(); sla(); geluidTekst(); piep(660) };
-$('terug').onclick = begin;
+$('stop').onclick = () => { speel(false); begin('start') };
+$('geluid').onclick = () => { S.geluid = !S.geluid; if (S.geluid) geluidAan(); else if (ac) ac.suspend().catch(() => {}); sla(); geluidTekst(); piep(660) };
+$('terug').onclick = () => begin('start');
+document.querySelectorAll('.keus button').forEach(k => k.onclick = () => { kies(k.dataset.r); begin() });
 document.addEventListener('visibilitychange', () => { if (document.hidden) speel(false); else if (!$('begin').hidden) begin() });
+// Plek bewaren bij sluiten of verversen. Een nieuwe stap, pauze en de achtergrond slaan zelf al op.
+addEventListener('pagehide', () => { if (loopt) { S.sessie = { r: R, n, rest: Math.max(.1, over()) }; sla() } });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !$('bezig').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('pauze').click() } });
 
 begin();
