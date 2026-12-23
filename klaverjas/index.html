@@ -292,6 +292,9 @@ function rol(el, tekst) {
 // Korte beweging als antwoord op een tik; nooit bij het openen en niet met "beweging verminderen".
 function schuifIn(el){if(!eerste&&!rust.matches&&el)el.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
+// LET OP: het hoofdscherm (index.html, GETAL.klaverjas) rekent de stand ook uit, met een letterlijke kopie van other()
+// en calc(), de optelling uit render() en wat start() en load() met de opgeslagen gegevens doen.
+// Verander je hier iets aan, doe dat daar ook: beide moeten precies gelijk blijven.
 function calc(r){
   const pa=+r.pa||0,pb=+r.pb||0;let ra=+r.ra||0,rb=+r.rb||0;
   if(r.verz){const w=other(r.verz),t=162+ra+rb;return{a:w==='a'?t:0,b:w==='b'?t:0,ra,rb,verz:r.verz}}

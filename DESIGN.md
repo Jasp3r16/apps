@@ -173,9 +173,22 @@ Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-b
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- Per app is er één rij: pictogram van 56 px, naam (18 px, 600), rechts één regel context (15 px `--mut`) en daaronder het belangrijkste getal (44 px) met een kleine eenheid (18 px `--mut`). Stretch toont ook de week als zeven bolletjes.
-- Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in.
-- Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`.
+- Per app is er één rij: pictogram van 56 px, naam (18 px, 600), rechts één regel context (15 px `--mut`) en daaronder het belangrijkste getal (44 px) met een klein woord erachter (18 px `--mut`). De hele rij is één tikvlak en kleurt `--veld` als je erop tikt.
+
+| App | Rechtsboven | Getal | Daaronder |
+| --- | --- | --- | --- |
+| Klaverjas | "Ronde 14 van 16", of "Klaar" | 1.240 tegen 986 | 15 px `--mut`: "Wij staan 254 voor", "Jasper staat 254 voor" of "Gelijke stand". Is het potje klaar: "Wij winnen", "Jasper wint" of "Gelijkspel" |
+| Loempia | "3 tenten gescoord" | het cijfer van de koploper, met de naam erachter | |
+| Stretch | "Deze week" | het aantal keer deze week, ochtend en avond samen | zeven bolletjes van maandag tot zondag. Vol (`--voortgang` van stretch) als je die dag minstens één routine deed, met een ring om vandaag |
+
+- Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen.
+- Een lange naam wordt afgekapt met puntjes, een getal nooit.
+- Zijn er nog geen gegevens, of zijn ze kapot, dan staat er een rustige regel van 18 px `--mut`: "Nog niet gespeeld", "Nog geen tent gescoord" of "Nog niet gestretcht". Heeft stretch wel oudere vinkjes maar deze week nog geen, dan staat er "0 keer" met lege bolletjes.
+- De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
+- Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
+- Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`. Een getal erbij is niet verplicht (zie README.md).
+- Alle rijen passen samen zonder scrollen op 393 × 760, ook bij de grootste stand (1.716 tegen 1.306).
+- De getallen zijn 44 px, met cijfers van 34 px (0,087 b). De 0,12 b uit de keuring geldt voor het grote getal in een app. Hier staan drie getallen onder elkaar, even groot als de naam van de oefening bij stretch, die op 2 meter leesbaar is.
 
 ## Per app
 
@@ -214,7 +227,7 @@ Een scherm is af als alles hieronder klopt, gemeten op 393 × 852, in licht en i
 - [ ] Geen `box-shadow`, `gradient` of `backdrop-filter`.
 - [ ] Een status heeft altijd een woord, en niet alleen een kleur. Een natte ronde is ook onderbroken.
 - [ ] Voortgang haalt minstens 3:1 tegen de lege balk, in licht en in donker.
-- [ ] Het grote getal heeft cijfers van minstens 0,12 b hoog bij twee getallen naast elkaar, en minstens 0,28 b bij één getal (b = schermbreedte, 393 px).
+- [ ] Het grote getal heeft cijfers van minstens 0,12 b hoog bij twee getallen naast elkaar, en minstens 0,28 b bij één getal (b = schermbreedte, 393 px). Het hoofdscherm heeft getallen van 44 px (zie Hoofdscherm).
 - [ ] Met "beweging verminderen" aan beweegt niets. Alleen scores rollen, de timer springt.
 - [ ] Een rollend getal heeft `role="img"` en een `aria-label` met de waarde.
 - [ ] De opslagsleutels en de vorm van de opgeslagen gegevens zijn niet veranderd.
