@@ -3,203 +3,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b3122d">
+<title>Klaverjas scorebord</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Klaverjas">
 <link rel="apple-touch-icon" href="../icons/klaverjas.png">
 <link rel="icon" href="../icons/klaverjas.png">
-<title>Klaverjas scorebord</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120a0c);--ink:light-dark(#151012,#f7eff1);--mut:light-dark(#6d5e62,#b9a9ae);--line:light-dark(#e8dfe1,#33232a);--soft:light-dark(#f7f2f3,#1d1215);--red:light-dark(#c4122f,#e0334a);--band:light-dark(#b3122d,#4a0b18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:860px;margin:0 auto;position:relative}
-h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1,h2{font-size:24px;font-weight:600;line-height:1.15}
 [hidden]{display:none!important}
-header.band{padding-top:max(clamp(20px,4vw,44px),calc(env(safe-area-inset-top,0px) + 14px))}
-footer.band{padding-bottom:calc(clamp(20px,4vw,44px) + env(safe-area-inset-bottom,0px))}
-button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-/* klok en batterij zijn wit (black-translucent): in lichte modus een strook in de kopkleur erachter, zodat ze leesbaar blijven */
-@media (prefers-color-scheme:light){body::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--band);pointer-events:none}}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer),background-color 240ms var(--veer),color 240ms var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hoofd{width:100%;min-height:56px;background:var(--app);color:var(--op-app);font-weight:600}
+.hoofd:disabled{background:var(--veld);color:var(--mut)}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{flex:none;display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.kop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opslag{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--veld);font-size:15px}
+/* Groot getal: iets smaller gezet, zodat het groter kan. Met de klasse rol schuiven de cijfers naar hun nieuwe waarde:
+   alleen voor scores. Een timer is gewone tekst en springt. */
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+.rol{display:flex}
+.rol .c{display:block;height:1em;overflow:hidden}
+.rol .sep{overflow:visible}
+.rol .band{display:block;transform:translateY(calc(var(--d,0) * -1em));transition:transform var(--rustig) var(--veer)}
+.rol .band>span{display:block;height:1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Klaverjas ---------- */
+:root{--app:#b3122d;--op-app:#fff;--voortgang:light-dark(#b3122d,#ec5468)}
+input{font:inherit;color:inherit;border:0;background:transparent;margin:0}
+/* alleen voor VoiceOver */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* stand: namen (aantikbaar), twee getallen, wie er voor staat en per ronde een balkje.
+   Een dunne lijn tussen de teams loopt door in de as van de balkjes. */
+.bord{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+.bord::before{content:"";position:absolute;top:48px;bottom:0;left:50%;width:1px;background:var(--lijn)}
+.tn{height:44px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:12px;color:var(--mut);text-overflow:ellipsis}
+.tn:focus{outline:3px solid var(--ink);outline-offset:-3px;background:var(--veld);color:var(--ink)}
+#n1{text-align:right}
+#l1{justify-content:flex-end}
+.sc{font-size:66px}
+#t1{justify-content:flex-end}
+.voor{display:flex;min-height:21px;margin-top:4px}
+.voor span{display:inline-block;line-height:1.4;background:var(--app);color:var(--op-app);font-weight:600;font-size:15px;padding:0 8px;border-radius:7px}
+.verloop{grid-column:1/-1;display:grid;grid-auto-rows:3px;row-gap:1px;margin-top:8px}
+.verloop i{position:relative}
+.verloop i::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:var(--lijn)}
+.verloop i.r::after{display:none}
+.verloop i.nu::after{width:7px;height:7px;margin:-3.5px;background:var(--ink)}
+.verloop b{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.verloop b.l{right:calc(50% + 2px);transform-origin:right}
+.verloop b.r{left:calc(50% + 2px);transform-origin:left}
+/* natte ronde: blauw en onderbroken, zodat hij ook zonder kleur te herkennen is */
+.verloop i.nat b{background:none;border-top:3px dashed var(--nat);border-radius:0}
+
+/* invoer */
+#eh{margin-top:24px}
+#eh.vh{margin:0}
+.seg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.seg>*{grid-row:1}
+.seg .vak{border-radius:12px;background:var(--veld)}
+.seg .vak:first-child,#goA{grid-column:1}
+.seg .vak+.vak,#goB{grid-column:2}
+/* het zwarte blok schuift naar wie er gaat; de knoppen zelf zijn doorzichtig */
+.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(50% - 8px);border-radius:12px;background:var(--ink);
+  transform:translateX(calc(var(--pos,0) * (100% + 16px)));opacity:0;transition:transform var(--rustig) var(--veer),opacity var(--snel)}
+.seg.gekozen::before{opacity:1}
+.seg button,.seg button[aria-pressed=true]{position:relative;background:transparent;min-height:64px;text-align:left;line-height:1.25;padding:8px 12px;overflow-wrap:anywhere}
+.seg button[aria-pressed=true]{color:var(--bg);transition-delay:120ms}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;margin-top:8px}
+.kol{display:grid;gap:4px;align-content:start}
+.veld{display:flex;align-items:center;height:56px;padding-left:12px;border-radius:12px;background:var(--veld);cursor:text}
+.veld span{flex:none}
+.veld input{flex:1;width:0;height:100%;padding:0 12px 0 8px;font-size:24px;font-weight:600;text-align:right;border-radius:12px;outline:0}
+.veld input::placeholder{color:var(--mut);font-weight:400;opacity:1}
+.veld:focus-within{outline:3px solid var(--ink);outline-offset:-3px}
+.chips,.opties{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.opties{grid-template-columns:1fr 1.7fr}
+.chips button,.opties button{min-height:44px;padding:0;font-size:15px}
+.status{display:flex;gap:10px;align-items:center;min-height:52px;margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--veld);
+  transition:background-color 240ms var(--veer),color 240ms var(--veer)}
+.status.nat{background:var(--nat);color:#fff}
+.status.verz{background:var(--ink);color:var(--bg)}
+.status svg{flex:none;width:18px;height:22px;fill:currentColor;display:none}
+.status.nat .druppel,.status.ok .vink,.status.verz .kruis{display:block}
+.status b{font-weight:600}
+#save{margin-top:8px}
+.wijzig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+/* einde van het potje */
+#end{margin-top:24px}
+#end p{margin:8px 0 16px}
+
+/* rondes */
+#list{margin-top:32px}
+#list h2{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-size:15px;font-weight:400;color:var(--mut);padding:8px 8px 8px 0;border-bottom:1px solid var(--lijn);vertical-align:bottom;line-height:1.25;overflow-wrap:anywhere}
+th:first-child,td:first-child{width:36px;color:var(--mut)}
+td{padding:12px 8px 12px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+tbody tr{cursor:pointer;transition:background-color var(--snel)}
+tbody tr.sel,tbody tr:active{background:var(--veld)}
+td .s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600}
+/* wie er ging, staat met een bolletje voor de score */
+td .s.go::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:-2px}
+td small{display:block;font-size:15px;color:var(--mut)}
+.tag{font-size:15px;padding:0 8px;border-radius:7px}
+.tag.nat{background:var(--nat);color:#fff}
+.tag.pit{background:var(--app);color:var(--op-app)}
+.tag.verz{background:var(--ink);color:var(--bg)}
+#empty{margin-top:12px}
+
+/* instellingen */
+footer{margin-top:32px}
+.inst{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;border-top:1px solid var(--lijn);border-bottom:1px solid var(--lijn)}
+.kies{position:relative;flex:none}
+.kies::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 44px 0 16px;cursor:pointer}
+select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.knoppen{display:grid;gap:8px;margin-top:16px}
+.regels{margin-top:16px}
+
+/* balk bovenin met de stand, als de stand uit beeld scrolt. Niet tijdens het typen: dan bedekt hij het veld. */
+.mini{position:fixed;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 8px) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));
+  background:var(--bg);border-bottom:1px solid var(--lijn);transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
+.vast:not(.typen) .mini{transform:none}
+.mini .getal{font-size:24px}
+#m1{justify-content:flex-end}
+#entry{scroll-margin-top:calc(env(safe-area-inset-top) + 56px)}
 </style>
 </head>
 <body>
+<div class="mini" aria-hidden="true"><span class="getal rol" id="m0"></span><span class="klein mut" id="mrl"></span><span class="getal rol" id="m1"></span></div>
+<main>
+  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein mut" id="rl">Ronde 1 van 16</span></div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
 
-<style>
-header{background:var(--band);color:#fff;position:relative;overflow:hidden}
-.suit{position:absolute;right:-.08em;top:-.22em;font-size:clamp(180px,42vw,360px);line-height:1;opacity:.1;pointer-events:none;font-family:Georgia,serif}
-.back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 2px;color:#fff;text-decoration:none;font-weight:500;opacity:.9}
-.back:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
-.top h1{font-size:clamp(30px,5vw,42px)}
-#rl{opacity:.85;font-weight:500}
-.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
-.team{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}
-.team input{background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.45);color:#fff;font-size:18px;font-weight:600;width:100%;padding:6px 0;border-radius:0}
-.team input:focus-visible{outline-color:#fff}
-.big{font-size:clamp(60px,15vw,108px);display:block;margin-top:8px;font-variant-numeric:tabular-nums}
-.lead{display:inline-block;background:#fff;color:#b3122d;font-weight:600;font-size:14px;border-radius:999px;padding:2px 10px;margin-top:4px}
-#pips{display:flex;gap:4px;margin-top:22px}
-#pips i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}
-#pips i.on{background:#fff}
-#opslag{background:#fff;color:#151012;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500}
-</style>
-<header class="band">
-  <div class="suit" aria-hidden="true">&#9827;&#xFE0E;</div>
-  <div class="in">
-    <a class="back" href="../">&#8249; Apps</a>
-    <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
-    <div class="top"><h1>Klaverjassen</h1><span id="rl">Ronde 1 van 16</span></div>
-    <div class="teams">
-      <div class="team">
-        <input id="n0" aria-label="Naam team 1" value="Wij" maxlength="24">
-        <span class="big" id="t0">0</span>
-        <span class="lead" id="l0" hidden></span>
-      </div>
-      <div class="team">
-        <input id="n1" aria-label="Naam team 2" value="Zij" maxlength="24">
-        <span class="big" id="t1">0</span>
-        <span class="lead" id="l1" hidden></span>
-      </div>
-    </div>
-    <div id="pips" aria-hidden="true"></div>
+  <div class="bord">
+    <input class="tn" id="n0" aria-label="Naam team 1" value="Wij" maxlength="24" autocomplete="off" enterkeyhint="done">
+    <input class="tn" id="n1" aria-label="Naam team 2" value="Zij" maxlength="24" autocomplete="off" enterkeyhint="done">
+    <div class="sc getal rol" id="t0"></div>
+    <div class="sc getal rol" id="t1"></div>
+    <div class="voor" id="l0"></div>
+    <div class="voor" id="l1"></div>
+    <div class="verloop" id="verloop" aria-hidden="true"></div>
   </div>
-</header>
 
-<style>
-#entry h2{font-size:clamp(28px,4vw,36px);margin-bottom:14px}
-.q{font-size:14px;color:var(--mut);margin:0 0 6px}
-.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.seg button{font-weight:600}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
-h3{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input.num{width:100%;height:54px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:26px;padding:0 12px;font-variant-numeric:tabular-nums}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips button{padding:0 10px;font-size:15px}
-.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.opts button.tog[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
-#pv{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:500}
-#pv.nat{background:var(--red);color:#fff}
-.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-#save{background:var(--red);color:#fff;border-color:var(--red);font-weight:600;flex:1 1 180px;min-height:52px;font-size:17px}
-</style>
-<section class="band" id="entry">
-  <div class="in">
-    <h2 id="eh">Ronde 1</h2>
-    <p class="q">Wie gaat er?</p>
-    <div class="seg">
+  <section id="entry" aria-labelledby="eh">
+    <h2 id="eh" class="vh">Ronde 1</h2>
+    <div class="seg" id="seg" role="group" aria-label="Wie gaat er?">
+      <i class="vak"></i><i class="vak"></i>
       <button type="button" id="goA" aria-pressed="false"><span data-nm="a">Wij</span> gaan</button>
       <button type="button" id="goB" aria-pressed="false"><span data-nm="b">Zij</span> gaan</button>
     </div>
-    <div class="cols">
-      <div>
-        <h3 data-nm="a">Wij</h3>
-        <label for="pa">Punten</label>
-        <input id="pa" class="num" inputmode="numeric" autocomplete="off" placeholder="0">
-        <label for="ra">Roem</label>
-        <input id="ra" class="num" inputmode="numeric" autocomplete="off" placeholder="0">
-        <div class="chips" data-t="ra"><button type="button" data-v="20">+20</button><button type="button" data-v="50">+50</button><button type="button" data-v="100">+100</button><button type="button" data-v="0">0</button></div>
+    <div class="twee">
+      <div class="kol" role="group" id="ka">
+        <label class="veld"><span class="klein mut" aria-hidden="true">Punten</span><input id="pa" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label class="veld"><span class="klein mut" aria-hidden="true">Roem</span><input id="ra" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <div class="chips" data-t="ra"><button type="button" data-v="20">+20</button><button type="button" data-v="50">+50</button><button type="button" data-v="100">+100</button><button type="button" data-v="0" aria-label="Roem op 0">0</button></div>
+        <div class="opties"><button type="button" id="pita" aria-pressed="false" disabled>Pit</button><button type="button" id="vA" aria-pressed="false">Verzaakt</button></div>
       </div>
-      <div>
-        <h3 data-nm="b">Zij</h3>
-        <label for="pb">Punten</label>
-        <input id="pb" class="num" inputmode="numeric" autocomplete="off" placeholder="0">
-        <label for="rb">Roem</label>
-        <input id="rb" class="num" inputmode="numeric" autocomplete="off" placeholder="0">
-        <div class="chips" data-t="rb"><button type="button" data-v="20">+20</button><button type="button" data-v="50">+50</button><button type="button" data-v="100">+100</button><button type="button" data-v="0">0</button></div>
+      <div class="kol" role="group" id="kb">
+        <label class="veld"><span class="klein mut" aria-hidden="true">Punten</span><input id="pb" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <label class="veld"><span class="klein mut" aria-hidden="true">Roem</span><input id="rb" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <div class="chips" data-t="rb"><button type="button" data-v="20">+20</button><button type="button" data-v="50">+50</button><button type="button" data-v="100">+100</button><button type="button" data-v="0" aria-label="Roem op 0">0</button></div>
+        <div class="opties"><button type="button" id="pitb" aria-pressed="false" disabled>Pit</button><button type="button" id="vB" aria-pressed="false">Verzaakt</button></div>
       </div>
     </div>
-    <div class="opts">
-      <button type="button" class="tog" id="pit" aria-pressed="false" disabled>Pit</button>
-      <button type="button" class="tog" id="vA" aria-pressed="false">Wij verzaken</button>
-      <button type="button" class="tog" id="vB" aria-pressed="false">Zij verzaken</button>
-    </div>
-    <p id="pv">Kies eerst wie er gaat.</p>
-    <div class="act">
-      <button type="button" id="save" disabled>Ronde opslaan</button>
-      <button type="button" id="del" hidden>Verwijderen</button>
-      <button type="button" id="cancel" hidden>Annuleren</button>
-    </div>
-  </div>
-</section>
+    <p class="status" id="pv" aria-live="polite">
+      <svg class="druppel" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 0C8 0 0 9.5 0 14a8 8 0 0 0 16 0C16 9.5 8 0 8 0z"/></svg>
+      <svg class="vink" viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 12.5l5 5L16.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="kruis" viewBox="0 0 18 22" aria-hidden="true"><path d="M3 5l12 12M15 5L3 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="tx">Kies eerst wie er gaat.</span>
+    </p>
+    <button type="button" class="hoofd" id="save" disabled>Ronde opslaan</button>
+    <div class="wijzig" id="wijzig" hidden><button type="button" id="del">Verwijderen</button><button type="button" id="cancel">Annuleren</button></div>
+  </section>
 
-<style>
-#end{background:var(--soft)}
-#end h2{font-size:clamp(30px,5vw,44px)}
-#end p{color:var(--mut);margin:8px 0 16px}
-#again{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
-</style>
-<section class="band" id="end" hidden>
-  <div class="in">
+  <section id="end" hidden>
     <h2 id="win">Wij winnen</h2>
-    <p>Tik op een ronde hieronder om nog iets te verbeteren.</p>
-    <button type="button" id="again">Nieuw potje</button>
-  </div>
-</section>
+    <p class="klein mut">Tik op een ronde hieronder om nog iets te verbeteren.</p>
+    <button type="button" class="hoofd" id="again">Nieuw potje</button>
+  </section>
 
-<style>
-#list h2{font-size:28px;margin-bottom:8px}
-#note{font-size:14px;color:var(--mut);margin:0 0 8px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{text-align:left;font-size:14px;color:var(--mut);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line)}
-td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th:first-child,td:first-child{width:2.2em;color:var(--mut)}
-tbody tr{cursor:pointer}
-tbody tr:hover,tr.sel{background:var(--soft)}
-td b{font-size:20px;font-weight:600;display:block}
-b.go::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle}
-td small{color:var(--mut);font-size:13px}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;margin:2px 4px 2px 0;white-space:nowrap}
-.tag.pit{background:var(--ink);color:var(--bg)}
-#empty{color:var(--mut)}
-</style>
-<section class="band" id="list">
-  <div class="in">
+  <section id="list">
     <h2>Rondes</h2>
-    <p id="note" hidden></p>
+    <p id="note" class="klein mut" hidden></p>
     <table>
-      <thead><tr><th>#</th><th id="h0">Wij</th><th id="h1">Zij</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th id="h0">Wij</th><th id="h1">Zij</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <p id="empty" hidden>Nog geen rondes gespeeld.</p>
-  </div>
-</section>
+    <p id="empty" class="mut" hidden>Nog geen rondes gespeeld.</p>
+  </section>
 
-<style>
-footer{border-top:1px solid var(--line)}
-.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.set label{margin:0 4px 0 0;color:var(--ink);font-size:15px}
-select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
-.sp{flex:1}
-.rules{color:var(--mut);font-size:14px;max-width:62ch;margin:18px 0 0}
-</style>
-<footer class="band">
-  <div class="in">
-    <div class="set">
+  <footer>
+    <div class="inst">
       <label for="max">Rondes per potje</label>
-      <select id="max"><option>8</option><option>12</option><option selected>16</option><option>20</option><option>24</option></select>
-      <span class="sp"></span>
+      <span class="kies"><select id="max"><option>8</option><option>12</option><option selected>16</option><option>20</option><option>24</option></select></span>
+    </div>
+    <div class="knoppen">
       <button type="button" id="undo" disabled>Ongedaan maken</button>
       <button type="button" id="reset">Nieuw spel</button>
     </div>
-    <p class="rules">Een ronde is 162 punten, de laatste slag telt 10 mee. Haalt het team dat gaat niet meer dan de tegenpartij (punten plus roem), dan is het nat en krijgt de tegenpartij 162 plus alle roem. Pit is 100 roem extra. Bij verzaken krijgt de tegenpartij 162 plus alle roem.</p>
-  </div>
-</footer>
+    <p class="regels klein mut">Een ronde is 162 punten, de laatste slag telt 10 mee. Haalt het team dat gaat niet meer dan de tegenpartij (punten plus roem), dan is het nat en krijgt de tegenpartij 162 plus alle roem. Pit is 100 roem extra. Bij verzaken krijgt de tegenpartij 162 plus alle roem.</p>
+  </footer>
+</main>
 
 <script>
 {
@@ -209,7 +252,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const other=t=>t==='a'?'b':'a';
 const blank=()=>({go:null,pa:'',pb:'',ra:0,rb:0,pit:false,verz:null});
 const fresh=()=>({names:['Wij','Zij'],max:16,sample:false,rounds:[]});
-let S,hist=[],ed=-1,f=blank(),armed=0,armT;
+const fmt=n=>n.toLocaleString('nl-NL');
+const rust=matchMedia('(prefers-reduced-motion:reduce)');
+let S,hist=[],ed=-1,f=blank(),armed=0,armT,eerste=true,nieuw=-1;
 
 // Opslag op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt
 // window.name de stand vast zolang het tabblad open blijft en verschijnt er een melding.
@@ -226,6 +271,27 @@ function store(){bewaar(KEY,S)}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();bewaar(KU,hist)}
 const names=()=>({a:(S.names[0]||'').trim()||'Wij',b:(S.names[1]||'').trim()||'Zij'});
 
+// Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+function rol(el, tekst) {
+  const oud = el.dataset.w;
+  if (oud === tekst) return;
+  el.dataset.w = tekst; el.setAttribute('role', 'img'); el.setAttribute('aria-label', tekst);
+  const vorm = s => s.replace(/\d/g, '0'), nieuw = tekst.replace(/\D/g, '');
+  if (oud === undefined || vorm(oud) !== vorm(tekst)) {
+    const o = (oud || '').replace(/\D/g, ''), sch = nieuw.length - o.length;
+    el.innerHTML = [...tekst].map(ch => /\d/.test(ch)
+      ? `<span class="c" aria-hidden="true"><span class="band">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span></span>`
+      : `<span class="c sep" aria-hidden="true">${ch}</span>`).join('');
+    const bands = [...el.querySelectorAll('.band')];
+    bands.forEach((b, i) => { b.style.transition = 'none'; b.style.setProperty('--d', oud === undefined ? nieuw[i] : (o[i - sch] ?? 0)) });
+    el.offsetWidth; // eerst de beginstand tekenen, dan pas laten rollen
+    bands.forEach(b => { b.style.transition = '' });
+  }
+  el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
+}
+// Korte beweging als antwoord op een tik; nooit bij het openen en niet met "beweging verminderen".
+function schuifIn(el){if(!eerste&&!rust.matches&&el)el.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
+
 function calc(r){
   const pa=+r.pa||0,pb=+r.pb||0;let ra=+r.ra||0,rb=+r.rb||0;
   if(r.verz){const w=other(r.verz),t=162+ra+rb;return{a:w==='a'?t:0,b:w==='b'?t:0,ra,rb,verz:r.verz}}
@@ -240,33 +306,39 @@ function render(){
   const nm=names();
   let ta=0,tb=0;
   const res=S.rounds.map(r=>{const c=calc(r);ta+=c.a;tb+=c.b;return c});
-  $('t0').textContent=ta;$('t1').textContent=tb;
+  rol($('t0'),fmt(ta));rol($('t1'),fmt(tb));rol($('m0'),fmt(ta));rol($('m1'),fmt(tb));
+  $('t0').setAttribute('aria-label',`${nm.a}: ${fmt(ta)}`);$('t1').setAttribute('aria-label',`${nm.b}: ${fmt(tb)}`);
   const d=ta-tb;
-  $('l0').textContent='+'+Math.abs(d);$('l1').textContent='+'+Math.abs(d);
-  $('l0').hidden=!(d>0);$('l1').hidden=!(d<0);
-  const n=S.rounds.length,done=n>=S.max;
-  $('rl').textContent=done?`Alle ${S.max} rondes gespeeld`:`Ronde ${n+1} van ${S.max}`;
-  $('pips').innerHTML=Array.from({length:Math.max(S.max,n)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  for(const [k,toon] of [['l0',d>0],['l1',d<0]]){
+    const el=$(k),t=toon?`${fmt(Math.abs(d))} voor`:'';
+    if(el.dataset.w!==t){el.dataset.w=t;el.innerHTML=t?`<span>${t}</span>`:'';schuifIn(el.firstChild)}
+  }
+  const n=S.rounds.length,done=n>=S.max,rl=done?`Alle ${S.max} rondes gespeeld`:`Ronde ${n+1} van ${S.max}`;
+  $('rl').textContent=rl;$('mrl').textContent=rl;
+  // per ronde een balkje vanuit het midden: links wat het linkerteam kreeg, rechts wat het rechterteam kreeg
+  const br=x=>`${Math.min(48,x/220*48).toFixed(1)}%`;
+  $('verloop').innerHTML=Array.from({length:Math.max(S.max,n)},(_,i)=>{
+    if(i>=n)return `<i class="${i===n?'nu':''}"></i>`;
+    const c=res[i];return `<i class="r${c.nat?' nat':''}"><b class="l" style="width:${br(c.a)}"></b><b class="r" style="width:${br(c.b)}"></b></i>`;
+  }).join('');
+  if(nieuw>=0&&!rust.matches)$('verloop').children[nieuw]?.querySelectorAll('b').forEach(b=>b.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'}));
+  nieuw=-1;
   for(const el of document.querySelectorAll('[data-nm]'))el.textContent=nm[el.dataset.nm];
   $('h0').textContent=nm.a;$('h1').textContent=nm.b;
   $('rows').innerHTML=S.rounds.map((r,i)=>{
     const c=res[i];
-    const cell=t=>{
+    const cel=t=>{
       const p=t==='a'?r.pa:r.pb,ro=t==='a'?c.ra:c.rb;
       const det=r.verz?'':`${p}${ro?' + '+ro+' roem':''}`;
-      return `<td><b class="${!r.verz&&r.go===t?'go':''}">${c[t]}</b>${det?`<small>${det}</small>`:''}</td>`;
+      const tags=(c.nat===t?'<span class="tag nat">nat</span>':'')+(c.pit===t?'<span class="tag pit">pit</span>':'')+(r.verz===t?'<span class="tag verz">verzaakt</span>':'');
+      return `<td><span class="s${!r.verz&&r.go===t?' go':''}">${fmt(c[t])}${tags}</span>${det&&det!==String(c[t])?`<small>${det}</small>`:''}</td>`;
     };
-    const tags=[
-      c.nat?'<span class="tag">nat</span>':'',
-      c.pit?`<span class="tag pit">pit</span>`:'',
-      r.verz?`<span class="tag">${esc(nm[r.verz])} verzaakt</span>`:''
-    ].join('');
-    return `<tr data-i="${i}" class="${i===ed?'sel':''}"><td>${i+1}</td>${cell('a')}${cell('b')}<td>${tags}</td></tr>`;
+    return `<tr data-i="${i}" class="${i===ed?'sel':''}"><td>${i+1}</td>${cel('a')}${cel('b')}</tr>`;
   }).join('');
   $('empty').hidden=n>0;$('note').hidden=!S.sample;
   const showEnd=done&&ed<0;
   $('entry').hidden=showEnd;$('end').hidden=!showEnd;
-  if(showEnd)$('win').textContent=ta===tb?`Gelijkspel: ${ta} tegen ${tb}`:`${ta>tb?nm.a:nm.b} wint met ${Math.max(ta,tb)} tegen ${Math.min(ta,tb)}`;
+  if(showEnd)$('win').textContent=ta===tb?`Gelijkspel: ${fmt(ta)} tegen ${fmt(tb)}`:`${ta>tb?nm.a:nm.b} wint met ${fmt(Math.max(ta,tb))} tegen ${fmt(Math.min(ta,tb))}`;
   $('undo').disabled=!hist.length;
   $('max').value=String(S.max);
   form();
@@ -275,36 +347,75 @@ function render(){
 function form(){
   const nm=names();
   $('eh').textContent=ed>=0?`Ronde ${ed+1} aanpassen`:`Ronde ${S.rounds.length+1}`;
+  $('eh').classList.toggle('vh',ed<0);
+  const seg=$('seg');seg.classList.toggle('gekozen',!!f.go);if(f.go)seg.style.setProperty('--pos',f.go==='a'?0:1);
   $('goA').setAttribute('aria-pressed',String(f.go==='a'));
   $('goB').setAttribute('aria-pressed',String(f.go==='b'));
   for(const k of ['pa','pb','ra','rb'])if(document.activeElement!==$(k))$(k).value=f[k]===''||f[k]===0?'':String(f[k]);
+  for(const t of ['a','b']){
+    $('k'+t).setAttribute('aria-label',nm[t]);
+    $('p'+t).setAttribute('aria-label',`Punten ${nm[t]}`);$('r'+t).setAttribute('aria-label',`Roem ${nm[t]}`);
+  }
   const pa=f.pa===''?null:+f.pa,pb=f.pb===''?null:+f.pb;
+  // pit is één waarde; de knop werkt alleen in de kolom van het team met 162 punten
   const pitT=pa===162?'a':pb===162?'b':null;
-  $('pit').disabled=!pitT||!!f.verz;
-  $('pit').setAttribute('aria-pressed',String(!!(f.pit&&pitT&&!f.verz)));
-  $('pit').textContent=pitT?`Pit voor ${nm[pitT]} (+100)`:'Pit';
+  for(const t of ['a','b']){
+    const b=$('pit'+t);
+    b.disabled=pitT!==t||!!f.verz;
+    b.setAttribute('aria-pressed',String(!!(f.pit&&pitT===t&&!f.verz)));
+    b.setAttribute('aria-label',`Pit voor ${nm[t]}, 100 roem extra`);
+  }
   $('vA').setAttribute('aria-pressed',String(f.verz==='a'));
   $('vB').setAttribute('aria-pressed',String(f.verz==='b'));
-  $('vA').textContent=`${nm.a} verzaakt`;$('vB').textContent=`${nm.b} verzaakt`;
+  $('vA').setAttribute('aria-label',`${nm.a} verzaakt`);$('vB').setAttribute('aria-label',`${nm.b} verzaakt`);
   let msg,bad=true,cls='';
   const ok=pa!==null&&pb!==null&&pa+pb===162;
   if(f.verz){
     const w=other(f.verz),t=162+(+f.ra||0)+(+f.rb||0);
-    msg=`${nm[f.verz]} verzaakt: ${nm[w]} krijgt ${t}.`;bad=false;cls='nat';
+    msg=esc(`${nm[f.verz]} verzaakt: ${nm[w]} krijgt ${t}.`);bad=false;cls='verz';
   }else if(!f.go){msg='Kies eerst wie er gaat.'}
   else if(!ok){msg=pa!==null&&pb!==null?`Samen moet het 162 zijn, nu ${pa+pb}.`:'Vul de punten van één team in, de rest rekent zichzelf uit.'}
   else{
     const c=calc(f),o=other(f.go);bad=false;
-    if(c.nat){msg=`Nat! ${nm[o]} krijgt ${c[o]}.`;cls='nat'}
-    else msg=`${nm[f.go]} halen het: ${c[f.go]} tegen ${c[o]}.`;
-    if(c.pit)msg+=` Pit voor ${nm[c.pit]}.`;
+    if(c.nat){msg=`<b>Nat!</b> ${esc(nm[o])} krijgt ${c[o]}.`;cls='nat'}
+    else{msg=esc(`${nm[f.go]} halen het: ${c[f.go]} tegen ${c[o]}.`);cls='ok'}
+    if(c.pit)msg+=esc(` Pit voor ${nm[c.pit]}.`);
   }
-  $('pv').textContent=msg;$('pv').className=cls;
+  const pv=$('pv'),tx=pv.querySelector('.tx');
+  if(tx.innerHTML!==msg){tx.innerHTML=msg;schuifIn(tx)}
+  pv.className='status '+cls;
   $('save').disabled=bad;
   $('save').textContent=ed>=0?'Wijziging opslaan':'Ronde opslaan';
-  $('cancel').hidden=ed<0;$('del').hidden=ed<0;
+  $('wijzig').hidden=ed<0;
   bewaar(KD,{f,ed});
+  if(typen)inBeeld();
 }
+
+// Toetsenbord: houd het veld waarin je typt, de melding en Ronde opslaan samen in beeld.
+// visualViewport is het stuk scherm dat je echt ziet, dus zonder het toetsenbord.
+// Eerst moet Ronde opslaan erin; het veld gaat voor als niet alles past.
+const getallen=['pa','pb','ra','rb'];
+let typen=false;
+function inBeeld(){
+  const el=document.activeElement,vv=window.visualViewport;
+  if(!el||!getallen.includes(el.id))return;
+  const top=vv?vv.offsetTop:0,h=vv?vv.height:innerHeight;
+  const veld=el.closest('.veld').getBoundingClientRect(),knop=$('save').getBoundingClientRect();
+  let d=0;
+  if(knop.bottom>top+h-8)d=knop.bottom-(top+h-8);
+  if(veld.top-d<top+8)d=veld.top-(top+8);
+  if(Math.abs(d)>1)window.scrollBy(0,d);
+}
+document.addEventListener('focusin',e=>{
+  if(!getallen.includes(e.target.id))return;
+  typen=true;document.body.classList.add('typen');
+  requestAnimationFrame(inBeeld);setTimeout(inBeeld,350); // na het openschuiven van het toetsenbord nog eens
+});
+document.addEventListener('focusout',e=>{
+  if(!getallen.includes(e.target.id))return;
+  typen=false;setTimeout(()=>{if(!typen)document.body.classList.remove('typen')},100);
+});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(typen)inBeeld()});
 
 const digits=(v,n)=>v.replace(/[^0-9]/g,'').slice(0,n);
 function pts(k,e){
@@ -324,17 +435,20 @@ for(const c of document.querySelectorAll('.chips'))c.addEventListener('click',e=
 });
 $('goA').addEventListener('click',()=>{f.go='a';form()});
 $('goB').addEventListener('click',()=>{f.go='b';form()});
-$('pit').addEventListener('click',()=>{f.pit=!f.pit;form()});
+$('pita').addEventListener('click',()=>{f.pit=!f.pit;form()});
+$('pitb').addEventListener('click',()=>{f.pit=!f.pit;form()});
 $('vA').addEventListener('click',()=>{f.verz=f.verz==='a'?null:'a';form()});
 $('vB').addEventListener('click',()=>{f.verz=f.verz==='b'?null:'b';form()});
 
+// na opslaan: toetsenbord dicht en terug naar boven, zodat je de stand ziet veranderen
+function naarBoven(){if(getallen.includes(document.activeElement?.id))document.activeElement.blur();window.scrollTo({top:0,behavior:rust.matches?'auto':'smooth'})}
 $('save').addEventListener('click',()=>{
   snap();
   if(S.sample&&ed<0)S.rounds=[];
   S.sample=false;
   const r={go:f.go,pa:+f.pa||0,pb:+f.pb||0,ra:+f.ra||0,rb:+f.rb||0,pit:!!f.pit&&(f.pa==='162'||f.pb==='162'),verz:f.verz};
-  if(ed>=0)S.rounds[ed]=r;else S.rounds.push(r);
-  ed=-1;f=blank();store();render();
+  if(ed>=0)S.rounds[ed]=r;else{S.rounds.push(r);nieuw=S.rounds.length-1}
+  ed=-1;f=blank();store();render();naarBoven();
 });
 $('cancel').addEventListener('click',()=>{ed=-1;f=blank();render()});
 $('del').addEventListener('click',()=>{snap();S.rounds.splice(ed,1);ed=-1;f=blank();store();render()});
@@ -343,7 +457,7 @@ $('rows').addEventListener('click',e=>{
   ed=+tr.dataset.i;const r=S.rounds[ed];
   f={go:r.go,pa:String(r.pa),pb:String(r.pb),ra:r.ra,rb:r.rb,pit:r.pit,verz:r.verz};
   render();
-  $('entry').scrollIntoView({behavior:'smooth',block:'start'});
+  $('entry').scrollIntoView({behavior:rust.matches?'auto':'smooth',block:'start'});
 });
 $('undo').addEventListener('click',()=>{
   if(!hist.length)return;
@@ -357,10 +471,14 @@ $('reset').addEventListener('click',e=>{
   if(!armed){armed=1;b.textContent='Zeker? Tik nog eens';clearTimeout(armT);armT=setTimeout(()=>{armed=0;b.textContent='Nieuw spel'},3000);return}
   armed=0;clearTimeout(armT);b.textContent='Nieuw spel';newGame();
 });
-$('again').addEventListener('click',newGame);
+$('again').addEventListener('click',()=>{newGame();naarBoven()});
 $('max').addEventListener('change',e=>{S.max=+e.target.value;store();render()});
 $('n0').addEventListener('input',e=>{S.names[0]=e.target.value;store();render()});
 $('n1').addEventListener('input',e=>{S.names[1]=e.target.value;store();render()});
+for(const k of ['n0','n1'])$(k).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+
+// balk bovenin met de stand zodra de stand voor meer dan de helft uit beeld is
+new IntersectionObserver(([e])=>document.body.classList.toggle('vast',e.intersectionRatio<.5&&e.boundingClientRect.top<(e.rootBounds?.top??0)),{threshold:[0,.5,1]}).observe($('t0'));
 
 function start(){
   S=load()||fresh();
@@ -376,6 +494,7 @@ function start(){
   $('opslag').hidden=opslagOk;
   $('n0').value=S.names[0];$('n1').value=S.names[1];
   render();
+  eerste=false;
 }
 start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
