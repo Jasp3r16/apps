@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schets: meer kleur</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* Schets van drie richtingen met meer kleur en patronen (december 2026). Geen echte app: de gegevens staan vast.
+   ?richting=vlakken|patronen|motief  ?scherm=thuis|kj  ?thema=licht|donker  ?kaal (zonder schetsknoppen) */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --ver:light-dark(#bdbdbd,#5c5c5c);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-thema=licht]{color-scheme:light}
+:root[data-thema=donker]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+
+/* ---------- De drie paletten ---------- */
+/* Kleurvlakken: helder en vol, met zwarte tekst. In donker dieper, zodat het 's avonds niet verblindt. */
+.r-vlakken{--kj:light-dark(#ff4d5e,#a3192b);--kj-op:light-dark(#000,#fff);
+  --lp:light-dark(#ffd23f,#c99a00);--lp-op:#000;
+  --st:light-dark(#9db4ff,#4b5bd6);--st-op:light-dark(#000,#fff)}
+/* Patronen uit de gegevens: speltafelgroen, goudbruin en indigo op wit of zwart */
+.r-patronen{--kj:light-dark(#0e7c4a,#2fbf7a);--kj-op:light-dark(#fff,#000);
+  --lp:light-dark(#b86a00,#f0a030);--lp-op:light-dark(#fff,#000);
+  --st:light-dark(#5b4bdb,#9d93ff);--st-op:light-dark(#fff,#000)}
+/* Motief: kaartrood, luifeloranje en ochtendblauw, elk met een tweede tint voor het patroon */
+.r-motief{--kj:light-dark(#c8243a,#ff5a6e);--kj-op:light-dark(#fff,#000);--kj-2:light-dark(#fde8ea,#3d0b13);
+  --lp:#ff9f1c;--lp-op:#000;--lp-2:light-dark(#fff,#2b1700);
+  --st:light-dark(#2f66e8,#6f9bff);--st-op:light-dark(#fff,#000);--st-2:light-dark(#e8efff,#0c1a3d)}
+.kleur-kj{--c:var(--kj);--op:var(--kj-op);--c2:var(--kj-2)}
+.kleur-lp{--c:var(--lp);--op:var(--lp-op);--c2:var(--lp-2)}
+.kleur-st{--c:var(--st);--op:var(--st-op);--c2:var(--st-2)}
+
+/* patronen (SVG, geen verloop) */
+.pn-a{fill:var(--bg)} .pn-b{fill:var(--nat)}
+.pk-a{fill:var(--kj-2)} .pk-b{fill:var(--kj)}
+.pl-a{fill:var(--lp-2)} .pl-b{fill:var(--lp)}
+
+/* ---------- Hoofdscherm, voor alle drie ---------- */
+#dag{margin-top:12px}
+h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;line-height:1.15;margin-bottom:16px}
+.apps{list-style:none;margin:0;padding:0}
+.rij{display:flex;gap:16px;color:inherit;text-decoration:none;transition:background-color var(--snel) var(--veer),filter var(--snel)}
+.tekst{flex:1;display:flex;flex-direction:column;gap:4px}
+.kopje{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.nm{flex:none;font-weight:600}
+.ctx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrd{display:flex;align-items:baseline;column-gap:8px;font-size:44px}
+.wrd .getal{flex:none}
+.wrd small{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zin{font-size:15px;margin-top:4px}
+.ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:13px;background:var(--c);color:var(--op)}
+.glyf{width:32px;height:32px;fill:currentColor;display:block}
+.glyf .kras{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
+.glyf .lijn{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Kleurvlakken: elke app is een baan over de hele breedte, de getallen 66 px */
+.r-vlakken .apps{display:grid;grid-auto-rows:1fr}
+.r-vlakken .apps li{display:grid}
+.r-vlakken .rij{display:flex;flex-direction:column;margin:0 -20px;padding:16px 20px 20px;background:var(--c);color:var(--op)}
+.r-vlakken .rij:active{filter:brightness(.9)}
+.r-vlakken .kopje{align-items:center}
+.r-vlakken .kopje .nm{flex:1;display:flex;align-items:center;gap:8px}
+.r-vlakken .glyf{width:28px;height:28px}
+.r-vlakken .wrd{font-size:66px}
+.r-vlakken .label{margin-top:8px}
+.r-vlakken .stand{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:8px}
+.r-vlakken .stand .r{text-align:right;justify-content:flex-end}
+.r-vlakken .stand .sc{display:flex;font-size:66px}
+.r-vlakken .zin{margin-top:8px}
+.bol{display:flex;gap:12px;margin-top:12px;padding-left:4px}
+.bol i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.bol i.ja{background:currentColor}
+.bol i.nu{outline:2px solid currentColor;outline-offset:3px}
+
+/* Patronen: rustige rijen, onder elk getal het patroon van de gegevens */
+.r-patronen .apps li,.r-motief .apps li{border-top:1px solid var(--lijn)}
+.r-patronen .apps li:last-child,.r-motief .apps li:last-child{border-bottom:1px solid var(--lijn)}
+.r-patronen .rij{margin:0 -8px;padding:16px 8px;border-radius:12px}
+.r-patronen .rij:active,.r-motief .rij:active{background:var(--veld)}
+.r-patronen .ctx,.r-motief .ctx,.r-patronen .wrd small,.r-motief .wrd small,.r-patronen .zin,.r-motief .zin{color:var(--mut)}
+.patroon{display:block;margin-top:12px}
+.sky .a{fill:var(--kj)} .sky .b{fill:var(--ink)} .sky .nat{fill:url(#p-nat);stroke:var(--nat);stroke-width:1.5}
+.sky .leeg{fill:var(--lijn)} .sky .nu{fill:var(--ink)} .sky .as{stroke:var(--lijn);stroke-width:1}
+.strepen .top{fill:var(--lp)} .strepen .rest{fill:var(--ver)}
+.jaar .ja{fill:var(--st)} .jaar .nee{fill:var(--lijn)} .jaar .nu{stroke:var(--ink);stroke-width:1.2}
+
+/* Motief: links van elke rij een strook met het patroon van de app, tot aan de rand van het scherm */
+.r-motief .apps li{margin:0 -20px}
+.r-motief .rij{gap:16px;padding-right:20px}
+.rug{position:relative;flex:none;width:68px;align-self:stretch}
+.rug svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.r-motief .tekst{padding:16px 0}
+
+/* ---------- Klaverjas, voor alle drie ---------- */
+.bord{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+.bord::before{content:"";position:absolute;top:48px;bottom:0;left:50%;width:1px;background:currentColor;opacity:.18}
+.tn{display:flex;align-items:center;height:44px;color:inherit}
+.bord .r{justify-content:flex-end;text-align:right}
+.sc{display:flex;font-size:66px}
+.voor{display:flex;min-height:21px;margin-top:4px}
+.voor span{display:inline-block;line-height:1.4;background:var(--kj);color:var(--kj-op);font-weight:600;font-size:15px;padding:0 8px;border-radius:7px}
+.verloop{grid-column:1/-1;display:grid;grid-auto-rows:3px;row-gap:1px;margin-top:8px}
+.verloop i{position:relative}
+.verloop i::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:var(--lijn)}
+.verloop i.r::after{display:none}
+.verloop i.nu::after{width:7px;height:7px;margin:-3.5px;background:currentColor}
+.verloop b{position:absolute;top:0;bottom:0;background:currentColor;border-radius:3px}
+.verloop b.l{right:calc(50% + 2px)}
+.verloop b.r{left:calc(50% + 2px)}
+.verloop i.nat b{background:none;border-top:3px dashed var(--nat);border-radius:0}
+.invoer{margin-top:24px}
+.seg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.seg>*{grid-row:1}
+.seg .vak{border-radius:12px;background:var(--veld)}
+.seg .vak:first-child,.seg button:first-of-type{grid-column:1}
+.seg .vak+.vak,.seg button+button{grid-column:2}
+.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(50% - 8px);border-radius:12px;background:var(--ink)}
+.seg button,.seg button[aria-pressed=true]{position:relative;background:transparent;min-height:64px;text-align:left;padding:8px 12px}
+.seg button[aria-pressed=true]{color:var(--bg)}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;margin-top:8px}
+.kol{display:grid;gap:4px;align-content:start}
+.veld{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 12px;border-radius:12px;background:var(--veld)}
+.veld b{font-size:24px;font-weight:600}
+.chips,.opties{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.opties{grid-template-columns:1fr 1.7fr}
+.chips button,.opties button{min-height:44px;padding:0;font-size:15px}
+.status{display:flex;gap:10px;align-items:center;min-height:52px;margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--veld)}
+.status svg{flex:none;width:18px;height:22px}
+.hoofd{width:100%;min-height:56px;margin-top:8px;background:var(--kj);color:var(--kj-op);font-weight:600}
+
+/* Kleurvlakken: de stand staat op een vol vlak tot bovenaan het scherm */
+.r-vlakken #kj{padding-top:0}
+.r-vlakken .kjkop{margin:0 -20px;padding:max(12px,env(safe-area-inset-top)) 20px 16px;background:var(--kj);color:var(--kj-op)}
+.r-vlakken .kjkop .voor span{background:var(--kj-op);color:var(--kj)}
+.r-vlakken .kjkop .verloop i::after{background:currentColor;opacity:.3}
+.r-vlakken .kjkop .verloop i.nu::after{opacity:1}
+.r-vlakken .kjkop .verloop i.nat b{border-top-color:currentColor}
+.r-vlakken .bord::before{display:none}
+.r-vlakken .sky-wrap .lab{color:inherit;height:56px}
+.r-vlakken .sky-wrap{margin-top:8px}
+.r-vlakken .invoer{margin-top:16px}
+.r-vlakken .sky .a,.r-vlakken .sky .b,.r-vlakken .sky .nu{fill:currentColor}
+.r-vlakken .sky .leeg{fill:currentColor;opacity:.35}
+.r-vlakken .sky .as{stroke:currentColor;opacity:.35}
+.r-vlakken .sky .nat{fill:url(#p-natv);stroke:currentColor;stroke-width:1.5}
+.pv-b{fill:var(--kj-op)}
+/* Patronen: de rondes als skyline, boven wat Wij kregen en onder wat Zij kregen */
+.sky-wrap{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;margin-top:12px}
+.sky-wrap .lab{display:grid;grid-template-rows:1fr 1fr;height:72px;font-size:15px;color:var(--mut)}
+.sky-wrap .lab span:last-child{align-self:end}
+/* Motief: bovenaan een band met de kaartrug */
+.r-motief #kj{padding-top:0}
+.kaartband{display:block;width:calc(100% + 40px);height:calc(env(safe-area-inset-top) + 32px);margin:0 -20px 4px}
+.r-patronen .bord::before{display:none}
+
+/* schetsknoppen, alleen buiten het overzicht */
+.schets{margin-top:auto;padding-top:32px}
+.schets div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:8px 0}
+.schets a{display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--veld);color:inherit;text-decoration:none;font-size:15px}
+.schets a[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:600}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="p-nat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="pn-a"/><rect width="3" height="6" class="pn-b"/></pattern>
+  <pattern id="p-natv" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" class="pv-b"/></pattern>
+  <pattern id="p-kaart" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" class="pk-a"/><rect width="12" height="1.6" class="pk-b"/><rect width="1.6" height="12" class="pk-b"/><rect x="4.6" y="4.6" width="4.4" height="4.4" class="pk-b"/></pattern>
+  <pattern id="p-luifel" width="28" height="8" patternUnits="userSpaceOnUse"><rect width="28" height="8" class="pl-a"/><rect width="14" height="8" class="pl-b"/></pattern>
+</defs></svg>
+
+<main id="thuis">
+  <p id="dag" class="klein mut">Woensdag 23 december</p>
+  <h1>Mijn apps</h1>
+  <ul class="apps" id="apps"></ul>
+  <section class="schets" id="schets">
+    <p class="klein mut">Schets, kies een richting. Tik op Klaverjas voor het appscherm.</p>
+    <div id="kies"></div>
+    <p class="klein mut">Licht en donker volgen je iPhone.</p>
+  </section>
+</main>
+<main id="kj" hidden></main>
+
+<script>
+{
+const q=new URLSearchParams(location.search);
+const RICHTINGEN={vlakken:'Kleurvlakken',patronen:'Patronen'};
+const R=RICHTINGEN[q.get('richting')]?q.get('richting'):'vlakken';
+document.body.className='r-'+R;
+if(q.get('thema')==='licht'||q.get('thema')==='donker')document.documentElement.dataset.thema=q.get('thema');
+const kaal=q.has('kaal');
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('nl-NL');
+
+// vaste gegevens voor de schets: [punten Wij, punten Zij, nat]
+const RONDES=[[122,40],[0,182,1],[92,70],[282,0],[70,112],[130,52],[0,212,1],[101,61],[150,32],[62,120],[182,0],[96,86],[120,62]];
+const TA=RONDES.reduce((t,r)=>t+r[0],0),TB=RONDES.reduce((t,r)=>t+r[1],0);
+const TENTEN=[{n:'Mevrouw Nguyen',s:[5,5,4,4,5,4,5]},{n:'Bij de kerk',s:[4,3,4,3,4,5,4]},{n:'Toko Sari',s:[4,4,3,4,3,4,4]},{n:'Snackbar De Brug',s:[3,4,2,4,3,3,3]},{n:'Kraam op de dijk',s:[2,3,3,2,3,4,2]}];
+const gem=t=>t.s.reduce((a,b)=>a+b,0)/t.s.length,nl=x=>x.toFixed(1).replace('.',',');
+const WEEK=[1,1,1,0,0,0,0]; // ma t/m wo gedaan, woensdag is vandaag
+
+const GLYF={
+  kj:'<svg class="glyf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><circle cx="7" cy="13.6" r="4.4"/><circle cx="17" cy="13.6" r="4.4"/><path d="M12 12l-3 10h6z"/></svg>',
+  lp:'<svg class="glyf" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.8" width="19" height="8.4" rx="4.2" transform="rotate(-32 12 12)"/><path class="kras" d="M9 9.4l2.4 4.4M12.6 7.4l2.4 4.4"/></svg>',
+  st:'<svg class="glyf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>'};
+
+// --- patronen uit de gegevens ---
+function skyline(h){
+  const W=336,cw=16,gap=(W-16*cw)/15,mid=h/2,s=(mid-2)/200;
+  let o=`<svg class="sky patroon" viewBox="0 0 ${W} ${h}" width="100%" aria-hidden="true"><line class="as" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
+  for(let i=0;i<16;i++){
+    const x=i*(cw+gap),r=RONDES[i];
+    if(!r){const nu=i===RONDES.length;o+=`<circle cx="${x+cw/2}" cy="${mid}" r="${nu?4:2.5}" class="${nu?'nu':'leeg'}"/>`;continue}
+    const ha=Math.min(mid-2,r[0]*s),hb=Math.min(mid-2,r[1]*s);
+    if(ha)o+=`<rect x="${x}" y="${(mid-1-ha).toFixed(1)}" width="${cw}" height="${ha.toFixed(1)}" rx="3" class="${r[2]?'nat':'a'}"/>`;
+    if(hb)o+=`<rect x="${x}" y="${mid+1}" width="${cw}" height="${hb.toFixed(1)}" rx="3" class="${r[2]?'nat':'b'}"/>`;
+  }
+  return o+'</svg>';
+}
+function strepen(){
+  const bw=4,bg=2,tg=14,h=32,T=[...TENTEN].sort((a,b)=>gem(b)-gem(a));let x=0,o='';
+  T.forEach((t,i)=>{t.s.forEach(v=>{const hh=v/5*h;o+=`<rect x="${x}" y="${h-hh}" width="${bw}" height="${hh}" rx="1" class="${i?'rest':'top'}"/>`;x+=bw+bg});x+=tg-bg});
+  return `<svg class="strepen patroon" viewBox="0 0 ${x} ${h}" width="${x}" height="${h}" aria-hidden="true">${o}</svg>`;
+}
+function jaar(){
+  // 52 weken van dit jaar, per dag een vakje; een vaste reeks die er echt uitziet
+  const c=3.8,g=1.4,st=c+g;let o='',zaad=7;const rnd=()=>(zaad=(zaad*16807)%2147483647)/2147483647;
+  for(let w=0;w<52;w++)for(let d=0;d<7;d++){
+    if(w===51&&d>2)continue;
+    const nu=w===51&&d===2,ja=w===51?WEEK[d]:rnd()<(w<10?.35:w<30?.55:.7);
+    o+=`<rect x="${(w*st).toFixed(1)}" y="${(d*st).toFixed(1)}" width="${c}" height="${c}" rx="1" class="${ja?'ja':'nee'}${nu?' nu':''}"/>`;
+  }
+  jaar.n=(o.match(/class="ja/g)||[]).length;
+  return `<svg class="jaar patroon" viewBox="0 0 ${52*st} ${7*st}" width="${52*st}" height="${7*st}" aria-hidden="true">${o}</svg>`;
+}
+// --- motief: de strook links van elke rij ---
+function rug(app){
+  if(app==='kj')return '<span class="rug"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#p-kaart)"/></svg></span>';
+  if(app==='lp'){ // luifel van de kraam: strepen met een geschulpte rand onderaan
+    let o='<span class="rug"><svg viewBox="0 0 68 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="68" height="300" class="pl-a"/>';
+    for(let x=0,i=0;x<68;x+=12,i++)o+=`<rect x="${x}" width="12" height="290" class="${i%2?'pl-a':'pl-b'}"/><circle cx="${x+6}" cy="290" r="6" class="${i%2?'pl-a':'pl-b'}"/>`;
+    return o+'<rect y="296" width="68" height="4" class="pl-a"/></svg></span>';
+  }
+  let o='<span class="rug"><svg viewBox="0 0 68 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="68" height="140" style="fill:var(--st-2)"/>';
+  for(let r=110;r>=20;r-=15)o+=`<circle cx="34" cy="140" r="${r}" style="fill:none;stroke:var(--st);stroke-width:5"/>`;
+  return o+'<circle cx="34" cy="140" r="12" style="fill:var(--st)"/></svg></span>';
+}
+
+// --- hoofdscherm ---
+const d=TA-TB,koploper=[...TENTEN].sort((a,b)=>gem(b)-gem(a))[0];
+function rijen(){
+  const bol=`<span class="bol" aria-hidden="true">${WEEK.map((j,i)=>`<i class="${j?'ja':''}${i===2?' nu':''}"></i>`).join('')}</span>`;
+  const kj=R==='vlakken'
+    ?`<span class="stand"><span class="klein">Wij</span><span class="klein r">Zij</span><span class="sc getal">${fmt(TA)}</span><span class="sc getal r">${fmt(TB)}</span></span><span class="zin">Wij staan ${fmt(d)} voor</span>`
+    :`<span class="wrd"><span class="getal">${fmt(TA)}</span><small>tegen</small><span class="getal">${fmt(TB)}</span></span>${R==='patronen'?skyline(56):''}<span class="zin">Wij staan ${fmt(d)} voor</span>`;
+  const lab=t=>R==='vlakken'?`<span class="label klein">${t}</span>`:'';
+  const lp=`${lab('Koploper')}<span class="wrd"><span class="getal">${nl(gem(koploper))}</span><small>${koploper.n}</small></span>${R==='patronen'?strepen():''}`;
+  const st=`${lab('Deze week')}<span class="wrd"><span class="getal">3</span><small>keer</small></span>${R==='patronen'?jaar()+`<span class="zin">Dit jaar ${jaar.n} keer</span>`:bol}`;
+  const A=[['kj','Klaverjas','Ronde 14 van 16',kj,'#kj'],['lp','Loempia',`${TENTEN.length} tenten gescoord`,lp,'#'],['st','Stretch',R==='vlakken'?'':'Deze week',st,'#']];
+  $('apps').innerHTML=A.map(([k,naam,ctx,info,href])=>{
+    const voor=R==='vlakken'?'':R==='motief'?rug(k):`<span class="ic">${GLYF[k]}</span>`;
+    const nm=R==='vlakken'?`<span class="nm">${GLYF[k]}${naam}</span>`:`<span class="nm">${naam}</span>`;
+    return `<li><a class="rij kleur-${k}" href="${href}">${voor}<span class="tekst"><span class="kopje">${nm}<span class="ctx klein">${ctx}</span></span>${info}</span></a></li>`;
+  }).join('');
+  $('kies').innerHTML=Object.entries(RICHTINGEN).map(([k,v])=>`<a href="?richting=${k}" aria-current="${k===R}">${v}</a>`).join('');
+  $('schets').hidden=kaal;
+}
+
+// --- klaverjas ---
+function klaverjas(){
+  const verloop=`<div class="verloop" aria-hidden="true">${Array.from({length:16},(_,i)=>{
+    const r=RONDES[i];if(!r)return `<i class="${i===RONDES.length?'nu':''}"></i>`;
+    const br=x=>`${Math.min(48,x/220*48).toFixed(1)}%`;
+    return `<i class="r${r[2]?' nat':''}"><b class="l" style="width:${br(r[0])}"></b><b class="r" style="width:${br(r[1])}"></b></i>`}).join('')}</div>`;
+  const sky=`<div class="sky-wrap"><span class="lab"><span>Wij</span><span>Zij</span></span>${skyline(R==='vlakken'?56:72)}</div>`;
+  const vink='<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 12.5l5 5L16.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const kol=(p,r)=>`<div class="kol"><div class="veld"><span class="klein mut">Punten</span><b>${p}</b></div><div class="veld"><span class="klein mut">Roem</span><b>${r}</b></div>
+    <div class="chips"><button>+20</button><button>+50</button><button>+100</button><button>0</button></div><div class="opties"><button disabled>Pit</button><button>Verzaakt</button></div></div>`;
+  $('kj').innerHTML=`<div class="kjkop">${R==='motief'?'<svg class="kaartband" aria-hidden="true"><rect width="100%" height="100%" fill="url(#p-kaart)"/></svg>':''}
+    <div class="kop"><a href="#">&#8249; Apps</a><span class="klein${R==='vlakken'?'':' mut'}">Ronde 14 van 16</span></div>
+    <div class="bord"><span class="tn">Wij</span><span class="tn r">Zij</span><div class="sc getal">${fmt(TA)}</div><div class="sc getal r">${fmt(TB)}</div>
+      <div class="voor"><span>${fmt(d)} voor</span></div><div class="voor r"></div>${R==='motief'?verloop:sky}</div></div>
+    <section class="invoer"><div class="seg"><i class="vak"></i><i class="vak"></i><button aria-pressed="true">Wij gaan</button><button aria-pressed="false">Zij gaan</button></div>
+      <div class="twee">${kol('92','20')}${kol('70','')}</div>
+      <p class="status">${vink}<span>Wij halen het: 112 tegen 70.</span></p>
+      <button class="hoofd">Ronde opslaan</button></section>`;
+}
+
+function toon(){const kj=location.hash==='#kj'||(!location.hash&&q.get('scherm')==='kj');$('thuis').hidden=kj;$('kj').hidden=!kj;scrollTo(0,0)}
+rijen();klaverjas();toon();
+addEventListener('hashchange',toon);
+$('kj').addEventListener('click',e=>{if(e.target.closest('.kop a')){e.preventDefault();history.replaceState(null,'',location.pathname+location.search);toon()}});
+}
+</script>
+</body>
+</html>

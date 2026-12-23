@@ -1,6 +1,6 @@
 # Apps
 
-Een hoofdscherm (`index.html`, met de tegels in `apps.js`) en losse apps in eigen mappen: `klaverjas/`, `loempia/` en `stretch/`. Een nieuwe app begint als kopie van `sjabloon/`. Het geheel draait op GitHub Pages en Jasper opent het vanaf het beginscherm van zijn iPhone 15.
+Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps in eigen mappen: `klaverjas/`, `loempia/` en `stretch/`. Een nieuwe app begint als kopie van `sjabloon/`. Het geheel draait op GitHub Pages en Jasper opent het vanaf het beginscherm van zijn iPhone 15.
 
 ## Samenwerken
 - Antwoord in het Nederlands, in gewone taal, en leg uit waarom je iets doet of voorstelt.
@@ -27,11 +27,12 @@ Een hoofdscherm (`index.html`, met de tegels in `apps.js`) en losse apps in eige
 
 ## Vormgeving
 De regels staan in `DESIGN.md`. Hieronder staan de uitgangspunten waar ze uit komen. De referenties zelf staan niet in git.
-- Eén thema voor alle apps: dezelfde letters, maten, knoppen en afstanden. Elke app heeft één eigen kleur, de tegelkleur uit `apps.js`.
+- Eén thema voor alle apps: dezelfde letters, maten, knoppen en afstanden. Elke app heeft één eigen kleur uit `apps.js`, in licht en in donker.
 - Licht en donker zijn gelijkwaardig en volgen de instelling van de iPhone.
 - Groot en grafisch: getallen en koppen zijn het beeld. Gebruik weinig verschillende lettergroottes.
-- Gebruik kleur alleen voor wat telt (de hoofdknop, een status) en dan in volle vlakken.
+- Kleur is groot en luid: elke app heeft een eigen vol kleurvlak (de baan op het hoofdscherm, het vlak bovenaan de app en de hoofdknop), met zwarte of witte tekst erop. Daarbuiten blijft het scherm rustig zwart-wit.
 - Een status herken je nooit alleen aan kleur, maar ook aan tekst of vorm. 'Nat' moet duidelijk anders zijn dan het rood van klaverjas zelf.
-- Tekst heeft minstens 4,5:1 contrast, in loempia liefst 7:1. De tegelkleur mag daarvoor lichter of donkerder, of de tekst erop wordt donker.
-- Niet gebruiken: verlopen, glaseffecten, emoji als icoon, alles in ronde kaartjes, verzonnen slogans en versiering zonder functie.
+- Tekst heeft minstens 4,5:1 contrast, in loempia liefst 7:1. De appkleur mag daarvoor lichter of donkerder, of de tekst erop wordt donker.
+- Niet gebruiken: verlopen, glaseffecten, emoji als icoon, alles in ronde kaartjes, verzonnen slogans, versiering zonder functie en patronen die geen gegevens tonen.
 - Voorbeelden: Flighty (rustig, kleur met betekenis), Ableton (vette letter, volle vlakken) en Playdate (contrast). Wat niet past: te sportief, te technisch of te veel gericht op gezondheid.
+- Gekozen richting (december 2026): Kleurvlakken, met de skyline van klaverjas. Het beeld staat in `schetsen/flair.html`.
