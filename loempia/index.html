@@ -28,6 +28,8 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* klok en batterij zijn wit (black-translucent): in lichte modus een strook in de kopkleur erachter, zodat ze leesbaar blijven */
+@media (prefers-color-scheme:light){body::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--band);pointer-events:none}}
 </style>
 </head>
 <body>
