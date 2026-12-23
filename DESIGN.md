@@ -181,6 +181,7 @@ Statusbalk: zoals het hoofdscherm nu al doet, met `apple-mobile-web-app-status-b
   - "Oefening 2 van 8" staat niet in beeld (de balk bovenin toont dat al), wel in de tekst voor VoiceOver.
   - De kopregel heeft links `‹ Stop` en rechts `Geluid aan`/`Geluid uit`.
   - Op 393 × 760 (de iPhone 15 zonder statusbalk en thuisbalk) is het vlak van het figuurtje minstens 150 px hoog.
+  - Het grote figuurtje heeft per oefening een eigen uitsnede: het kleinste kader om alle houdingen van de beweging en de grond. Zo vullen liggende en zittende oefeningen de ruimte, en de lijndikte groeit mee. Binnen een oefening blijft de uitsnede gelijk, en bij de andere kant spiegelt hij mee. Het figuurtje staat onderaan zijn vak, dus de grond ligt altijd net boven de naam. In de lijst op het beginscherm hebben alle figuurtjes dezelfde maat.
   - Liggend (de telefoon ligt plat en kan draaien) staan naam en kant links met het figuurtje eronder, en timer en knoppen rechts. De uitleg valt dan weg. Mooi hoeft het liggend niet te zijn, maar timer, naam en de drie knoppen blijven zichtbaar zonder scrollen.
 - **Loempia** (buiten, in de zon): het gemiddelde op 152 px boven de zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1.
 

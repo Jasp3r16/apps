@@ -297,7 +297,7 @@ const AVOND = [
     houd: [
       { h: [86, 51], s: [84, 69], p: [84, 111], v: [[112, 118], [140, 118]], a: [[116, 82], [54, 94]] },
       { h: [80, 51], s: [82, 69], p: [84, 111], v: [[112, 118], [140, 118]], a: [[118, 76], [49, 90]] }] },
-  { naam: 'Figuur-vier', duur: 30, kanten: ['Linkerenkel op je knie', 'Rechterenkel op je knie'], tip: 'Lig op je rug met je enkel over je andere knie. Trek dat onderste bovenbeen rustig naar je toe.', stil: .5,
+  { naam: 'Figuur-vier', duur: 30, kanten: ['Linkerenkel', 'Rechterenkel'], tip: 'Lig op je rug met je enkel over je andere knie. Trek dat onderste bovenbeen rustig naar je toe.', stil: .5,
     houd: [
       { h: [32, 111], s: [50, 115], p: [92, 115], v: [[106, 86], [134, 96]], k: [[80, 90], [106, 90]], a: [[86, 102], [88, 104]] },
       { h: [32, 111], s: [50, 115], p: [92, 115], v: [[95, 80], [122, 84]], k: [[70, 95], [95, 86]], a: [[80, 98], [82, 100]] }] },
@@ -371,11 +371,36 @@ function teken(o, t, spiegel) {
     + `<path class="v" d="${d[0]}"/><path class="v" d="${d[1]}"/><path d="${d[2]}"/><path class="" d="${d[3]}"/><path class="" d="${d[4]}"/>`
     + `<circle cx="${d[5]}" cy="${d[6]}" r="10"/></g></svg>`;
 }
+// Uitsnede van het grote figuurtje: het kleinste kader om alle houdingen van de oefening en de grond, zodat ook een
+// liggend of zittend figuurtje de ruimte vult. Eén vaste uitsnede per oefening (de beweging wordt helemaal
+// nagelopen, ook tussen de houdingen in), dus binnen een oefening verspringt er niets. Bij de andere kant spiegelt
+// het kader mee. Eén keer uitgerekend per oefening.
+const UIT = new Map();
+function uitsnede(o, spiegel) {
+  let u = UIT.get(o);
+  if (!u) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = 126.5; // 126,5: onderkant van de grondlijn
+    const punt = (x, y, r) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r) };
+    const N = o.houd.length * 48;
+    for (let k = 0; k <= N; k++) {
+      const d = houding(o, k < N ? k / N : stil(o));
+      for (let i = 0; i < 5; i++) {
+        const g = d[i].match(/-?[\d.]+/g).map(Number);
+        if (i === 2) for (let q = 0; q <= 8; q++) { const t = q / 8, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; punt(a * g[0] + b * g[2] + c * g[4], a * g[1] + b * g[3] + c * g[5], 4.5) } // romp is een boog
+        else for (let j = 0; j < g.length; j += 2) punt(g[j], g[j + 1], 4.5); // 4,5: halve lijndikte
+      }
+      punt(+d[5], +d[6], 10); // hoofd
+    }
+    u = [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8]; UIT.set(o, u);
+  }
+  return `${(spiegel ? 200 - u[0] - u[2] : u[0]).toFixed(1)} ${u[1].toFixed(1)} ${u[2].toFixed(1)} ${u[3].toFixed(1)}`;
+}
 // Het bewegende figuurtje: één keer opbouwen, daarna alleen de attributen bijwerken die veranderen.
 let fig = null;
 function figuur(o, t, spiegel) {
   const d = houding(o, t), sp = spiegel ? SPIEGEL : '';
-  if (!fig) { $('beeld').innerHTML = teken(o, t, spiegel); const g = $('beeld').querySelector('g'); fig = { g, el: [...g.children], d, sp }; return }
+  if (!fig) { $('beeld').innerHTML = teken(o, t, spiegel); const g = $('beeld').querySelector('g'); fig = { svg: g.parentNode, g, el: [...g.children], d, sp, vb: '' }; fig.svg.setAttribute('preserveAspectRatio', 'xMidYMax meet') }
+  const vb = uitsnede(o, spiegel); if (fig.vb !== vb) { fig.svg.setAttribute('viewBox', vb); fig.vb = vb } // alleen bij een andere oefening of kant
   if (fig.sp !== sp) { if (sp) fig.g.setAttribute('transform', sp); else fig.g.removeAttribute('transform'); fig.sp = sp }
   for (let i = 0; i < 5; i++) if (fig.d[i] !== d[i]) fig.el[i].setAttribute('d', d[i]);
   if (fig.d[5] !== d[5]) fig.el[5].setAttribute('cx', d[5]);
