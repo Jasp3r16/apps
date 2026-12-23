@@ -205,7 +205,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
 - Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`, en krijgt dan vanzelf een baan in zijn eigen kleur. Een getal erbij is niet verplicht (zie README.md).
 - Drie banen passen samen zonder scrollen op 393 × 760, ook bij de grootste stand (1.716 tegen 1.306). Met vier apps of meer scrolt het hoofdscherm, en blijven de banen even hoog.
-- De getallen van 66 px hebben cijfers van 51 px (0,13 b).
+- De getallen van 66 px hebben cijfers van 50 px (0,127 b).
 
 ## Per app
 

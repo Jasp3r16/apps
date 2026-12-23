@@ -64,42 +64,44 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Hoofdscherm ---------- */
-/* de week van stretch: dezelfde kleur als de voortgang in stretch (zie DESIGN.md) */
-:root{--stretch:light-dark(#17684f,#36a682)}
 #dag{margin-top:12px}
 h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-bottom:16px}
 
-/* Eén rij per app, met lijnen ertussen. De hele rij is één tikvlak en kleurt even als je erop tikt. */
-.apps{list-style:none;margin:0;padding:0}
-.apps li{border-top:1px solid var(--lijn)}
-.apps li:last-child{border-bottom:1px solid var(--lijn)}
-.app{display:flex;align-items:flex-start;gap:16px;margin:0 -8px;padding:16px 8px;border-radius:12px;color:inherit;text-decoration:none;
-  transition:background-color var(--snel) var(--veer)}
-.app:active{background:var(--veld)}
-.app.kaal{align-items:center}
-/* pictogram; zonder plaatje de eerste letter op de tegelkleur */
-.ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:13px;background:var(--veld);font-size:24px;font-weight:600}
-.tekst{flex:1;display:flex;flex-direction:column;gap:4px}
-.kopje{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.nm{flex:none;font-weight:600}
+/* Elke app is een baan: een vol vlak in zijn eigen kleur over de hele breedte (--c, met tekst --op, zie apps.js).
+   De banen sluiten op elkaar aan en zijn allemaal even hoog, zo hoog als de hoogste. De hele baan is één tikvlak. */
+.apps{list-style:none;margin:0 -20px;padding:0;display:grid;grid-auto-rows:1fr}
+.apps li{display:grid}
+.app{display:flex;flex-direction:column;padding:16px 20px 20px;background:var(--c,var(--veld));color:var(--op,var(--ink));text-decoration:none;
+  transition:filter var(--snel) var(--veer)}
+.app:active{filter:brightness(.9)}
+.app:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
+.kopje{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.nm{flex:none;display:flex;align-items:center;gap:8px;font-weight:600}
+.teken{flex:none;width:28px;height:28px;fill:currentColor}
+.teken .kras{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
+.teken .lijn{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ctx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.info{display:flex;flex-direction:column}
-.leeg{color:var(--mut)}
-/* het getal met een klein woord erachter. Een getal krimpt nooit: een lange naam wordt afgekapt,
-   en bij klaverjas schuift een te breed tweede getal naar de volgende regel. */
-.wrd{display:flex;align-items:baseline;column-gap:8px;font-size:44px}
-.wrd.vrij{flex-wrap:wrap}
+/* label, getal en wat eronder staat. Het getal staat in elke baan op dezelfde hoogte; lege ruimte valt onderaan. */
+.info{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+/* het getal met een klein woord erachter. Een getal krimpt nooit: een lange naam wordt afgekapt. */
+.wrd{display:flex;align-items:baseline;column-gap:8px;font-size:66px}
 .wrd .getal{flex:none}
-.wrd small{font-size:18px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrd small{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* klaverjas: de namen boven de stand, links en rechts. Een stand van vijf cijfers past niet naast elkaar op 66 px. */
+.stand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+.stand .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand .getal{font-size:66px}
+.stand.lang .getal{font-size:44px}
+.stand .r{text-align:right}
 /* klaverjas: wie er voor staat of wint. De naam wordt afgekapt, de rest blijft altijd staan. */
-.zin{display:flex;margin-top:4px;white-space:nowrap}
+.zin{display:flex;margin-top:8px;white-space:nowrap}
 .zin .wie{overflow:hidden;text-overflow:ellipsis}
 .zin span:last-child{flex:none}
-/* stretch: de week als zeven bolletjes, vol als je die dag stretchte, met een ring om vandaag */
-.week{display:flex;gap:12px;margin-top:12px;padding-left:4px}
-.week i{width:12px;height:12px;border-radius:50%;background:var(--lijn)}
-.week i.ja{background:var(--stretch)}
-.week i.nu{outline:2px solid var(--ink);outline-offset:2px}
+/* stretch: de week als zeven bolletjes. Gedaan is gevuld, niet gedaan een rand, met een extra ring om vandaag. */
+.bol{display:flex;gap:12px;margin-top:12px;padding-left:4px}
+.bol i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.bol i.ja{background:currentColor}
+.bol i.nu{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -127,11 +129,12 @@ function haal(k){
 }
 
 // ---------- Het getal per app ----------
-// Per map uit apps.js: lees() geeft terug wat de rij toont, of null als er nog niets is.
-//   ctx: de regel rechtsboven; groot: om en om getal en klein woord; spraak: het getal voor VoiceOver;
-//   zin: de regel onder de stand (klaverjas); week: de bolletjes (stretch).
-// Gaat het lezen mis (kapotte gegevens), dan toont de rij de rustige regel leeg. Een app die hier niet staat,
-// krijgt een rij met alleen pictogram en naam.
+// Per map uit apps.js: lees() geeft terug wat de baan toont, of null als er nog niets is.
+//   ctx: de regel rechtsboven; label: de regel boven het getal; groot: het getal en het kleine woord erachter;
+//   stand: twee teams met naam en getal (klaverjas), in plaats van label en groot;
+//   zin: de regel onder de stand (klaverjas); week: de bolletjes (stretch); spraak: wat VoiceOver voorleest.
+// Gaat het lezen mis (kapotte gegevens), dan toont de baan de rustige regel leeg. Een app die hier niet staat,
+// krijgt een baan met alleen zijn naam.
 const GETAL={
   klaverjas:{leeg:'Nog niet gespeeld',lees(){
     // LET OP: other() en calc() zijn letterlijk overgenomen uit klaverjas/index.html, net als de optelling uit render()
@@ -159,7 +162,7 @@ const GETAL={
     const d=ta-tb,klaar=n>=max,w=d>0?nm.a:nm.b;
     const zin=!d?{tekst:klaar?'Gelijkspel':'Gelijke stand'}
       :{wie:w,rest:klaar?(meer(w)?'winnen':'wint'):`${meer(w)?'staan':'staat'} ${fmt(Math.abs(d))} voor`};
-    return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${max}`,groot:[fmt(ta),'tegen',fmt(tb)],vrij:true,zin,
+    return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${max}`,stand:[[nm.a,fmt(ta)],[nm.b,fmt(tb)]],zin,
       spraak:`${nm.a} ${fmt(ta)}, ${nm.b} ${fmt(tb)}`};
   }},
   loempia:{leeg:'Nog geen tent gescoord',lees(){
@@ -172,7 +175,7 @@ const GETAL={
     if(!r.length)return null;
     const a=r[0].a;
     if(typeof a!=='number'||!isFinite(a))throw new Error('kapotte score');
-    return{ctx:`${r.length} ${r.length===1?'tent':'tenten'} gescoord`,groot:[nl(a),r[0].n],spraak:`Koploper ${r[0].n} met ${nl(a)}`};
+    return{ctx:`${r.length} ${r.length===1?'tent':'tenten'} gescoord`,label:'Koploper',groot:[nl(a),r[0].n],spraak:`Koploper ${r[0].n} met ${nl(a)}`};
   }},
   stretch:{leeg:'Nog niet gestretcht',lees(){
     // zelfde rekenregels als stretch/index.html: week en dezeWeek. Het getal telt ochtend en avond samen,
@@ -186,28 +189,36 @@ const GETAL={
     const w=D.filter(d=>S.dagen.includes(d)).length+D.filter(d=>S.avond.includes(d)).length;
     const week=D.map(d=>({ja:S.dagen.includes(d)||S.avond.includes(d),nu:d===nu}));
     const L=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'],ja=L.filter((_,i)=>week[i].ja);
-    return{ctx:'Deze week',groot:[String(w),'keer'],week,spraak:`${w} keer, ${ja.length?'gestretcht op '+reeks(ja):'nog geen dag gestretcht'}`};
+    return{label:'Deze week',groot:[String(w),'keer'],week,spraak:`Deze week ${w} keer, ${ja.length?'gestretcht op '+reeks(ja):'nog geen dag gestretcht'}`};
   }},
 };
 
-// ---------- De rijen ----------
+// ---------- De banen ----------
 // Alleen regels uit apps.js met een map. Een regel zonder map geeft geen lege plek.
 const APPS=(Array.isArray(self.APPS)?self.APPS:[]).filter(a=>a&&typeof a.map==='string'&&a.map);
 const heeft=a=>Object.prototype.hasOwnProperty.call(GETAL,a.map);
-// tekst op een pictogram zonder plaatje: wit als dat 4,5:1 haalt op de tegelkleur, anders zwart
+const hex=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:null;
+// tekst op een vlak: zwart of wit, wat het meeste contrast geeft
 function opKleur(h){
   const l=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);
-  return 1.05/(.2126*l[0]+.7152*l[1]+.0722*l[2]+.05)>=4.5?'#fff':'#000';
+  const L=.2126*l[0]+.7152*l[1]+.0722*l[2];
+  return 1.05/(L+.05)>(L+.05)/.05?'#fff':'#000';
 }
+// het teken van een app (28 px), in de tekstkleur van de baan. Een app zonder teken toont alleen zijn naam.
+const TEKEN={
+  klaverjas:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><circle cx="7" cy="13.6" r="4.4"/><circle cx="17" cy="13.6" r="4.4"/><path d="M12 12l-3 10h6z"/></svg>',
+  loempia:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.8" width="19" height="8.4" rx="4.2" transform="rotate(-32 12 12)"/><path class="kras" d="M9 9.4l2.4 4.4M12.6 7.4l2.4 4.4"/></svg>',
+  stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>'};
+// Elke baan krijgt de kleur uit apps.js: kleur in licht, donker in donker (zonder donker: dezelfde kleur).
 $('apps').innerHTML=APPS.map(a=>{
-  const naam=String(a.naam||a.map),kleur=/^#[0-9a-f]{6}$/i.test(a.kleur)?a.kleur:null;
-  const ic=a.icoon?`<img class="ic" src="${esc(a.icoon)}" alt="" width="56" height="56">`
-    :`<span class="ic" aria-hidden="true"${kleur?` style="background:${kleur};color:${opKleur(kleur)}"`:''}>${esc(naam.trim().charAt(0).toUpperCase())}</span>`;
-  return `<li><a class="app${heeft(a)?'':' kaal'}" href="${esc(a.map)}/">${ic}<span class="tekst">`
-    +`<span class="kopje"><span class="nm">${esc(naam)}</span><span class="ctx klein mut"></span></span><span class="info"></span></span></a></li>`;
+  const naam=String(a.naam||a.map),k=hex(a.kleur),d=hex(a.donker)||k;
+  const stijl=k?` style="--c:light-dark(${k},${d});--op:light-dark(${opKleur(k)},${opKleur(d)})"`:'';
+  const tk=Object.prototype.hasOwnProperty.call(TEKEN,a.map)?TEKEN[a.map]:'';
+  return `<li><a class="app" href="${esc(a.map)}/"${stijl}><span class="kopje"><span class="nm">${tk}${esc(naam)}</span><span class="ctx klein"></span></span>`
+    +`<span class="info"></span></a></li>`;
 }).join('');
 
-// Vult de rijen met de opgeslagen gegevens. Dat gebeurt bij het openen, bij terugkomen uit een app
+// Vult de banen met de opgeslagen gegevens. Dat gebeurt bij het openen, bij terugkomen uit een app
 // (ook als de iPhone de pagina uit het geheugen haalt) en als het scherm weer zichtbaar wordt.
 function vul(){
   const d=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
@@ -220,12 +231,17 @@ function vul(){
     try{
       if(!u)throw 0;
       ctx=u.ctx||'';
-      html=`<span class="wrd${u.vrij?' vrij':''}">${u.groot.map((t,k)=>k%2?`<small>${esc(t)}</small>`:`<span class="getal">${esc(t)}</span>`).join('')}</span>`;
+      html=u.label?`<span class="klein">${esc(u.label)}</span>`:'';
+      if(u.stand){ // klaverjas: namen boven de stand; een stand van vijf cijfers past niet naast elkaar op 66 px
+        const lang=u.stand.some(x=>x[1].replace(/\D/g,'').length>4);
+        html+=`<span class="stand${lang?' lang':''}">${u.stand.map((x,k)=>`<span class="tn klein${k?' r':''}">${esc(x[0])}</span>`).join('')}`
+          +`${u.stand.map((x,k)=>`<span class="getal${k?' r':''}">${esc(x[1])}</span>`).join('')}</span>`;
+      }else html+=`<span class="wrd"><span class="getal">${esc(u.groot[0])}</span>${u.groot[1]?`<small>${esc(u.groot[1])}</small>`:''}</span>`;
       let zin='';
       if(u.zin)zin=u.zin.wie?`${u.zin.wie} ${u.zin.rest}`:u.zin.tekst;
-      if(u.zin)html+=u.zin.wie?`<span class="zin klein mut"><span class="wie">${esc(u.zin.wie)}</span><span> ${esc(u.zin.rest)}</span></span>`
-        :`<span class="zin klein mut"><span>${esc(u.zin.tekst)}</span></span>`;
-      if(u.week)html+=`<span class="week" aria-hidden="true">${u.week.map(x=>`<i class="${x.ja?'ja':''}${x.nu?' nu':''}"></i>`).join('')}</span>`;
+      if(u.zin)html+=u.zin.wie?`<span class="zin klein"><span class="wie">${esc(u.zin.wie)}</span><span> ${esc(u.zin.rest)}</span></span>`
+        :`<span class="zin klein"><span>${esc(u.zin.tekst)}</span></span>`;
+      if(u.week)html+=`<span class="bol" aria-hidden="true">${u.week.map(x=>`<i class="${x.ja?'ja':''}${x.nu?' nu':''}"></i>`).join('')}</span>`;
       spraak=[naam,ctx,u.spraak,zin].filter(Boolean).join('. ');
     }catch(e){ctx='';html=`<span class="leeg">${esc(g.leeg)}</span>`;spraak=`${naam}. ${g.leeg}`}
     const c=el.querySelector('.ctx'),info=el.querySelector('.info');
@@ -238,7 +254,7 @@ vul();
 addEventListener('pageshow',vul);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)vul()});
 addEventListener('storage',vul);
-// Op de iPhone kleurt een rij alleen bij aantikken als de pagina naar aanraking luistert.
+// Op de iPhone wordt een baan alleen donkerder bij aantikken als de pagina naar aanraking luistert.
 document.addEventListener('touchstart',()=>{},{passive:true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
