@@ -4,33 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nieuwe app</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-/* Pas --kleur aan naar de kleur van je tegel in apps.js */
-:root{color-scheme:light dark;--kleur:#1f6feb;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--line:light-dark(#ddd,#333);--soft:light-dark(#f4f4f4,#1c1c1c)}
+/* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-header{background:var(--kleur);color:#fff;padding:max(20px,calc(env(safe-area-inset-top,0px) + 14px)) 16px 24px}
-.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
-h1{margin:0;font-size:36px;line-height:1.1}
-main{padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font:inherit;color:inherit;touch-action:manipulation}
-#opslag{background:#fff;color:#141414;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px;font-weight:500}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1,h2{font-size:24px;font-weight:600;line-height:1.15}
 [hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer),background-color 240ms var(--veer),color 240ms var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hoofd{width:100%;min-height:56px;background:var(--app);color:var(--op-app);font-weight:600}
+.hoofd:disabled{background:var(--veld);color:var(--mut)}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{flex:none;display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.kop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opslag{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--veld);font-size:15px}
+/* Groot getal: iets smaller gezet, zodat het groter kan. Met de klasse rol schuiven de cijfers naar hun nieuwe waarde:
+   alleen voor scores. Een timer is gewone tekst en springt. */
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+.rol{display:flex}
+.rol .c{display:block;height:1em;overflow:hidden}
+.rol .sep{overflow:visible}
+.rol .band{display:block;transform:translateY(calc(var(--d,0) * -1em));transition:transform var(--rustig) var(--veer)}
+.rol .band>span{display:block;height:1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Deze app ---------- */
+/* Vervang --app door de kleur van je tegel in apps.js en --op-app door wit of zwart: tekst op --app haalt minstens 4,5:1.
+   --voortgang is de kleur van een volle balk: minstens 3:1 tegen --lijn, in licht en in donker (zie DESIGN.md). */
+:root{--app:var(--ink);--op-app:var(--bg);--voortgang:var(--ink)}
+.label{margin-top:24px}
+#tal{font-size:152px;margin:4px 0 16px -4px}
+main>.hoofd{margin-top:auto}
 </style>
 </head>
 <body>
-<header>
-  <a class="back" href="../">&#8249; Apps</a>
-  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
-  <h1>Nieuwe app</h1>
-</header>
 <main>
+  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein mut">Nieuwe app</span></div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
+  <p class="label klein mut">Aantal keer getikt</p>
+  <div class="getal rol" id="tal" role="img"></div>
   <p>Hier komt je app.</p>
-  <button type="button" id="teller">Aantal keer getikt: 0</button>
+  <button type="button" class="hoofd" id="teller">Tel er één bij</button>
 </main>
 <script>
 {
@@ -49,10 +94,30 @@ const bewaar = (k, v) => {
   melding();
 };
 
+// Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+// Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
+function rol(el, tekst) {
+  const oud = el.dataset.w;
+  if (oud === tekst) return;
+  el.dataset.w = tekst; el.setAttribute('role', 'img'); el.setAttribute('aria-label', tekst);
+  const vorm = s => s.replace(/\d/g, '0'), nieuw = tekst.replace(/\D/g, '');
+  if (oud === undefined || vorm(oud) !== vorm(tekst)) {
+    const o = (oud || '').replace(/\D/g, ''), sch = nieuw.length - o.length;
+    el.innerHTML = [...tekst].map(ch => /\d/.test(ch)
+      ? `<span class="c" aria-hidden="true"><span class="band">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span></span>`
+      : `<span class="c sep" aria-hidden="true">${ch}</span>`).join('');
+    const bands = [...el.querySelectorAll('.band')];
+    bands.forEach((b, i) => { b.style.transition = 'none'; b.style.setProperty('--d', oud === undefined ? nieuw[i] : (o[i - sch] ?? 0)) });
+    el.offsetWidth; // eerst de beginstand tekenen, dan pas laten rollen
+    bands.forEach(b => { b.style.transition = '' });
+  }
+  el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
+}
+
 const S = Object.assign({ tikken: 0 }, haal(KEY));
-const b = document.getElementById('teller');
-const render = () => { b.textContent = `Aantal keer getikt: ${S.tikken}` };
-b.addEventListener('click', () => { S.tikken++; bewaar(KEY, S); render(); });
+const tal = document.getElementById('tal');
+const render = () => { rol(tal, S.tikken.toLocaleString('nl-NL')) };
+document.getElementById('teller').addEventListener('click', () => { S.tikken++; bewaar(KEY, S); render(); });
 melding();
 render();
 

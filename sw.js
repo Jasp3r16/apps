@@ -4,6 +4,7 @@ importScripts('apps.js');
 const C = 'apps-v1';
 const FILES = ['./', './index.html', './apps.js', './manifest.webmanifest',
   './icons/apps-180.png', './icons/apps-192.png', './icons/apps-512.png',
+  './fonts/instrument-sans-latin.woff2', './fonts/instrument-sans-latin-ext.woff2',
   ...(self.APPS || []).filter(a => a.map).flatMap(a => ['./' + a.map + '/', ...(a.icoon ? ['./' + a.icoon] : [])])];
 
 self.addEventListener('install', e => {

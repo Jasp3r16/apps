@@ -26,7 +26,7 @@ Een hoofdscherm (`index.html`, met de tegels in `apps.js`) en losse apps in eige
 - Test op 393×852, in licht en donker, ook met al bestaande opgeslagen data.
 
 ## Vormgeving
-De regels komen in `DESIGN.md` (stap 4 van het herontwerp). Tot die tijd gelden de keuzes hieronder. De referenties zelf staan niet in git.
+De regels staan in `DESIGN.md`. Hieronder staan de uitgangspunten waar ze uit komen. De referenties zelf staan niet in git.
 - Eén thema voor alle apps: dezelfde letters, maten, knoppen en afstanden. Elke app heeft één eigen kleur, de tegelkleur uit `apps.js`.
 - Licht en donker zijn gelijkwaardig en volgen de instelling van de iPhone.
 - Groot en grafisch: getallen en koppen zijn het beeld. Gebruik weinig verschillende lettergroottes.
