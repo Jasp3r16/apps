@@ -1,10 +1,8 @@
 # Vormgeving
 
-Dit zijn de regels voor het hoofdscherm, het sjabloon en alle apps. Ze komen uit de richting "Kleurvlakken" (december 2026), met de skyline van klaverjas uit de richting "Patronen". Het beeld staat in `schetsen/flair.html`. De letter, de maten en de knoppen komen nog uit de eerdere richting "Rijen, uitgewerkt". Wijken een schets en dit document van elkaar af, dan geldt dit document.
+Dit zijn de regels voor het hoofdscherm, het sjabloon en alle apps. Ze komen uit de richting "Kleurvlakken" (december 2026), met de skyline van klaverjas uit de richting "Patronen". Het beeld staat in `schetsen/flair.html`. De letter, de maten en de knoppen komen uit de eerdere richting "Rijen, uitgewerkt". Wijken een schets en dit document van elkaar af, dan geldt dit document.
 
-Het hoofdscherm en de apps gaan één voor één over naar Kleurvlakken. Tot een app aan de beurt is, wijkt hij nog af van dit document.
-
-Een nieuwe app begint als kopie van `sjabloon/`. Daarin staan de letter, de kleuren en de basisstijlen al goed.
+Een nieuwe app begint als kopie van `sjabloon/`. Daarin staan de letter, de kleuren, het vlak met de kopregel en het grote getal, en de hoofdknop al goed. De appkleur staat daar op één plek. De stappen staan in README.md.
 
 ## Uitgangspunten
 
@@ -63,6 +61,9 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #a3192b | wit, 7,7:1 |
 | Loempia (zonnegeel, in donker zand) | #ffd23f | zwart, 14,5:1 | #e6cf95 | zwart, 13,7:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4b5bd6 | wit, 5,6:1 |
+| Sjabloon (betongrijs, alleen een voorbeeld) | #cdc8bd | zwart, 12,6:1 | #57534d | wit, 7,6:1 |
+
+In het sjabloon staat de appkleur alleen in de twee `theme-color`-regels bovenaan (licht en donker). Een klein script leidt daar `--app` en `--op-app` uit af. De tekst wordt zwart of wit, wat het meeste contrast geeft, met dezelfde rekenregel als de banen op het hoofdscherm. Zo hebben het vlak, de hoofdknop en de statusbalk altijd dezelfde kleur, en met dezelfde twee kleuren in `apps.js` ook de baan. De drie apps hebben hun kleur als vaste waarde in de CSS en in `theme-color`, met dezelfde uitkomst.
 
 Waar de appkleur komt:
 
@@ -97,7 +98,7 @@ Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties 
 - Een uitgeschakelde knop heeft geen vlak, maar een rand van 1 px `--lijn` met grijze tekst op de achtergrond (7,6:1 en 8,0:1).
 - Een veld heeft geen voorbeeldtekst. Het label staat erboven, op de achtergrond.
 
-Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker.
+Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker, en komt dan in de tabel hierboven.
 
 Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4a4128 in donker (witte tekst 10,1:1).
 

@@ -4,11 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nieuwe app</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<!-- De kleur van deze app: hier, en alleen hier. Eerst licht, dan donker, als #rrggbb. Zet dezelfde twee kleuren in apps.js.
+     Het vlak, de hoofdknop en de statusbalk krijgen deze kleur; zwart of wit erop wordt uitgerekend (zie het script hieronder).
+     Betongrijs is een neutrale voorbeeldkleur. -->
+<meta name="theme-color" content="#cdc8bd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#57534d" media="(prefers-color-scheme: dark)">
+<script>
+// --app en --op-app komen uit de twee regels hierboven, zodat vlak, hoofdknop en statusbalk altijd dezelfde kleur hebben.
+// De tekst erop wordt zwart of wit, wat het meeste contrast geeft: dezelfde regel als de baan op het hoofdscherm.
+{
+  const kleur = s => document.querySelector(`meta[name=theme-color][media*=${s}]`).content;
+  const op = h => {
+    const l = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const L = .2126 * l[0] + .7152 * l[1] + .0722 * l[2];
+    return 1.05 / (L + .05) > (L + .05) / .05 ? '#fff' : '#000';
+  };
+  const k = kleur('light'), d = kleur('dark');
+  document.documentElement.style.cssText += `--app:light-dark(${k},${d});--op-app:light-dark(${op(k)},${op(d)})`;
+}
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nieuwe app">
+<!-- Pictogram (niet verplicht): een PNG van 180 × 180 in icons/, ook bij icoon in apps.js. Haal dan deze opmerking weg.
+<link rel="apple-touch-icon" href="../icons/nieuwe-app.png">
+<link rel="icon" href="../icons/nieuwe-app.png">
+-->
 <style>
 /* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
@@ -60,21 +82,30 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Deze app ---------- */
-/* Vervang --app door de kleur van je tegel in apps.js en --op-app door wit of zwart: tekst op --app haalt minstens 4,5:1.
-   --voortgang is de kleur van een volle balk: minstens 3:1 tegen --lijn, in licht en in donker (zie DESIGN.md). */
-:root{--app:var(--ink);--op-app:var(--bg);--voortgang:var(--ink)}
-.label{margin-top:24px}
-#tal{font-size:152px;margin:4px 0 16px -4px}
+/* --app en --op-app komen uit de theme-color-regels bovenaan. */
+/* Het vlak: de kopregel en het grote getal, in de appkleur tot bovenaan het scherm (achter de statusbalk) en tot
+   beide randen. Op het vlak staat alles in --op-app, zonder grijs (zie DESIGN.md). */
+main{padding-top:0}
+.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app)}
+.label{margin:24px 0 4px}
+/* de marges halen de ruimte boven en onder de cijfers weg, zodat het label er vlak boven staat */
+#tal{font-size:152px;margin:-.115em 0 -.155em -4px}
+.uitleg{margin:24px 0}
 main>.hoofd{margin-top:auto}
 </style>
 </head>
 <body>
 <main>
-  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein mut">Nieuwe app</span></div>
+  <div class="vlak">
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein">Nieuwe app</span></div>
+    <p class="label klein">Aantal keer getikt</p>
+    <div class="getal rol" id="tal" role="img"></div>
+  </div>
   <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
-  <p class="label klein mut">Aantal keer getikt</p>
-  <div class="getal rol" id="tal" role="img"></div>
-  <p>Hier komt je app.</p>
+  <!-- Hier komt je app: invoer en uitleg op de achtergrond, lijsten eronder (zie DESIGN.md, Opbouw van een scherm). -->
+  <p class="uitleg">Tik op de knop om er één bij te tellen.</p>
   <button type="button" class="hoofd" id="teller">Tel er één bij</button>
 </main>
 <script>
