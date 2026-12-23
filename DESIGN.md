@@ -61,7 +61,7 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | App | `--app` licht | Tekst erop | `--app` donker | Tekst erop |
 | --- | --- | --- | --- | --- |
 | Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #a3192b | wit, 7,7:1 |
-| Loempia (zonnegeel) | #ffd23f | zwart, 14,5:1 | #c99a00 | zwart, 8,1:1 |
+| Loempia (zonnegeel, in donker zand) | #ffd23f | zwart, 14,5:1 | #e6cf95 | zwart, 13,7:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4b5bd6 | wit, 5,6:1 |
 
 Waar de appkleur komt:
@@ -74,6 +74,7 @@ Op het vlak:
 
 - Alle tekst en alle tekens zijn `--op-app`, ook labels en uitleg. Er is geen grijs op een vlak: de rangorde komt van grootte en gewicht.
 - Een woordlabel is omgekeerd: een vlakje `--op-app` met tekst in `--app` ("254 voor").
+- Een knop op het vlak heeft geen vlak maar een rand van 2 px in `--op-app`. De gekozen knop is omgekeerd: `--op-app` met tekst in `--app` (de gekozen tent bij loempia). Een invoerveld op het vlak heeft ook alleen een rand van 2 px.
 - Vol en leeg verschillen in vorm, niet in tint: vol is een gevulde vorm, leeg is een rand van 2 px of een kleine stip.
 
 Waar de appkleur nooit komt: tekst op de achtergrond, randen, een tweede appkleur in een app, en een vlak in een vlak.
@@ -98,7 +99,9 @@ Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties 
 
 Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker.
 
-Nog te bepalen in de stap van de app zelf: de lichtere tint voor de cijfers vóór het gekozen cijfer bij loempia (`--tint`), en het klaarzetvlak van stretch (`--vlak`). Tot dan gelden de oude waarden in die apps.
+Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4a4128 in donker (witte tekst 10,1:1).
+
+Nog te bepalen in de stap van stretch: het klaarzetvlak (`--vlak`). Tot dan geldt de oude waarde in die app.
 
 ## Ruimte en vorm
 
@@ -153,7 +156,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In loempia staat het label erboven (zie Kleur) |
 | Cijfers 1–5 (loempia) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |
-| Voortgang | balkjes van 6 px hoog met 4 px ertussen. Op de achtergrond vol `--ink` en leeg `--lijn`, op het vlak vol `--op-app` en leeg een rand (zie Kleur) |
+| Voortgang | balkjes van 6 px hoog met 4 px ertussen. Op de achtergrond vol `--ink` en leeg `--lijn`. Op het vlak zijn ze 8 px hoog, zodat de rand leesbaar blijft: vol `--op-app`, leeg een rand van 2 px (zie Kleur) |
 | Week (bolletjes) | zeven bolletjes van 14 px met 12 px ertussen, van maandag tot zondag. Gedaan is een gevuld bolletje, niet gedaan een rand van 2 px, en om vandaag staat een extra ring (2 px, 3 px ervan af) |
 | Rondes klaverjas (skyline) | zestien kolommen van 16 px breed langs een middenlijn van 1 px, verdeeld over de hele breedte. Boven de lijn wat het linkerteam kreeg, eronder wat het rechterteam kreeg. 200 punten is de volle hoogte, meer wordt afgekapt. Hoeken 3 px. Op het vlak in `--op-app`. Een natte ronde is gearceerd: schuine strepen met een rand van 1,5 px, zodat je hem zonder kleur herkent. Een ronde die nog moet komen is een kleine stip, de volgende ronde een grotere. Links ervan staat welk team boven en welk onder staat (15 px) |
 | Tabel | kop van 15 px `--mut`, rijen met lijnen. Wie ging staat met een bolletje voor de score |
@@ -218,10 +221,12 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Op 393 × 760 (de iPhone 15 zonder statusbalk en thuisbalk) is het vlak van het figuurtje minstens 150 px hoog.
   - Het grote figuurtje heeft per oefening een eigen uitsnede: het kleinste kader om alle houdingen van de beweging en de grond. Zo vullen liggende en zittende oefeningen de ruimte, en de lijndikte groeit mee. Binnen een oefening blijft de uitsnede gelijk, en bij de andere kant spiegelt hij mee. Het figuurtje staat onderaan zijn vak, dus de grond ligt altijd net boven de naam. In de lijst op het beginscherm hebben alle figuurtjes dezelfde maat.
   - Liggend (de telefoon ligt plat en kan draaien) staan naam en kant links met het figuurtje eronder, en timer en knoppen rechts. De uitleg valt dan weg. Mooi hoeft het liggend niet te zijn, maar timer, naam en de drie knoppen blijven zichtbaar zonder scrollen.
-- **Loempia** (buiten, in de zon, met één hand): het gemiddelde op 152 px boven de zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1. Waar het zonnegele vlak komt, bepalen we in de stap van loempia.
+- **Loempia** (buiten, in de zon, met één hand): het gemiddelde op 152 px boven de zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1.
+  - Het zonnegele vlak loopt van bovenaan het scherm tot onder het gemiddelde: de kopregel, de rij met tenten, de naam en het gemiddelde met de zeven balkjes. Onder het gemiddelde is 32 px ruimte, want de komma hangt 25 px onder de onderlijn.
+  - De naam is een veld met een rand op het vlak. Het label "Naam van de tent" hoort alleen VoiceOver; zo passen er bovenaan nog vier punten.
   - Van boven naar beneden: de rij met tenten, de naam, het gemiddelde, de zeven punten, en daaronder locatie, notities en de tussenstand.
   - De rij met tenten schuift opzij. De gekozen tent wordt altijd helemaal in beeld geschoven, en bij de laatste tent staat "+ Tent" ernaast.
-  - Op 393 × 760 passen bovenaan vier punten. Na één veeg staan alle zeven onder de balk bovenin, zodat je ze zonder scrollen na elkaar scoort.
+  - Op 393 × 760 passen bovenaan vier punten (punt 4 eindigt op 749 px). Na één veeg staan alle zeven onder de balk bovenin, zodat je ze zonder scrollen na elkaar scoort (bij 272 tot 328 px scrollen).
   - De balk bovenin (naam en gemiddelde) is een knop: tik erop en je gaat terug naar de rij met tenten. Voor VoiceOver heet hij "Naar boven, naar de tenten".
   - Nog geen score: een streepje, geen 0. Rechtsboven staat alleen "Koploper 4,6", leeg zolang geen tent een score heeft.
   - Het gemiddelde rolt alleen als je zelf een score geeft. Bij wisselen van tent, ongedaan maken of openen staat het er meteen.

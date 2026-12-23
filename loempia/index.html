@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loempia-fietstocht</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#e6cf95" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -64,7 +64,15 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 
 /* ---------- Loempia ---------- */
 /* Buiten in de zon: alle tekst haalt 7:1. Grijs (--mut) staat daarom alleen op --bg, nooit op een knop of veld (daar 6,6:1). */
-:root{--app:#f0901f;--op-app:#000;--voortgang:light-dark(#a85a00,#f0901f);--tint:light-dark(#fbd9b0,#5a3412)}
+/* zonnegeel, in donker zand; zwarte tekst erop (14,5:1 en 13,7:1). --tint: de cijfers vóór het gekozen cijfer. */
+:root{--app:light-dark(#ffd23f,#e6cf95);--op-app:#000;--tint:light-dark(#fff1b8,#4a4128)}
+/* Het vlak: kopregel, tenten, naam en gemiddelde, in zonnegeel tot bovenaan het scherm. Op het vlak staat alles in
+   --op-app, zonder grijs. Knoppen op het vlak hebben een rand van 2 px, de gekozen tent is omgekeerd (zie DESIGN.md).
+   Onder 32 px: ruimte voor de komma van het gemiddelde, die 25 px onder de onderlijn hangt. */
+main{padding-top:0}
+.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app)}
 /* alleen voor VoiceOver */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* wisselen van tent: alles staat meteen goed, er beweegt niets */
@@ -76,32 +84,34 @@ main button:disabled,main .hoofd:disabled{background:transparent;border:1px soli
 .tenten{position:relative;display:flex;gap:8px;overflow-x:auto;margin:8px -20px 0;padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .tenten::-webkit-scrollbar{display:none}
 .tenten::after{content:"";flex:none;width:12px}
-.tenten button{flex:none;display:flex;align-items:center;gap:8px;max-width:240px}
+.tenten button{flex:none;display:flex;align-items:center;gap:8px;max-width:240px;background:transparent;border:2px solid currentColor}
 .tenten button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tenten button b{flex:none;font-weight:600}
-.tenten button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.tenten button[aria-current=true]{background:var(--op-app);color:var(--app);border-color:var(--op-app)}
 
 /* velden: het label staat erboven op de achtergrond, want grijs op een veld haalt geen 7:1 */
 .lbl{display:block;margin:16px 0 4px}
 .invoer{display:block;width:100%;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);margin:0;padding:0 16px;outline:0}
 input.invoer{height:56px}
-#tn{font-size:24px;font-weight:600}
+/* de naam staat op het vlak: een veld met een rand; het label "Naam van de tent" hoort alleen VoiceOver */
+#tn{margin-top:12px;font-size:24px;font-weight:600;background:transparent;border:2px solid currentColor}
+#tn:focus{outline-color:currentColor}
 textarea.invoer{min-height:104px;padding:14px 16px;resize:none;overflow:hidden}
 .invoer:focus{outline:3px solid var(--ink);outline-offset:-3px}
 
 /* het gemiddelde: 152 px, met rechts het aantal punten en één balkje per punt.
    De marges halen de ruimte boven en onder de cijfers weg, zodat het label er vlak boven staat. */
-.lbl.eerst{margin-top:12px}
 /* onder: 32 px, want de komma hangt 25 px onder de onderlijn */
-.gem{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;align-items:end;margin:16px 0 32px}
+.gem{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;align-items:end;margin-top:16px}
 .gem .lbl{grid-column:1/-1;margin:0 0 4px}
 #av{font-size:152px;margin:-.115em 0 -.155em -4px}
 .voort{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
-.voort i{height:6px;border-radius:3px;background:var(--lijn)}
-.voort i.aan{background:var(--voortgang)}
+/* op het vlak: een gescoord punt is een vol balkje, een open punt alleen een rand */
+.voort i{height:8px;border-radius:3px;border:2px solid currentColor}
+.voort i.aan{background:currentColor}
 
 /* de zeven punten: label en woord op één regel, daaronder vijf cijfers */
-.crit{list-style:none;margin:0;padding:0}
+.crit{list-style:none;margin:8px 0 0;padding:0}
 .crit li{border-top:1px solid var(--lijn);padding:8px 0}
 .crit li:last-child{border-bottom:1px solid var(--lijn)}
 .crit .hd{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
@@ -133,7 +143,7 @@ footer{display:grid;gap:8px;margin-top:32px}
    Niet tijdens het typen, dan bedekt hij het veld. */
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;width:100%;min-height:calc(env(safe-area-inset-top) + 44px);
   padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
-  border-radius:0;border-bottom:1px solid var(--lijn);background:var(--bg);text-align:left;font-weight:600;
+  border-radius:0;background:var(--app);color:var(--op-app);text-align:left;font-weight:600;
   transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
 .vast .mini,.vast .mini:active:not(:disabled){transform:none}
 .mini span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -143,20 +153,22 @@ footer{display:grid;gap:8px;margin-top:32px}
 <body>
 <button type="button" class="mini" id="mini" aria-label="Naar boven, naar de tenten" inert><span id="mnaam"></span><span class="getal rol" id="mav"></span></button>
 <main>
-  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein mut" id="kp"></span></div>
-  <h1 class="vh">Loempia-fietstocht</h1>
-  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De scores blijven alleen bewaard zolang dit tabblad open is.</p>
-  <nav class="tenten" id="chips" aria-label="Tenten"></nav>
-
-  <section id="ed" aria-labelledby="eh">
+  <div class="vlak">
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="kp"></span></div>
+    <h1 class="vh">Loempia-fietstocht</h1>
+    <nav class="tenten" id="chips" aria-label="Tenten"></nav>
     <h2 id="eh" class="vh">Tent 1</h2>
-    <label class="lbl eerst klein mut" for="tn">Naam van de tent</label>
+    <label class="vh" for="tn">Naam van de tent</label>
     <input class="invoer" id="tn" autocomplete="off">
     <div class="gem">
-      <p class="lbl klein mut" aria-hidden="true">Gemiddelde</p>
+      <p class="lbl klein" aria-hidden="true">Gemiddelde</p>
       <div class="getal rol" id="av"></div>
-      <div><p class="klein mut" id="avs"></p><div class="voort" id="voort" aria-hidden="true"></div></div>
+      <div><p class="klein" id="avs"></p><div class="voort" id="voort" aria-hidden="true"></div></div>
     </div>
+  </div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De scores blijven alleen bewaard zolang dit tabblad open is.</p>
+
+  <section id="ed" aria-labelledby="eh">
     <ul class="crit" id="crit"></ul>
     <label class="lbl na klein mut" for="tl">Locatie</label>
     <input class="invoer" id="tl" autocomplete="off">

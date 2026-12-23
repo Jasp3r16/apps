@@ -9,6 +9,6 @@
 
 self.APPS = [
   { map: 'klaverjas', naam: 'Klaverjas', kleur: '#ff4d5e', donker: '#a3192b', icoon: 'icons/klaverjas.png' },
-  { map: 'loempia',   naam: 'Loempia',   kleur: '#ffd23f', donker: '#c99a00', icoon: 'icons/loempia.png' },
+  { map: 'loempia',   naam: 'Loempia',   kleur: '#ffd23f', donker: '#e6cf95', icoon: 'icons/loempia.png' },
   { map: 'stretch',   naam: 'Stretch',   kleur: '#9db4ff', donker: '#4b5bd6', icoon: 'icons/stretch.png' },
 ];
