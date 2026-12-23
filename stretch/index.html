@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17684f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stretch">
+<link rel="apple-touch-icon" href="../icons/stretch.png">
+<link rel="icon" href="../icons/stretch.png">
+<title>Ochtendstretch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1412);--ink:light-dark(#111715,#eef5f2);--mut:light-dark(#5b6a65,#a3b4ae);--line:light-dark(#dbe4e0,#26352f);--soft:light-dark(#f0f5f3,#16211d);--groen:light-dark(#17684f,#1d7d60);--band:light-dark(#17684f,#0f4636);--ver:light-dark(#a9bcb5,#4c625a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.tijd{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 16px;font-weight:500;touch-action:manipulation;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.vol{background:var(--groen);border-color:var(--groen);color:#fff;font-weight:600}
+.in{max-width:640px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+
+/* figuurtjes */
+.fig{display:block;width:100%;height:100%}
+.fig path,.fig line{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor}
+.fig .v{stroke:var(--ver)}
+.fig circle{fill:currentColor}
+.fig .g{stroke:var(--line);stroke-width:3}
+
+/* begin */
+header{background:var(--band);color:#fff;padding:max(16px,calc(env(safe-area-inset-top,0px) + 8px)) 0 28px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-weight:500}
+header .back:focus-visible,header button:focus-visible{outline-color:#fff}
+#opslag{background:#fff;color:#111715;border-radius:12px;padding:10px 14px;margin:4px 0 12px;font-size:15px;font-weight:500}
+h1{font-size:clamp(36px,9vw,48px);margin-top:4px}
+#duur{margin:8px 0 22px;opacity:.9}
+header .knoppen{display:flex;flex-direction:column;gap:10px}
+#start{background:#fff;color:#0f4636;border-color:#fff;min-height:58px;font-size:18px;font-weight:600}
+#opnieuw{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+#week{padding-top:24px}
+.dagen{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;padding:0;margin:0}
+.dagen li{text-align:center;font-size:13px;color:var(--mut)}
+.dagen b{display:grid;place-items:center;aspect-ratio:1;max-width:46px;margin:0 auto 4px;border-radius:50%;background:var(--soft);font-weight:600;font-size:17px;color:transparent}
+.dagen .ja b{background:var(--groen);color:#fff}
+.dagen .nu{color:var(--ink);font-weight:600}
+.dagen .nu:not(.ja) b{box-shadow:inset 0 0 0 2px var(--groen)}
+#telt{margin:12px 0 0;color:var(--mut);font-size:15px}
+#lijst{list-style:none;padding:0;margin:24px 0 0}
+#lijst li{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#lijst .p{height:68px}
+#lijst strong{font-weight:600;display:block;line-height:1.3}
+#lijst small{font-size:14px;color:var(--mut);display:block;line-height:1.4;margin-top:2px}
+#lijst time{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.noot{font-size:14px;color:var(--mut);margin:8px 0 0;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+
+/* bezig */
+#bezig{min-height:100dvh;display:flex;flex-direction:column;padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#balk{display:flex;gap:4px}
+#balk i{flex:1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+#balk i::after{content:"";display:block;height:100%;width:100%;background:var(--groen);transform-origin:left;transform:scaleX(var(--v,0))}
+.boven{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.boven button{background:none;border-color:transparent;padding:0 4px;color:var(--mut)}
+#beeld{flex:1 1 180px;min-height:130px;max-height:340px;margin:4px 0}
+#bezig.klaarzet #beeld{opacity:.55}
+#fase{margin:0;font-weight:600;color:light-dark(#17684f,#5fc7a4);min-height:1.5em}
+#naam{font-size:clamp(27px,7.4vw,38px)}
+.tijd{font-size:clamp(76px,24vw,120px);font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 4px}
+#tip{margin:0;min-height:4.5em;max-width:46ch}
+#straks{margin:6px 0 14px;color:var(--mut);font-size:15px;min-height:1.5em}
+.bed{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}
+.bed button{min-height:58px;padding:0 6px}
+
+/* klaar */
+#klaar{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#klaar .p{height:210px}
+#klaar h2{font-size:clamp(36px,9vw,48px);margin-top:16px}
+#klaar p{color:var(--mut);margin:8px 0 24px}
+@media (max-width:350px){.bed{grid-template-columns:repeat(3,1fr)}.bed button{padding:0 2px;font-size:15px}}
+@media (max-height:620px){#beeld{min-height:90px;flex-basis:90px}.tijd{font-size:64px;margin:4px 0}#straks{margin-bottom:8px}}
+@media (max-height:520px) and (orientation:landscape){#beeld{min-height:90px}.tijd{font-size:56px}#tip{min-height:0}}
+</style>
+</head>
+<body>
+
+<div id="begin">
+  <header><div class="in">
+    <a class="back" href="../">&#8249; Apps</a>
+    <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
+    <h1>Ochtendstretch</h1>
+    <p id="duur"></p>
+    <div class="knoppen">
+      <button type="button" id="start">Start</button>
+      <button type="button" id="opnieuw" hidden>Begin opnieuw</button>
+    </div>
+  </div></header>
+  <main class="in">
+    <section id="week" aria-label="Deze week">
+      <ul class="dagen" id="dagen"></ul>
+      <p id="telt"></p>
+    </section>
+    <ol id="lijst"></ol>
+    <p class="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
+  </main>
+</div>
+
+<div id="bezig" class="in" hidden>
+  <div id="balk" aria-hidden="true"></div>
+  <div class="boven">
+    <button type="button" id="stop">&#8249; Stop</button>
+    <button type="button" id="geluid"></button>
+  </div>
+  <div id="beeld"></div>
+  <p id="fase" aria-live="polite"></p>
+  <h2 id="naam"></h2>
+  <div class="tijd" id="tijd" role="timer"></div>
+  <p id="tip"></p>
+  <p id="straks"></p>
+  <div class="bed">
+    <button type="button" id="vorige">Vorige</button>
+    <button type="button" id="pauze" class="vol">Pauze</button>
+    <button type="button" id="volgende">Volgende</button>
+  </div>
+</div>
+
+<div id="klaar" class="in" hidden>
+  <div class="p" id="kfig"></div>
+  <h2>Klaar, goedemorgen!</h2>
+  <p id="ktekst"></p>
+  <button type="button" class="vol" id="terug">Terug naar het begin</button>
+</div>
+
+<script>
+{
+// ---------- Oefeningen: hier pas je de routine aan ----------
+// duur in seconden (per kant als er 'kanten' staan). houd: de twee of meer houdingen van het figuurtje.
+// Houding: h=hoofd, s=schouder, p=heup, v=voeten, a=handen, k=knieën (alleen als je ze zelf wilt zetten), b=bolling rug.
+// Knieën en ellebogen rekent het figuurtje zelf uit. De grond ligt op y=118.
+const staan = { h: [101, 3], s: [100, 20], p: [100, 62], v: [[100, 118], [104, 118]] };
+const OEF = [
+  { naam: 'Kat-koe', duur: 60, tip: 'Op handen en knieën. Maak je rug rustig bol, en daarna hol. Beweeg mee met je adem.',
+    houd: [
+      { h: [154, 95], s: [137, 80], p: [96, 90], v: [[68, 118], [70, 118]], a: [[137, 118], [141, 118]], b: -17 },
+      { h: [155, 68], s: [137, 80], p: [96, 90], v: [[68, 118], [70, 118]], a: [[137, 118], [141, 118]], b: 13 }] },
+  { naam: 'Uitvalspas met draai', duur: 60, kanten: ['Linkervoet voor', 'Rechtervoet voor'], tip: 'Grote stap naar voren, handen op de grond. Draai één arm naar het plafond, kijk mee, en kom weer terug.',
+    houd: [
+      { h: [142, 68], s: [126, 76], p: [88, 93], v: [[130, 118], [38, 118]], a: [[118, 114], [122, 114]] },
+      { h: [142, 64], s: [126, 74], p: [88, 93], v: [[130, 118], [38, 118]], a: [[122, 34], [122, 113]] }] },
+  { naam: 'Downward dog', duur: 60, tip: 'Heupen omhoog, armen lang. Druk om en om één hiel naar de grond, met de andere knie licht gebogen.',
+    houd: [
+      { h: [132, 108], s: [124, 93], p: [93, 65], v: [[76, 118], [88, 113]], a: [[152, 118], [155, 118]] },
+      { h: [132, 108], s: [124, 93], p: [93, 65], v: [[88, 113], [76, 118]], a: [[152, 118], [155, 118]] }] },
+  { naam: 'Diepe hurkzit', duur: 60, tip: 'Hielen op de grond, borst omhoog. Duw je knieën zacht naar buiten met je ellebogen. Lukt het niet, houd dan een deurpost vast.',
+    houd: [
+      { h: [109, 49], s: [103, 66], p: [79, 100], v: [[98, 118], [104, 118]], a: [[128, 76], [130, 76]] },
+      { h: [104, 47], s: [99, 65], p: [77, 101], v: [[98, 118], [104, 118]], a: [[124, 74], [126, 74]] }] },
+  { naam: '90/90 heupdraai', duur: 60, tip: 'Zit met je handen achter je en je voeten wijd. Laat beide knieën rustig naar links zakken, en dan naar rechts.',
+    houd: [
+      { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[46, 106], [104, 114]], a: [[72, 88], [128, 88]] },
+      { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[78, 92], [122, 92]], a: [[72, 88], [128, 88]] },
+      { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[96, 114], [154, 106]], a: [[72, 88], [128, 88]] },
+      { h: [100, 42], s: [100, 60], p: [100, 102], v: [[64, 118], [136, 118]], k: [[78, 92], [122, 92]], a: [[72, 88], [128, 88]] }] },
+  { naam: 'Grote armcirkels', duur: 60, wissel: 'Nu achteruit', tip: 'Sta rechtop en maak langzaam zo groot mogelijke cirkels. Eerst vooruit, halverwege achteruit.', tempo: 3.4, recht: 1,
+    houd: Array.from({ length: 12 }, (_, i) => { const w = i / 12 * 2 * Math.PI, q = w - .3, p = z => [100 + 40 * Math.sin(z), 24 - 40 * Math.cos(z)]; return { ...staan, a: [p(w), p(q)] } }) },
+  { naam: 'Op één been staan', duur: 30, kanten: ['Linkerbeen', 'Rechterbeen'], tip: 'Kijk naar een vast punt en houd je knie los. Te makkelijk? Doe je ogen dicht, met een muur binnen handbereik.',
+    houd: [
+      { h: [102, 3], s: [101, 20], p: [100, 62], v: [[100, 118], [114, 88]], a: [[130, 42], [72, 44]] },
+      { h: [99, 3], s: [99, 20], p: [100, 62], v: [[100, 118], [113, 85]], a: [[128, 36], [70, 38]] }] },
+  { naam: 'Van de grond opstaan', duur: 45, tip: 'Ga zitten en sta weer op, drie keer. Gebruik je handen zo min mogelijk. Rustig is moeilijker dan snel.', tempo: 6,
+    houd: (() => {
+      const zit = { h: [98, 53], s: [94, 70], p: [90, 110], v: [[116, 116], [122, 118]], a: [[118, 90], [120, 92]] };
+      const kniel = { h: [102, 31], s: [98, 48], p: [94, 90], v: [[122, 118], [66, 118]], a: [[124, 76], [122, 80]] };
+      const op = { ...staan, a: [[104, 60], [98, 60]] };
+      return [zit, kniel, op, op, kniel, zit];
+    })() },
+];
+const KLAARZET = 6, WISSEL = 4; // seconden om van houding of van kant te wisselen
+
+// ---------- Opslag (zelfde manier als het sjabloon) ----------
+const KEY = 'stretch-v1';
+const W = (() => { try { const o = JSON.parse(window.name); return o && typeof o === 'object' && !Array.isArray(o) ? o : {} } catch (e) { return {} } })();
+let opslagOk = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true } catch (e) { return false } })();
+const $ = id => document.getElementById(id);
+const melding = () => { $('opslag').hidden = opslagOk };
+const haal = k => { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v) } catch (e) {} return k in W ? W[k] : null };
+const bewaar = (k, v) => {
+  W[k] = v; try { window.name = JSON.stringify(W) } catch (e) {}
+  try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { opslagOk = false }
+  melding();
+};
+// dagen: datums waarop je klaar was. sessie: waar je gebleven bent, of null.
+const S = Object.assign({ dagen: [], geluid: true, sessie: null }, haal(KEY));
+const sla = () => bewaar(KEY, S);
+
+// ---------- Stappen ----------
+const STAP = [];
+OEF.forEach((o, i) => (o.kanten || [null]).forEach((kant, j) => {
+  STAP.push({ i, o, kant, j, klaar: true, duur: j ? WISSEL : KLAARZET });
+  STAP.push({ i, o, kant, j, klaar: false, duur: o.duur });
+}));
+const TOTAAL = STAP.reduce((t, s) => t + s.duur, 0);
+if (S.sessie && !(STAP[S.sessie.n] && S.sessie.rest > 0 && S.sessie.rest <= STAP[S.sessie.n].duur)) S.sessie = null;
+
+// ---------- Figuurtje ----------
+const rust = matchMedia('(prefers-reduced-motion:reduce)');
+const mix = (a, b, t) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], t)) : a + (b - a) * t;
+function gewricht(a, b, l, kant) { // punt tussen a en b bij twee even lange botten
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(0, l * l - d * d / 4));
+  return [(a[0] + b[0]) / 2 + kant * h * dy / d, (a[1] + b[1]) / 2 - kant * h * dx / d];
+}
+function teken(o, t, spiegel) {
+  const n = o.houd.length, x = ((t % 1) + 1) % 1 * n, i = Math.floor(x) % n;
+  let f = x - i; if (!o.recht) f = f * f * (3 - 2 * f);
+  const A = o.houd[i], B = o.houd[(i + 1) % n], m = k => mix(A[k], B[k], f);
+  const h = m('h'), s = m('s'), p = m('p'), v = m('v'), a = m('a'), b = A.b === undefined ? 0 : m('b');
+  const k = A.k ? m('k') : v.map(q => gewricht(p, q, 28, 1));
+  const e = a.map(q => gewricht(s, q, 20, -1));
+  const r = q => q.map(z => z.toFixed(1)).join(' ');
+  const lijn = (kl, ...q) => `<path class="${kl}" d="M${q.map(r).join('L')}"/>`;
+  const c = [(s[0] + p[0]) / 2, (s[1] + p[1]) / 2 + 2 * b];
+  return `<svg class="fig" viewBox="10 -28 180 156" aria-hidden="true"><line class="g" x1="20" y1="125" x2="180" y2="125"/><g${spiegel ? ' transform="translate(200 0) scale(-1 1)"' : ''}>`
+    + lijn('v', p, k[1], v[1]) + lijn('v', s, e[1], a[1])
+    + `<path d="M${r(s)}Q${r(c)} ${r(p)}"/>` + lijn('', p, k[0], v[0]) + lijn('', s, e[0], a[0])
+    + `<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="10"/></g></svg>`;
+}
+const stil = i => i === 4 ? 0 : i === 5 ? .2 : i === 7 ? 1 / 6 : 1 / OEF[i].houd.length; // herkenbaarste houding voor de lijst
+
+// ---------- Geluid en scherm aanhouden ----------
+let ac = null;
+function piep(hz, n = 1) {
+  if (!S.geluid || !ac) return;
+  for (let i = 0; i < n; i++) {
+    const t = ac.currentTime + i * .22, o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .21);
+  }
+}
+function geluidAan() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}) } catch (e) {} }
+let slot = null;
+async function wakker(aan) {
+  try {
+    if (aan && !slot && navigator.wakeLock) { const s = await navigator.wakeLock.request('screen'); if (!loopt) { s.release(); return } slot = s; s.addEventListener('release', () => { if (slot === s) slot = null }) }
+    if (!aan && slot) { const s = slot; slot = null; await s.release() }
+  } catch (e) {}
+}
+
+// ---------- Datums ----------
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const week = () => { const n = new Date(), m = (n.getDay() + 6) % 7; return Array.from({ length: 7 }, (_, i) => iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - m + i))) };
+const dezeWeek = () => week().filter(d => S.dagen.includes(d)).length;
+const klok = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+// ---------- Schermen ----------
+function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; scrollTo(0, 0) }
+function begin() {
+  toon('begin'); melding();
+  $('duur').textContent = `${OEF.length} oefeningen, ${klok(TOTAAL)} minuten, geen spullen nodig`;
+  $('start').textContent = S.sessie ? `Ga verder bij ${STAP[S.sessie.n].o.naam}` : 'Start';
+  $('opnieuw').hidden = !S.sessie;
+  const nu = iso(new Date()), L = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+  $('dagen').innerHTML = week().map((d, i) => { const ja = S.dagen.includes(d); return `<li class="${ja ? 'ja' : ''}${d === nu ? ' nu' : ''}"${ja ? ` aria-label="${L[i]}, gedaan"` : ''}><b aria-hidden="true">✓</b>${L[i]}</li>` }).join('');
+  const w = dezeWeek();
+  $('telt').textContent = S.dagen.length ? `${w} keer deze week, ${S.dagen.length} keer in totaal` : 'Je eerste vinkje komt hier na de laatste oefening.';
+}
+$('lijst').innerHTML = OEF.map((o, i) => `<li><div class="p">${teken(o, stil(i))}</div><div><strong>${o.naam}</strong><small>${o.tip}</small></div><time>${o.kanten ? '2 × ' : ''}${klok(o.duur)}</time></li>`).join('');
+$('balk').innerHTML = OEF.map(() => '<i></i>').join('');
+
+let n = 0, eind = 0, rest = 0, loopt = false, vorigeSec = -1, fig0 = 0, raf = 0;
+const over = () => loopt ? Math.max(0, (eind - performance.now()) / 1000) : rest;
+
+function stap(nr, r) {
+  n = nr; rest = r === undefined ? STAP[n].duur : r; eind = performance.now() + rest * 1000; vorigeSec = -1; fig0 = performance.now();
+  const s = STAP[n], w = STAP.slice(n + 1).find(x => x.i !== s.i);
+  $('bezig').classList.toggle('klaarzet', s.klaar);
+  $('naam').textContent = s.o.naam;
+  $('tip').textContent = s.o.tip;
+  $('straks').textContent = w ? `Straks: ${w.o.naam}` : 'Dit is de laatste';
+  S.sessie = { n, rest }; sla(); fase(); beeld();
+}
+function fase() {
+  const s = STAP[n], half = s.o.wissel && !s.klaar && over() <= s.duur / 2;
+  const t = s.klaar ? (s.j ? `Wissel: ${s.kant.toLowerCase()}` : `Maak je klaar${s.kant ? `: ${s.kant.toLowerCase()}` : ''}`) : half ? s.o.wissel : s.kant || `Oefening ${s.i + 1} van ${OEF.length}`;
+  if ($('fase').textContent !== t) $('fase').textContent = t;
+}
+function beeld() {
+  const s = STAP[n], o = s.o, r = over(), sec = Math.ceil(r);
+  if (sec !== vorigeSec) {
+    if (loopt && !s.klaar && o.wissel && vorigeSec > s.duur / 2 && sec <= s.duur / 2) piep(660, 2);
+    if (loopt && s.klaar && sec <= 3 && sec > 0 && vorigeSec !== -1) piep(440);
+    vorigeSec = sec; $('tijd').textContent = klok(sec); fase();
+    S.sessie = { n, rest: Math.max(.1, r) }; sla();
+    const som = STAP.filter(x => x.i === s.i), af = som.filter(x => STAP.indexOf(x) < n).reduce((t, x) => t + x.duur, 0) + s.duur - r, tot = som.reduce((t, x) => t + x.duur, 0);
+    [...$('balk').children].forEach((el, i) => el.style.setProperty('--v', i < s.i ? 1 : i > s.i ? 0 : af / tot));
+  }
+  let t = rust.matches || s.klaar ? stil(s.i) : (performance.now() - fig0) / 1000 / (o.tempo ? o.tempo * (s.i === 7 ? 1.6 : 1) : 5);
+  if (!s.klaar && o.wissel && r <= s.duur / 2) t = -t;
+  if (loopt || !$('beeld').firstChild || r === s.duur || s.klaar) $('beeld').innerHTML = teken(o, t, s.j === 1);
+}
+function ronde() {
+  if (!loopt) return;
+  if (eind <= performance.now()) {
+    if (n + 1 >= STAP.length) return af();
+    const volg = STAP[n + 1];
+    if (volg.klaar) piep(volg.j ? 660 : 523, 2); else piep(880);
+    stap(n + 1);
+  }
+  beeld(); raf = requestAnimationFrame(ronde);
+}
+function speel(aan) {
+  if (aan === loopt) return;
+  if (aan) { eind = performance.now() + rest * 1000; loopt = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(ronde) }
+  else { rest = over(); loopt = false; cancelAnimationFrame(raf); S.sessie = { n, rest: Math.max(.1, rest) }; sla() }
+  $('pauze').textContent = loopt ? 'Pauze' : 'Verder';
+  wakker(loopt);
+}
+function af() {
+  speel(false); S.sessie = null;
+  const d = iso(new Date()); if (!S.dagen.includes(d)) S.dagen.push(d);
+  sla(); piep(523, 1); setTimeout(() => piep(784, 2), 250);
+  toon('klaar'); $('kfig').innerHTML = teken({ houd: [{ ...staan, a: [[132, -14], [68, -14]] }] }, 0);
+  const w = dezeWeek(); $('ktekst').textContent = w === 1 ? 'Je eerste keer deze week.' : `Dat is ${w} keer deze week.`;
+}
+const spring = r => { // naar begin van deze oefening, de vorige of de volgende
+  const i = STAP[n].i;
+  if (r > 0) { const z = STAP.findIndex(x => x.i > i); return z < 0 ? af() : stap(z) }
+  const b = STAP.findIndex(x => x.i === i);
+  stap(n - b > 1 || (n > b && STAP[n].duur - over() > 3) || !i ? b : STAP.findIndex(x => x.i === i - 1));
+};
+const geluidTekst = () => { $('geluid').textContent = S.geluid ? 'Geluid aan' : 'Geluid uit'; $('geluid').setAttribute('aria-pressed', S.geluid) };
+
+$('start').onclick = () => { geluidAan(); const q = S.sessie; toon('bezig'); geluidTekst(); q ? stap(q.n, q.rest) : stap(0); speel(true) };
+$('opnieuw').onclick = () => { S.sessie = null; $('start').onclick() };
+$('pauze').onclick = () => { geluidAan(); speel(!loopt) };
+$('volgende').onclick = () => spring(1);
+$('vorige').onclick = () => spring(-1);
+$('stop').onclick = () => { speel(false); begin() };
+$('geluid').onclick = () => { S.geluid = !S.geluid; geluidAan(); sla(); geluidTekst(); piep(660) };
+$('terug').onclick = begin;
+document.addEventListener('visibilitychange', () => { if (document.hidden) speel(false); else if (!$('begin').hidden) begin() });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !$('bezig').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('pauze').click() } });
+
+begin();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

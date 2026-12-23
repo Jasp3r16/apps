@@ -9,6 +9,7 @@ sw.js             zorgt dat alles offline werkt
 manifest.webmanifest, icons/
 klaverjas/        scorebord klaverjassen
 loempia/          scorekaart loempia-fietstocht
+stretch/          ochtendstretch met timer en weekoverzicht
 sjabloon/         startpunt voor een nieuwe app
 ```
 

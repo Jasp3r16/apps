@@ -9,7 +9,7 @@
 self.APPS = [
   { map: 'klaverjas', naam: 'Klaverjas', kleur: '#b3122d', icoon: 'icons/klaverjas.png' },
   { map: 'loempia',   naam: 'Loempia',   kleur: '#e07a12', icoon: 'icons/loempia.png' },
-  { naam: 'App 3' },
+  { map: 'stretch',   naam: 'Stretch',   kleur: '#17684f', icoon: 'icons/stretch.png' },
   { naam: 'App 4' },
   { naam: 'App 5' },
   { naam: 'App 6' },
