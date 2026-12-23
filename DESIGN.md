@@ -101,7 +101,10 @@ Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker.
 
 Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4a4128 in donker (witte tekst 10,1:1).
 
-Nog te bepalen in de stap van stretch: het klaarzetvlak (`--vlak`). Tot dan geldt de oude waarde in die app.
+Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
+
+- Bij klaarzetten en wissel is het scherm zwart met lichtblauwe tekst (#9db4ff, 10,4:1), in licht en in donker.
+- `--diep` is de kleur van de achterste arm, het achterste been en de grond van het figuurtje op het vlak: #4b5bd6 in licht, #9db4ff in donker, en #4b5bd6 bij klaarzetten.
 
 ## Ruimte en vorm
 
@@ -140,7 +143,7 @@ Nog te bepalen in de stap van stretch: het klaarzetvlak (`--vlak`). Tot dan geld
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px), in `--app` met `--op-app`. Zo is het belangrijkste getal altijd zichtbaar.
 
-Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Bij klaverjas door Jasper goedgekeurd op de iPhone 15 (december 2026).
+Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Bij klaverjas door Jasper goedgekeurd op de iPhone 15 (december 2026). Stretch wisselt de statusbalk mee: lavendelblauw, en zwart bij klaarzetten en wissel. Of de iPhone dat in een app op het beginscherm meteen overneemt, is nog niet getest.
 
 ## Onderdelen
 
@@ -149,7 +152,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Groot getal | klasse `getal`: 650, breedte 85%, -0,02 em, regelafstand 1 |
 | Rollend getal | elk cijfer schuift naar zijn nieuwe waarde (functie `rol()` in het sjabloon). Alleen voor scores: de stand, het gemiddelde, een teller. Het element krijgt `role="img"` en een `aria-label` met de waarde, zodat VoiceOver het getal voorleest. De cijferstroken zelf zijn `aria-hidden` |
 | Timer | gewone tekst: het cijfer springt elke seconde naar de nieuwe waarde en rolt niet. Houdt `role="timer"` |
-| Klaarzetvlak (stretch) | bij klaarzetten en wissel staat de timer in een vol vlak `--vlak` met witte cijfers, en het woord "Maak je klaar" of "Wissel" (15 px, 600) naast de cijfers op hun onderlijn. Bij bezig is er geen vlak. Zo zie je van afstand, ook zonder kleur, of je je klaarmaakt of bezig bent. Het vlak loopt 8 px de marge in, zodat de cijfers recht onder de naam staan. Met of zonder vlak blijft alles even groot, zodat er niets verspringt. Wordt herzien in de stap van stretch |
+| Klaarzetten (stretch) | tijdens het oefenen is het hele scherm lavendelblauw. Bij klaarzetten en wissel wordt het zwart met lichtblauwe tekst, en staat het woord "Maak je klaar" of "Wissel" (15 px, 600) naast de cijfers op hun onderlijn. Zo zie je van afstand en vanuit je ooghoek, ook zonder kleur (licht tegen donker), of je je klaarmaakt of bezig bent. De wissel duurt 240 ms, en er verspringt niets |
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
@@ -213,7 +216,10 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Per app
 
 - **Klaverjas** (op tafel): het koraalrode vlak loopt van bovenaan het scherm tot onder de skyline. Daarop staan de kopregel, de namen (aantikbaar), de stand naast elkaar op 66 px, het woordlabel "… voor" en de skyline. Daaronder, op de achtergrond, staat de invoer. Pit en Verzaakt staan in de kolom van het team. Vlak, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 760, ook met een melding van twee regels en namen als "Jasper en Anne" (Ronde opslaan eindigt dan op 753 px). Bij heel lange namen (zoals 37 tekens) worden de knoppen "… gaan" en de melding hoger en zakt Ronde opslaan eronder, net als vóór Kleurvlakken.
-- **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit. Waar het lavendelblauwe vlak komt, bepalen we in de stap van stretch.
+- **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit.
+  - Op het beginscherm staan de keuze ochtend/avond, de titel, Start (omgekeerd) en de week op het lavendelblauwe vlak. De lijst met oefeningen staat eronder op de achtergrond.
+  - Tijdens het oefenen en op het klaarscherm is het hele scherm het vlak, als uitzondering op "het vlak staat bovenaan". Vorige en Volgende hebben een rand, Pauze en "Terug naar het begin" zijn omgekeerd. Bij klaarzetten en wissel wordt het scherm zwart (zie Kleur en Onderdelen).
+  - Is het 's avonds in donker te fel, dan is de terugvaloptie: in donker blijft het oefenscherm zwart en wordt alleen klaarzetten blauw.
   - Naam (600) en kant (400) van de oefening staan op 44 px, zodat ze op 2 meter leesbaar zijn. Op die regel van de kant komt ook "Nu achteruit" bij de armcirkels. Een lange naam of kant loopt door op twee regels.
   - Heeft een oefening geen kant, dan krijgt het figuurtje die ruimte. Heeft ze halverwege een wissel (armcirkels), dan staat de regel er vanaf het begin, zodat er halverwege niets verspringt.
   - "Oefening 2 van 8" staat niet in beeld (de balk bovenin toont dat al), wel in de tekst voor VoiceOver.

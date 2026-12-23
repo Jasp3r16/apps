@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stretch</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#9db4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4b5bd6" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -63,10 +63,10 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Stretch ---------- */
-:root{--app:#17684f;--op-app:#fff;--voortgang:light-dark(#17684f,#36a682);
-  --ver:light-dark(#bdbdbd,#5c5c5c);
-  /* vlak achter de timer bij klaarzetten en wissel: in licht zwart, in donker de appkleur (wit is 's avonds te fel); tekst wit */
-  --vlak:light-dark(#000,#17684f)}
+/* lavendelblauw met zwarte tekst; in donker dieper blauw met witte tekst (zie DESIGN.md).
+   --diep: de achterste arm, het achterste been en de grond van het figuurtje op het vlak. */
+:root{--app:light-dark(#9db4ff,#4b5bd6);--op-app:light-dark(#000,#fff);
+  --ver:light-dark(#bdbdbd,#5c5c5c);--diep:light-dark(#4b5bd6,#9db4ff)}
 /* alleen voor VoiceOver; koppen krijgen focus bij een schermwissel, zonder rand */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [tabindex="-1"]:focus{outline:none}
@@ -79,33 +79,40 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 .fig circle{fill:currentColor}
 .fig .g{stroke:var(--lijn);stroke-width:3}
 
-/* begin: keuze ochtend/avond, titel, start, de week en de oefeningen */
+/* begin: op het vlak de keuze ochtend/avond, titel, start en de week; de oefeningen eronder.
+   Op het vlak staat alles in --op-app, zonder grijs. Knoppen hebben een rand, de gekozen keuze en Start zijn omgekeerd. */
+#begin{padding-top:0}
+.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app)}
+.vlak .hoofd{background:var(--op-app);color:var(--app)}
+#opnieuw{background:transparent;border:2px solid currentColor}
 .seg{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .seg>*{grid-row:1}
-.seg .vak{border-radius:12px;background:var(--veld)}
+.seg .vak{border-radius:12px;border:2px solid currentColor}
 .seg .vak:first-child,.seg button:first-of-type{grid-column:1}
 .seg .vak+.vak,.seg button+button{grid-column:2}
-/* het zwarte blok schuift naar de gekozen routine; de knoppen zelf zijn doorzichtig */
-.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(50% - 4px);border-radius:12px;background:var(--ink);
+/* het blok schuift naar de gekozen routine; de knoppen zelf zijn doorzichtig */
+.seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(50% - 4px);border-radius:12px;background:var(--op-app);
   transform:translateX(calc(var(--pos,0) * (100% + 8px)));transition:transform var(--rustig) var(--veer)}
 .seg.direct::before{transition:none}
 .seg button,.seg button[aria-pressed=true]{position:relative;background:transparent}
-.seg button[aria-pressed=true]{color:var(--bg);font-weight:600;transition-delay:120ms}
+.seg button[aria-pressed=true]{color:var(--app);font-weight:600;transition-delay:120ms}
 #titel{font-size:44px;margin-top:24px}
 #duur{margin-top:8px}
 #start{margin-top:24px}
 #opnieuw{margin-top:8px}
 #week{margin-top:32px}
-.dagen{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:8px 4px;align-items:center;justify-items:center;font-size:15px;color:var(--mut)}
-.dagen .r{justify-self:start;padding-right:8px;color:var(--ink)}
-.dagen .nu:not(b){color:var(--ink);font-weight:600}
-/* gedaan: vol bolletje met een vinkje; vandaag: een rand eromheen */
-.dagen b{display:grid;place-items:center;width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;background:var(--lijn)}
-.dagen b.ja{background:var(--voortgang);color:var(--bg)}
-.dagen b.nu{outline:2px solid var(--ink);outline-offset:2px}
+.dagen{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:8px 4px;align-items:center;justify-items:center;font-size:15px}
+.dagen .r{justify-self:start;padding-right:8px}
+.dagen .nu:not(b){font-weight:600}
+/* gedaan: vol bolletje met een vinkje; niet gedaan: alleen een rand; vandaag: een extra ring eromheen */
+.dagen b{display:grid;place-items:center;width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:2px solid currentColor}
+.dagen b.ja{background:var(--op-app);color:var(--app);border-color:var(--op-app)}
+.dagen b.nu{outline:2px solid var(--op-app);outline-offset:2px}
 .dagen svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #telt{margin-top:12px}
-#lijst{list-style:none;padding:0;margin:32px 0 0}
+#lijst{list-style:none;padding:0;margin:16px 0 0}
 #lijst li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--lijn)}
 #lijst li:last-child{border-bottom:1px solid var(--lijn)}
 #lijst .p{height:68px}
@@ -117,11 +124,22 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 /* bezig: de telefoon ligt op de grond. Naam, kant en timer zijn op 2 meter leesbaar; het figuurtje krijgt de rest.
    Het scherm scrolt nooit: het figuurtje krimpt als de tekst meer ruimte nodig heeft. */
 #bezig{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* Tijdens het oefenen (en op het klaarscherm) is het hele scherm het vlak. Bij klaarzetten en wissel wordt het zwart met
+   lichtblauwe tekst: dat zie je van afstand en vanuit je ooghoek, ook zonder kleur (licht tegen donker). */
+#bezig,#klaar{--ag:var(--app);--vg:var(--op-app);background:var(--ag);color:var(--vg);transition:background-color 240ms var(--veer),color 240ms var(--veer)}
+#bezig.klaarzet{--ag:#000;--vg:#9db4ff;--diep:#4b5bd6}
+body:has(#bezig:not([hidden])),body:has(#klaar:not([hidden])){background:var(--app)}
+body:has(#bezig.klaarzet:not([hidden])){background:#000}
+#bezig .mut,#klaar .mut{color:inherit}
+#bezig .fig .v,#bezig .fig .g,#klaar .fig .v,#klaar .fig .g{stroke:var(--diep)}
+#bezig .bed button{background:transparent;border:2px solid currentColor}
+#bezig .bed .hoofd,#klaar .hoofd{background:var(--vg);color:var(--ag);border-color:var(--vg)}
+#bezig :focus-visible,#klaar :focus-visible{outline-color:currentColor}
 #balk{display:flex;gap:4px;margin-top:4px}
-#balk i{flex:1;height:6px;border-radius:3px;background:var(--lijn);overflow:hidden}
-#balk i::after{content:"";display:block;height:100%;background:var(--voortgang);transform-origin:left;transform:scaleX(var(--v,0))}
+/* voortgang op het vlak: vol is gevuld, nog te doen alleen een rand */
+#balk i{flex:1;height:6px;border-radius:3px;border:1.5px solid currentColor;overflow:hidden}
+#balk i::after{content:"";display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--v,0))}
 #bezig .kop{margin-top:4px}
-#geluid{color:var(--mut)}
 #beeld{position:relative;flex:1 1 0;min-height:0;margin-top:8px;transition:opacity var(--rustig) var(--veer)}
 #beeld .fig{position:absolute;inset:0}
 .klaarzet #beeld{opacity:.55}
@@ -130,16 +148,13 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
    maar bij een oefening met een wissel halverwege staat de regel er vanaf het begin, zodat er niets verspringt. */
 #kant{font-size:44px;line-height:1.15;min-height:1.15em;overflow-wrap:anywhere}
 #bezig:not(.metkant) #kant{display:none}
-/* de timer; bij klaarzetten en wissel in een vol vlak met het woord ernaast. Het vlak loopt 8 px de marge in,
-   zodat de cijfers recht onder de naam staan. Ook zonder vlak blijft de ruimte gelijk: er verspringt niets. */
-#vlak{display:flex;align-items:flex-end;align-items:last baseline;gap:8px;margin:8px -8px 0;padding:12px 8px;border-radius:12px;
-  transition:background-color 240ms var(--veer),color 240ms var(--veer)}
-.klaarzet #vlak{background:var(--vlak);color:#fff}
+/* de timer, bij klaarzetten en wissel met het woord ernaast. Er verspringt niets. */
+#vlak{display:flex;align-items:flex-end;align-items:last baseline;gap:8px;margin:8px -8px 0;padding:12px 8px}
 .tijd{flex:none;font-size:152px;text-box:trim-both cap alphabetic}
 @supports not (text-box:trim-both cap alphabetic){.tijd{margin:-.115em 0 -.155em}}
 /* het woord staat op de onderlijn van de cijfers en mag het vlak niet hoger maken, anders verspringt er iets */
 #woord{flex:1 1 0;font-size:15px;font-weight:600;line-height:1.25;text-box:trim-end text alphabetic}
-#tip{margin-top:12px;color:var(--mut)}
+#tip{margin-top:12px}
 #straks{margin-top:4px}
 .bed{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin-top:16px}
 .bed button{min-height:64px;padding:0 4px}
@@ -169,21 +184,23 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 <body>
 
 <main id="begin">
+  <div class="vlak">
   <div class="kop"><a href="../">&#8249; Apps</a></div>
-  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
   <div class="seg keus" id="keus" role="group" aria-label="Kies je routine">
     <i class="vak"></i><i class="vak"></i>
     <button type="button" data-r="ochtend">Ochtend</button>
     <button type="button" data-r="avond">Avond</button>
   </div>
   <h1 id="titel"></h1>
-  <p id="duur" class="mut"></p>
+  <p id="duur"></p>
   <button type="button" class="hoofd" id="start">Start</button>
   <button type="button" id="opnieuw" hidden>Begin opnieuw</button>
   <section id="week" aria-label="Deze week">
     <div class="dagen" id="dagen"></div>
-    <p id="telt" class="klein mut"></p>
+    <p id="telt" class="klein"></p>
   </section>
+  </div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). Alles blijft alleen bewaard zolang dit tabblad open is.</p>
   <ol id="lijst"></ol>
   <p class="klein mut" id="noot">Adem rustig door en ga tot lichte rek, nooit tot pijn. Heb je een blessure, sla de oefening dan over.</p>
 </main>
@@ -449,7 +466,10 @@ const klok = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // ---------- Schermen ----------
 const VINK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>';
 let eersteKeer = true; // bij het openen schuift het blok van ochtend/avond niet, het staat meteen goed
-function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; scrollTo(0, 0) }
+// Statusbalk in de kleur van wat er bovenaan staat: lavendelblauw, en zwart bij klaarzetten en wissel.
+const thema = [...document.querySelectorAll('meta[name=theme-color]')];
+function statusbalk() { const zwart = !$('bezig').hidden && $('bezig').classList.contains('klaarzet'); thema[0].content = zwart ? '#000000' : '#9db4ff'; thema[1].content = zwart ? '#000000' : '#4b5bd6' }
+function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; statusbalk(); scrollTo(0, 0) }
 function begin(focus) {
   toon('begin'); melding();
   const q = S.sessie && S.sessie.r === R, X = ROUTINES[R];
@@ -483,7 +503,7 @@ function plan() {
 function stap(nr, r) {
   n = nr; rest = r === undefined ? STAP[n].duur : r; eind = performance.now() + rest * 1000; vorigeSec = -1; fig0 = stil0 = performance.now();
   const s = STAP[n], w = STAP.slice(n + 1).find(x => x.i !== s.i);
-  $('bezig').classList.toggle('klaarzet', s.klaar);
+  $('bezig').classList.toggle('klaarzet', s.klaar); statusbalk();
   $('bezig').classList.toggle('metkant', !!(s.o.kanten || s.o.wissel));
   $('naam').textContent = s.o.naam;
   $('tip').textContent = s.o.tip;
