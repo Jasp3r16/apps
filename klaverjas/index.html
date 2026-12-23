@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klaverjas scorebord</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ff4d5e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#a3192b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -63,33 +63,46 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Klaverjas ---------- */
-:root{--app:#b3122d;--op-app:#fff;--voortgang:light-dark(#b3122d,#ec5468)}
+/* koraalrood met zwarte tekst; in donker dieper rood met witte tekst (zie DESIGN.md) */
+:root{--app:light-dark(#ff4d5e,#a3192b);--op-app:light-dark(#000,#fff)}
 input{font:inherit;color:inherit;border:0;background:transparent;margin:0}
 /* alleen voor VoiceOver */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* stand: namen (aantikbaar), twee getallen, wie er voor staat en per ronde een balkje.
-   Een dunne lijn tussen de teams loopt door in de as van de balkjes. */
-.bord{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
-.bord::before{content:"";position:absolute;top:48px;bottom:0;left:50%;width:1px;background:var(--lijn)}
-.tn{height:44px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:12px;color:var(--mut);text-overflow:ellipsis}
-.tn:focus{outline:3px solid var(--ink);outline-offset:-3px;background:var(--veld);color:var(--ink)}
+/* Het vlak: kopregel, namen (aantikbaar), de stand, wie er voor staat en de skyline, in koraalrood tot bovenaan
+   het scherm. Op het vlak staat alles in --op-app, zonder grijs (zie DESIGN.md). */
+main{padding-top:0}
+.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app)}
+.bord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+.tn{height:44px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:12px;color:inherit;text-overflow:ellipsis}
+.tn:focus{outline:3px solid currentColor;outline-offset:-3px}
 #n1{text-align:right}
 #l1{justify-content:flex-end}
 .sc{font-size:66px}
 #t1{justify-content:flex-end}
 .voor{display:flex;min-height:21px;margin-top:4px}
-.voor span{display:inline-block;line-height:1.4;background:var(--app);color:var(--op-app);font-weight:600;font-size:15px;padding:0 8px;border-radius:7px}
-.verloop{grid-column:1/-1;display:grid;grid-auto-rows:3px;row-gap:1px;margin-top:8px}
-.verloop i{position:relative}
-.verloop i::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:var(--lijn)}
-.verloop i.r::after{display:none}
-.verloop i.nu::after{width:7px;height:7px;margin:-3.5px;background:var(--ink)}
-.verloop b{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}
-.verloop b.l{right:calc(50% + 2px);transform-origin:right}
-.verloop b.r{left:calc(50% + 2px);transform-origin:left}
-/* natte ronde: blauw en onderbroken, zodat hij ook zonder kleur te herkennen is */
-.verloop i.nat b{background:none;border-top:3px dashed var(--nat);border-radius:0}
+/* woordlabel op het vlak: omgekeerd */
+.voor span{display:inline-block;line-height:1.4;background:var(--op-app);color:var(--app);font-weight:600;font-size:15px;padding:0 8px;border-radius:7px}
+/* skyline: per ronde een kolom vanuit de middenlijn. Boven wat het linkerteam kreeg, onder wat het rechterteam kreeg;
+   200 punten is de volle hoogte. Een natte ronde is gearceerd, zodat je hem ook zonder kleur herkent. Een ronde die
+   nog moet komen is een stip, de volgende ronde een grotere stip. */
+.sky{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;margin-top:8px}
+.sky-lab{display:flex;flex-direction:column;justify-content:space-between;max-width:72px;font-size:15px;line-height:1.2}
+.sky-lab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sky-rij{position:relative;display:flex;justify-content:space-between;gap:2px;height:56px}
+.sky-rij::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:currentColor}
+.sky-rij i{position:relative;flex:0 1 16px}
+.sky-rij b{position:absolute;left:0;right:0;border-radius:3px;background:currentColor}
+.sky-rij b.a{bottom:calc(50% + 1.5px);transform-origin:bottom}
+.sky-rij b.b{top:calc(50% + 1.5px);transform-origin:top}
+.sky-rij i.nat b{background:none;border:1.5px solid currentColor}
+.sky-rij i.nat b::before{content:"";position:absolute;inset:0;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/5px 5px;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/5px 5px}
+.sky-rij i.leeg::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:currentColor}
+.sky-rij i.nu::after{width:9px;height:9px;margin:-4.5px}
 
 /* invoer */
 #eh{margin-top:24px}
@@ -161,7 +174,7 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* balk bovenin met de stand, als de stand uit beeld scrolt. Niet tijdens het typen: dan bedekt hij het veld. */
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
   padding:calc(env(safe-area-inset-top) + 8px) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));
-  background:var(--bg);border-bottom:1px solid var(--lijn);transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
+  background:var(--app);color:var(--op-app);transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
 .vast:not(.typen) .mini{transform:none}
 .mini .getal{font-size:24px}
 #m1{justify-content:flex-end}
@@ -169,11 +182,10 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="mini" aria-hidden="true"><span class="getal rol" id="m0"></span><span class="klein mut" id="mrl"></span><span class="getal rol" id="m1"></span></div>
+<div class="mini" aria-hidden="true"><span class="getal rol" id="m0"></span><span class="klein" id="mrl"></span><span class="getal rol" id="m1"></span></div>
 <main>
-  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein mut" id="rl">Ronde 1 van 16</span></div>
-  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
-
+  <div class="vlak">
+  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="rl">Ronde 1 van 16</span></div>
   <div class="bord">
     <input class="tn" id="n0" aria-label="Naam team 1" value="Wij" maxlength="24" autocomplete="off" enterkeyhint="done">
     <input class="tn" id="n1" aria-label="Naam team 2" value="Zij" maxlength="24" autocomplete="off" enterkeyhint="done">
@@ -181,8 +193,10 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <div class="sc getal rol" id="t1"></div>
     <div class="voor" id="l0"></div>
     <div class="voor" id="l1"></div>
-    <div class="verloop" id="verloop" aria-hidden="true"></div>
+    <div class="sky" aria-hidden="true"><span class="sky-lab"><span id="sa">Wij</span><span id="sb">Zij</span></span><div class="sky-rij" id="verloop"></div></div>
   </div>
+  </div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
 
   <section id="entry" aria-labelledby="eh">
     <h2 id="eh" class="vh">Ronde 1</h2>
@@ -318,13 +332,14 @@ function render(){
   }
   const n=S.rounds.length,done=n>=S.max,rl=done?`Alle ${S.max} rondes gespeeld`:`Ronde ${n+1} van ${S.max}`;
   $('rl').textContent=rl;$('mrl').textContent=rl;
-  // per ronde een balkje vanuit het midden: links wat het linkerteam kreeg, rechts wat het rechterteam kreeg
-  const br=x=>`${Math.min(48,x/220*48).toFixed(1)}%`;
+  // skyline: per ronde een kolom vanuit de middenlijn, boven wat het linkerteam kreeg, onder wat het rechterteam kreeg
+  const hg=x=>`${(Math.min(1,x/200)*26.5).toFixed(1)}px`;
+  $('sa').textContent=nm.a;$('sb').textContent=nm.b;
   $('verloop').innerHTML=Array.from({length:Math.max(S.max,n)},(_,i)=>{
-    if(i>=n)return `<i class="${i===n?'nu':''}"></i>`;
-    const c=res[i];return `<i class="r${c.nat?' nat':''}"><b class="l" style="width:${br(c.a)}"></b><b class="r" style="width:${br(c.b)}"></b></i>`;
+    if(i>=n)return `<i class="leeg${i===n?' nu':''}"></i>`;
+    const c=res[i];return `<i class="${c.nat?'nat':''}">${c.a>0?`<b class="a" style="height:${hg(c.a)}"></b>`:''}${c.b>0?`<b class="b" style="height:${hg(c.b)}"></b>`:''}</i>`;
   }).join('');
-  if(nieuw>=0&&!rust.matches)$('verloop').children[nieuw]?.querySelectorAll('b').forEach(b=>b.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'}));
+  if(nieuw>=0&&!rust.matches)$('verloop').children[nieuw]?.querySelectorAll('b').forEach(b=>b.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'}));
   nieuw=-1;
   for(const el of document.querySelectorAll('[data-nm]'))el.textContent=nm[el.dataset.nm];
   $('h0').textContent=nm.a;$('h1').textContent=nm.b;

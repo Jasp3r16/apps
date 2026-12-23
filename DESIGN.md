@@ -137,7 +137,7 @@ Nog te bepalen in de stap van de app zelf: de lichtere tint voor de cijfers vó�
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px), in `--app` met `--op-app`. Zo is het belangrijkste getal altijd zichtbaar.
 
-Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Dat testen we op de iPhone bij klaverjas. Werkt het niet, dan blijft `theme-color` gelijk aan `--bg`.
+Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Bij klaverjas door Jasper goedgekeurd op de iPhone 15 (december 2026).
 
 ## Onderdelen
 
@@ -209,7 +209,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 
 ## Per app
 
-- **Klaverjas** (op tafel): het koraalrode vlak loopt van bovenaan het scherm tot onder de skyline. Daarop staan de kopregel, de namen (aantikbaar), de stand naast elkaar op 66 px, het woordlabel "… voor" en de skyline. Daaronder, op de achtergrond, staat de invoer. Pit en Verzaakt staan in de kolom van het team. Vlak, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 760.
+- **Klaverjas** (op tafel): het koraalrode vlak loopt van bovenaan het scherm tot onder de skyline. Daarop staan de kopregel, de namen (aantikbaar), de stand naast elkaar op 66 px, het woordlabel "… voor" en de skyline. Daaronder, op de achtergrond, staat de invoer. Pit en Verzaakt staan in de kolom van het team. Vlak, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 760, ook met een melding van twee regels en namen als "Jasper en Anne" (Ronde opslaan eindigt dan op 753 px). Bij heel lange namen (zoals 37 tekens) worden de knoppen "… gaan" en de melding hoger en zakt Ronde opslaan eronder, net als vóór Kleurvlakken.
 - **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit. Waar het lavendelblauwe vlak komt, bepalen we in de stap van stretch.
   - Naam (600) en kant (400) van de oefening staan op 44 px, zodat ze op 2 meter leesbaar zijn. Op die regel van de kant komt ook "Nu achteruit" bij de armcirkels. Een lange naam of kant loopt door op twee regels.
   - Heeft een oefening geen kant, dan krijgt het figuurtje die ruimte. Heeft ze halverwege een wissel (armcirkels), dan staat de regel er vanaf het begin, zodat er halverwege niets verspringt.
