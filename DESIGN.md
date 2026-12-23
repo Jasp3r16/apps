@@ -59,7 +59,7 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | App | `--app` licht | Tekst erop | `--app` donker | Tekst erop |
 | --- | --- | --- | --- | --- |
 | Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #a3192b | wit, 7,7:1 |
-| Loempia (zonnegeel, in donker zand) | #ffd23f | zwart, 14,5:1 | #e6cf95 | zwart, 13,7:1 |
+| Loempia (zonnegeel, in donker honing) | #ffd23f | zwart, 14,5:1 | #e0a82e | zwart, 9,8:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4b5bd6 | wit, 5,6:1 |
 | Sjabloon (betongrijs, alleen een voorbeeld) | #cdc8bd | zwart, 12,6:1 | #57534d | wit, 7,6:1 |
 
@@ -102,7 +102,7 @@ Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties 
 
 Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker, en komt dan in de tabel hierboven.
 
-Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4a4128 in donker (witte tekst 10,1:1).
+Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4f3c0f in donker (witte tekst 10,6:1).
 
 Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 
