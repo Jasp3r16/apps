@@ -32,7 +32,7 @@ Lettergroottes komen alleen uit deze reeks. Eén scherm gebruikt er hoogstens vi
 | --- | --- |
 | 15 px | labels boven een getal, uitleg, kleine knoppen (+20, Pit), lijstdetails |
 | 18 px | lopende tekst, knoppen, namen in rijen, uitleg bij een oefening van stretch (die lees je van wat verder af bij het klaarzetten) |
-| 24 px | koppen (Ronde 14, naam van de tent), getallen in de balk bovenin |
+| 24 px | koppen (Ronde 14, naam van de tent), getallen in de balk bovenin, het woord bij de timer van stretch ("Maak je klaar", "Wissel"; liggend 18 px) |
 | 44 px | titel van het hoofdscherm, titel van een app, naam en kant van de oefening bij stretch (op 2 meter leesbaar) |
 | 66 px | twee getallen naast elkaar (stand bij klaverjas), de getallen op het hoofdscherm |
 | 152 px | het ene grote getal van een scherm (timer, gemiddelde) |
@@ -155,7 +155,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Groot getal | klasse `getal`: 650, breedte 85%, -0,02 em, regelafstand 1 |
 | Rollend getal | elk cijfer schuift naar zijn nieuwe waarde (functie `rol()` in het sjabloon). Alleen voor scores: de stand, het gemiddelde, een teller. Het element krijgt `role="img"` en een `aria-label` met de waarde, zodat VoiceOver het getal voorleest. De cijferstroken zelf zijn `aria-hidden` |
 | Timer | gewone tekst: het cijfer springt elke seconde naar de nieuwe waarde en rolt niet. Houdt `role="timer"` |
-| Klaarzetten (stretch) | tijdens het oefenen is het hele scherm lavendelblauw. Bij klaarzetten en wissel wordt het zwart met lichtblauwe tekst, en staat het woord "Maak je klaar" of "Wissel" (15 px, 600) naast de cijfers op hun onderlijn. Zo zie je van afstand en vanuit je ooghoek, ook zonder kleur (licht tegen donker), of je je klaarmaakt of bezig bent. De wissel duurt 240 ms, en er verspringt niets |
+| Klaarzetten (stretch) | tijdens het oefenen is het hele scherm lavendelblauw. Bij klaarzetten en wissel wordt het zwart met lichtblauwe tekst, en staat het woord "Maak je klaar" of "Wissel" (24 px, 600, liggend 18 px) 4 px naast de cijfers op hun onderlijn. "Maak je klaar" valt daar over drie regels en blijft lager dan de cijfers, zodat het vak van de timer niet hoger wordt. Groter (44 px) past niet: dan wordt dat vak hoger en krimpt het figuurtje. Zo zie je van afstand en vanuit je ooghoek, ook zonder kleur (licht tegen donker), of je je klaarmaakt of bezig bent. De wissel duurt 240 ms, en er verspringt niets |
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |

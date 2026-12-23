@@ -136,8 +136,9 @@ body:has(#bezig.klaarzet:not([hidden])){background:#000}
 #bezig .bed .hoofd,#klaar .hoofd{background:var(--vg);color:var(--ag);border-color:var(--vg)}
 #bezig :focus-visible,#klaar :focus-visible{outline-color:currentColor}
 #balk{display:flex;gap:4px;margin-top:4px}
-/* voortgang op het vlak: vol is gevuld, nog te doen alleen een rand */
-#balk i{flex:1;height:6px;border-radius:3px;border:1.5px solid currentColor;overflow:hidden}
+/* voortgang op het vlak: vol is gevuld, nog te doen alleen een rand. 8 px hoog met een rand van 2 px, zodat de rand
+   ook van afstand te zien is (zie DESIGN.md, Voortgang). */
+#balk i{flex:1;height:8px;border-radius:3px;border:2px solid currentColor;overflow:hidden}
 #balk i::after{content:"";display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--v,0))}
 #bezig .kop{margin-top:4px}
 #beeld{position:relative;flex:1 1 0;min-height:0;margin-top:8px;transition:opacity var(--rustig) var(--veer)}
@@ -149,11 +150,14 @@ body:has(#bezig.klaarzet:not([hidden])){background:#000}
 #kant{font-size:44px;line-height:1.15;min-height:1.15em;overflow-wrap:anywhere}
 #bezig:not(.metkant) #kant{display:none}
 /* de timer, bij klaarzetten en wissel met het woord ernaast. Er verspringt niets. */
-#vlak{display:flex;align-items:flex-end;align-items:last baseline;gap:8px;margin:8px -8px 0;padding:12px 8px}
+/* 4 px tussen cijfers en woord: zo past "Wissel" (76 px in 24 px) naast de timer, en liggend in 18 px (57 px) */
+#vlak{display:flex;align-items:flex-end;align-items:last baseline;gap:4px;margin:8px -8px 0;padding:12px 8px}
 .tijd{flex:none;font-size:152px;text-box:trim-both cap alphabetic}
 @supports not (text-box:trim-both cap alphabetic){.tijd{margin:-.115em 0 -.155em}}
-/* het woord staat op de onderlijn van de cijfers en mag het vlak niet hoger maken, anders verspringt er iets */
-#woord{flex:1 1 0;font-size:15px;font-weight:600;line-height:1.25;text-box:trim-end text alphabetic}
+/* het woord staat op de onderlijn van de cijfers en mag het vlak niet hoger maken, anders verspringt er iets.
+   24 px: "Maak je klaar" valt naast de timer over drie regels (83 px), lager dan de cijfers (109 px). Liggend 18 px,
+   want daar is naast de timer maar 60 px ruimte: te smal voor "Maak" (61 px) en "Wissel" (76 px) in 24 px. */
+#woord{flex:1 1 0;font-size:24px;font-weight:600;line-height:1.25;text-box:trim-end text alphabetic}
 #tip{margin-top:12px}
 #straks{margin-top:4px}
 .bed{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin-top:16px}
@@ -170,6 +174,7 @@ body:has(#bezig.klaarzet:not([hidden])){background:#000}
   #kant{grid-area:kant}
   #beeld{grid-area:beeld}
   #vlak{grid-area:vlak;align-self:start}
+  #woord{font-size:18px}
   .bed{grid-area:bed}
   #tip,#straks{display:none}
 }
