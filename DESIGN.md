@@ -61,6 +61,7 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #a3192b | wit, 7,7:1 |
 | Loempia (zonnegeel, in donker honing) | #ffd23f | zwart, 14,5:1 | #e0a82e | zwart, 9,8:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4b5bd6 | wit, 5,6:1 |
+| Boerenbridge (appelgroen) | #5fd68b | zwart, 11,5:1 | #1b6b43 | wit, 6,5:1 |
 | Sjabloon (betongrijs, alleen een voorbeeld) | #cdc8bd | zwart, 12,6:1 | #57534d | wit, 7,6:1 |
 
 In het sjabloon staat de appkleur alleen in de twee `theme-color`-regels bovenaan (licht en donker). Een klein script leidt daar `--app` en `--op-app` uit af. De tekst wordt zwart of wit, wat het meeste contrast geeft, met dezelfde rekenregel als de banen op het hoofdscherm. Zo hebben het vlak, de hoofdknop en de statusbalk altijd dezelfde kleur, en met dezelfde twee kleuren in `apps.js` ook de baan. De drie apps hebben hun kleur als vaste waarde in de CSS en in `theme-color`, met dezelfde uitkomst.
@@ -205,6 +206,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Klaverjas | "Ronde 14 van 16", of "Klaar" | de namen van de teams, links en rechts | de stand: twee getallen, links en rechts uitgelijnd | "Wij staan 254 voor", "Jasper staat 254 voor" of "Gelijke stand". Is het potje klaar: "Wij winnen", "Jasper wint" of "Gelijkspel" |
 | Loempia | "3 tenten gescoord" | "Koploper" | het cijfer van de koploper, met de naam erachter | |
 | Stretch | | "Deze week" | het aantal keer deze week, ochtend en avond samen, met "keer" erachter | de week als bolletjes. Gedaan als je die dag minstens één routine deed |
+| Boerenbridge | "Ronde 5 van 15", of "Klaar" | "Koploper", of "Winnaar" | de hoogste stand, met de naam erachter | |
 
 - Het teken staat per app in `index.html`. Een app zonder teken toont alleen zijn naam.
 - Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen. Klaverjas gebruikt precies dezelfde regel (zie Per app).
@@ -242,6 +244,10 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Nog geen score: een streepje, geen 0. Rechtsboven staat alleen "Koploper 4,6", leeg zolang geen tent een score heeft.
   - Het gemiddelde rolt alleen als je zelf een score geeft. Bij wisselen van tent, ongedaan maken of openen staat het er meteen.
   - Een tweede tik op het gekozen cijfer wist de score, maar niet binnen 500 ms na de vorige tik op dat cijfer. Zo wist een dubbele tik met vette vingers niets.
+- **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" bij wie voor staat. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
+  - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
+  - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
+  - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
 
 ## Pictogrammen
 

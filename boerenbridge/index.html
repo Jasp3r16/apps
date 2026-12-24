@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boerenbridge scorebord</title>
+<!-- De kleur van deze app: hier, en alleen hier. Eerst licht, dan donker, als #rrggbb. Zet dezelfde twee kleuren in apps.js.
+     Het vlak, de hoofdknop en de statusbalk krijgen deze kleur; zwart of wit erop wordt uitgerekend (zie het script hieronder).
+     Appelgroen met zwarte tekst, in donker dieper groen met witte tekst. -->
+<meta name="theme-color" content="#5fd68b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b6b43" media="(prefers-color-scheme: dark)">
+<script>
+// --app en --op-app komen uit de twee regels hierboven, zodat vlak, hoofdknop en statusbalk altijd dezelfde kleur hebben.
+// De tekst erop wordt zwart of wit, wat het meeste contrast geeft: dezelfde regel als de baan op het hoofdscherm.
+{
+  const kleur = s => document.querySelector(`meta[name=theme-color][media*=${s}]`).content;
+  const op = h => {
+    const l = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const L = .2126 * l[0] + .7152 * l[1] + .0722 * l[2];
+    return 1.05 / (L + .05) > (L + .05) / .05 ? '#fff' : '#000';
+  };
+  const k = kleur('light'), d = kleur('dark');
+  document.documentElement.style.cssText += `--app:light-dark(${k},${d});--op-app:light-dark(${op(k)},${op(d)})`;
+}
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Boerenbridge">
+<link rel="apple-touch-icon" href="../icons/boerenbridge.png">
+<link rel="icon" href="../icons/boerenbridge.png">
+<style>
+/* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1,h2{font-size:24px;font-weight:600;line-height:1.15}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer),background-color 240ms var(--veer),color 240ms var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hoofd{width:100%;min-height:56px;background:var(--app);color:var(--op-app);font-weight:600}
+.hoofd:disabled{background:var(--veld);color:var(--mut)}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{flex:none;display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.kop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opslag{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--veld);font-size:15px}
+/* Groot getal: iets smaller gezet, zodat het groter kan. Met de klasse rol schuiven de cijfers naar hun nieuwe waarde:
+   alleen voor scores. Een timer is gewone tekst en springt. */
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+.rol{display:flex}
+.rol .c{display:block;height:1em;overflow:hidden}
+.rol .sep{overflow:visible}
+.rol .band{display:block;transform:translateY(calc(var(--d,0) * -1em));transition:transform var(--rustig) var(--veer)}
+.rol .band>span{display:block;height:1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Boerenbridge ---------- */
+/* --app en --op-app komen uit de theme-color-regels bovenaan. */
+input{font:inherit;color:inherit;border:0;background:transparent;margin:0}
+/* Het vlak: de kopregel en de stand van alle spelers, in de volgorde van de tafel. */
+main{padding-top:0}
+.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app)}
+#titel{font-size:44px;font-weight:600;line-height:1.15;margin:12px 0 4px}
+/* tot vier spelers twee naast elkaar op 66 px, daarboven drie naast elkaar op 44 px */
+#bord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+#bord.veel{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}
+.tn{display:flex;align-items:center;gap:4px}
+.tn input{flex:1;width:0;height:44px;margin-left:-8px;padding:0 0 0 8px;border-radius:12px;text-overflow:ellipsis}
+.tn input:focus{outline:3px solid currentColor;outline-offset:-3px}
+/* woordlabel op het vlak: omgekeerd. Staat bij wie er voor staat. */
+.een{flex:none;font-size:15px;font-weight:600;line-height:1.4;padding:0 8px;border-radius:7px;background:var(--op-app);color:var(--app)}
+.sc{font-size:66px}
+.veel .sc{font-size:44px}
+
+/* invoer */
+#entry,#opzet,#end{margin-top:16px}
+.titelrij{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.rij{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--lijn)}
+.rij .wie{flex:1;line-height:1.2}
+.rij .wie b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zei{flex:none;display:flex;align-items:baseline;gap:6px}
+.zei b,.stap output{font-size:24px;font-weight:600}
+.stap{flex:none;display:flex;align-items:center}
+.stap button{width:52px;padding:0;font-size:24px;line-height:1}
+.stap output{width:44px;text-align:center}
+.status{display:flex;gap:10px;align-items:center;min-height:52px;margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--veld)}
+.status svg{flex:none;width:18px;height:22px;display:none}
+.status.ok svg{display:block}
+#save{margin-top:8px}
+.knoppen{display:grid;gap:8px;margin-top:8px}
+
+/* nieuw potje */
+.speler{display:flex;gap:8px;margin-top:8px}
+.veld{flex:1;display:flex;align-items:center;height:56px;border-radius:12px;background:var(--veld);cursor:text}
+.veld input{flex:1;width:0;height:100%;padding:0 12px;font-size:24px;font-weight:600;border-radius:12px;outline:0}
+.veld input::placeholder{color:var(--mut);font-weight:400;opacity:1}
+.veld:focus-within{outline:3px solid var(--ink);outline-offset:-3px}
+.weg{width:56px;min-height:56px;padding:0;font-size:24px}
+#erbij{width:100%;margin:8px 0 24px}
+.inst{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--lijn)}
+.kies{position:relative;flex:0 1 auto}
+.kies::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;max-width:100%;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 44px 0 16px;text-overflow:ellipsis;cursor:pointer}
+select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#start{margin-top:16px}
+
+/* einde, rondes en punten */
+#end p{margin:8px 0 16px}
+#list,footer{margin-top:32px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px}
+th{text-align:left;font-size:15px;font-weight:400;color:var(--mut);padding:8px 4px 8px 0;border-bottom:1px solid var(--lijn);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th:first-child,td:first-child{width:28px;color:var(--mut)}
+td{padding:12px 4px 12px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+td button{display:block;width:100%;min-height:44px;margin:-6px 0;padding:0;background:none;text-align:left}
+tr.sel,tbody tr:active{background:var(--veld)}
+tbody tr{cursor:pointer}
+td b{display:block;font-weight:600}
+td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
+.regels{margin-top:16px}
+
+/* balk bovenin met wie er voor staat, als de stand uit beeld scrolt */
+.mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 8px) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));
+  background:var(--app);color:var(--op-app);transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
+.vast .mini{transform:none}
+.mini .getal{font-size:24px}
+#mw{flex:0 1 auto;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mr{margin-left:auto;flex:none}
+#entry{scroll-margin-top:calc(env(safe-area-inset-top) + 56px)}
+</style>
+</head>
+<body>
+<div class="mini" aria-hidden="true"><span id="mw"></span><span class="getal" id="ms"></span><span class="klein" id="mr"></span></div>
+<main>
+  <div class="vlak">
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="rl"></span></div>
+    <h1 id="titel">Nieuw potje</h1>
+    <div id="bord"></div>
+  </div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
+
+  <section id="opzet">
+    <h2>Spelers</h2>
+    <p class="klein mut">In de volgorde van de tafel, met de klok mee.</p>
+    <div id="spelers"></div>
+    <button type="button" id="erbij">Speler erbij</button>
+    <div class="inst"><label for="deler">Deelt eerst</label><span class="kies"><select id="deler"></select></span></div>
+    <div class="inst"><label for="max">Meeste kaarten</label><span class="kies"><select id="max"></select></span></div>
+    <div class="inst"><label for="vorm">Verloop</label><span class="kies"><select id="vorm"><option value="opneer">Op en neer</option><option value="neerop">Neer en op</option><option value="op">Alleen op</option><option value="neer">Alleen neer</option></select></span></div>
+    <div class="inst"><label for="som">Bod mag precies uitkomen</label><span class="kies"><select id="som"><option value="nee">Nee</option><option value="ja">Ja</option></select></span></div>
+    <button type="button" class="hoofd" id="start">Beginnen</button>
+  </section>
+
+  <section id="entry">
+    <div class="titelrij"><h2 id="eh"></h2><span class="klein mut" id="wat"></span></div>
+    <div id="invoer"></div>
+    <p class="status" id="pv" aria-live="polite">
+      <svg viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 12.5l5 5L16.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="tx"></span>
+    </p>
+    <button type="button" class="hoofd" id="save"></button>
+    <div class="knoppen"><button type="button" id="terug">Bod aanpassen</button><button type="button" id="cancel">Annuleren</button></div>
+  </section>
+
+  <section id="end">
+    <h2 id="win"></h2>
+    <p class="klein mut">Tik op een ronde hieronder om nog iets te verbeteren.</p>
+    <button type="button" class="hoofd" id="again">Nieuw potje</button>
+  </section>
+
+  <section id="list">
+    <h2>Rondes</h2>
+    <p class="klein mut">Links het aantal kaarten. Onder de punten: gezegd / gehaald.</p>
+    <table><thead><tr id="kopjes"></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+
+  <footer>
+    <h2>Punten</h2>
+    <div class="inst"><label for="goed">Bod gehaald</label><span class="kies"><select id="goed"></select></span></div>
+    <div class="inst"><label for="slag">Daarbij per slag</label><span class="kies"><select id="slag"></select></span></div>
+    <div class="inst"><label for="fout">Mis, per slag ernaast</label><span class="kies"><select id="fout"></select></span></div>
+    <p class="regels klein mut" id="uitleg"></p>
+    <div class="knoppen" style="margin-top:16px"><button type="button" id="undo">Ongedaan maken</button><button type="button" id="reset">Nieuw spel</button></div>
+  </footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='boerenbridge-v1',KD=KEY+'-invoer',KU=KEY+'-terug';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('nl-NL').replace('-','\u2212');
+const reeks=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a.join('');
+const slagen=n=>`${n} ${n===1?'slag':'slagen'}`;
+const rust=matchMedia('(prefers-reduced-motion:reduce)');
+
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
+  melding();
+};
+
+// Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+// Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
+function rol(el, tekst) {
+  const oud = el.dataset.w;
+  if (oud === tekst) return;
+  el.dataset.w = tekst; el.setAttribute('role', 'img'); el.setAttribute('aria-label', tekst);
+  const vorm = s => s.replace(/\d/g, '0'), nieuw = tekst.replace(/\D/g, '');
+  if (oud === undefined || vorm(oud) !== vorm(tekst)) {
+    const o = (oud || '').replace(/\D/g, ''), sch = nieuw.length - o.length;
+    el.innerHTML = [...tekst].map(ch => /\d/.test(ch)
+      ? `<span class="c" aria-hidden="true"><span class="band">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span></span>`
+      : `<span class="c sep" aria-hidden="true">${ch}</span>`).join('');
+    const bands = [...el.querySelectorAll('.band')];
+    bands.forEach((b, i) => { b.style.transition = 'none'; b.style.setProperty('--d', oud === undefined ? nieuw[i] : (o[i - sch] ?? 0)) });
+    el.offsetWidth; // eerst de beginstand tekenen, dan pas laten rollen
+    bands.forEach(b => { b.style.transition = '' });
+  }
+  el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
+}
+
+
+// ---------- Gegevens ----------
+// S: het spel. rondes: per gespeelde ronde het aantal kaarten (k), en per speler het bod en de gehaalde slagen.
+// D: wat je nu invult. nu: de lopende ronde. ed en oud: de eerdere ronde die je verbetert (ed is -1 als dat niet zo is).
+//    De lopende ronde blijft bewaard terwijl je een eerdere verbetert.
+const leeg=()=>({fase:'bod',bod:[],slag:[]});
+let S=Object.assign({spelers:['','','',''],bezig:false,deler:0,max:8,vorm:'opneer',som:false,goed:10,slag:3,fout:3,rondes:[]},haal(KEY));
+let D=Object.assign({nu:leeg(),ed:-1,oud:null},haal(KD));
+let hist=haal(KU);if(!Array.isArray(hist))hist=[];
+if(!S.rondes[D.ed]||!D.oud){D.ed=-1;D.oud=null}
+const store=()=>{bewaar(KEY,S);bewaar(KD,D)};
+const snap=()=>{hist.push(JSON.stringify({S,D}));if(hist.length>40)hist.shift();bewaar(KU,hist)};
+
+const naam=i=>(S.spelers[i]||'').trim()||`Speler ${i+1}`;
+// Eén kaart van het spel blijft over om troef te draaien, vandaar 51.
+const hoogste=()=>Math.min(13,Math.floor(51/S.spelers.length));
+function verloop(){
+  const op=Array.from({length:S.max},(_,i)=>i+1),neer=[...op].reverse();
+  return S.vorm==='op'?op:S.vorm==='neer'?neer:S.vorm==='neerop'?[...neer,...op.slice(1)]:[...op,...neer.slice(1)];
+}
+// LET OP: het hoofdscherm (index.html, GETAL.boerenbridge) heeft een letterlijke kopie van punten() en totalen().
+// Verander je hier iets aan, doe dat daar ook, anders toont het hoofdscherm een andere stand.
+const punten=(S,r,i)=>r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:-S.fout*Math.abs(r.bod[i]-r.slag[i]);
+const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r)=>t+punten(S,r,i),0));
+
+// ---------- Tekenen ----------
+const F=()=>D.ed>=0?D.oud:D.nu;
+const nr=()=>D.ed>=0?D.ed:S.rondes.length;
+const kaarten=()=>D.ed>=0?S.rondes[D.ed].k:verloop()[S.rondes.length];
+const som=a=>a.reduce((t,x)=>t+(x??0),0);
+// wie er deelt schuift elke ronde door; wie na de deler zit, biedt eerst en de deler als laatste
+const deler=()=>(S.deler+nr())%S.spelers.length;
+const volgorde=()=>S.spelers.map((_,j)=>(deler()+1+j)%S.spelers.length);
+const opties=(el,lijst,w)=>{el.innerHTML=lijst.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');el.value=String(w)};
+
+function render(){
+  const n=S.spelers.length,spel=S.bezig,plan=verloop(),klaar=spel&&S.rondes.length>=plan.length;
+  $('titel').hidden=$('opzet').hidden=spel;
+  $('bord').hidden=!spel;$('list').hidden=!spel||!S.rondes.length;
+  $('entry').hidden=!spel||(klaar&&D.ed<0);$('end').hidden=!klaar||D.ed>=0;
+  $('reset').hidden=!spel;$('undo').disabled=!hist.length;
+  $('rl').textContent=$('mr').textContent=!spel?`${plan.length} rondes`:klaar?`Alle ${plan.length} rondes gespeeld`:`Ronde ${S.rondes.length+1} van ${plan.length}`;
+  const p=(v)=>[v,`${v} ${v===1?'punt':'punten'}`];
+  opties($('goed'),[0,5,10,15,20].map(p),S.goed);
+  opties($('slag'),[0,1,2,3,5,10].map(p),S.slag);
+  opties($('fout'),[0,1,2,3,5,10].map(v=>[v,v?`\u2212${p(v)[1]}`:'0 punten']),S.fout);
+  $('uitleg').textContent=`Zeg je 2 en haal je er 2, dan krijg je ${fmt(S.goed+2*S.slag)}. Zeg je 2 en haal je er 3, dan krijg je ${fmt(0-S.fout)}. Verander je dit tijdens een potje, dan tellen alle rondes opnieuw.`;
+  if(spel){stand(klaar);if(!$('entry').hidden)form();lijst()}else opzet();
+  kijk();
+}
+
+function stand(klaar){
+  const T=totalen(S),top=Math.max(...T),b=$('bord'),n=S.spelers.length;
+  if(b.childElementCount!==n){
+    b.innerHTML=S.spelers.map((_,i)=>`<div><div class="tn"><input data-n="${i}" aria-label="Naam speler ${i+1}" maxlength="20" autocomplete="off" enterkeyhint="done"><span class="een" hidden>1e</span></div><div class="sc getal rol"></div></div>`).join('');
+  }
+  b.classList.toggle('veel',n>4);
+  [...b.children].forEach((el,i)=>{
+    const inp=el.querySelector('input'),sc=el.querySelector('.sc');
+    if(document.activeElement!==inp)inp.value=naam(i);
+    el.querySelector('.een').hidden=!S.rondes.length||T[i]!==top;
+    rol(sc,fmt(T[i]));sc.setAttribute('aria-label',`${naam(i)}: ${fmt(T[i])}`);
+  });
+  const w=T.flatMap((t,i)=>t===top?[naam(i)]:[]);
+  $('mw').textContent=S.rondes.length?reeks(w):'';$('ms').textContent=S.rondes.length?fmt(top):'';
+  if(klaar)$('win').textContent=`${reeks(w)} ${w.length>1?'winnen':'wint'} met ${fmt(top)}`;
+}
+
+function form(){
+  const f=F(),k=kaarten(),d=deler(),bod=f.fase==='bod',v=volgorde(),a=bod?f.bod:f.slag;
+  $('eh').textContent=(D.ed>=0?`Ronde ${D.ed+1}, `:'')+`${k} ${k===1?'kaart':'kaarten'}`;
+  $('wat').textContent=bod?'Wat zegt iedereen?':'Wat haalt iedereen?';
+  // Alleen opnieuw opbouwen als het andere rijen zijn, zodat een knop onder je vinger blijft staan.
+  const id=[bod,nr(),D.ed,...v].join();
+  if($('invoer').dataset.id!==id){
+    $('invoer').dataset.id=id;
+    $('invoer').innerHTML=v.map(i=>`<div class="rij" data-i="${i}" role="group"><span class="wie"><b></b>${i===d?'<span class="klein mut">deelt</span>':''}</span>`
+      +(bod?'':'<span class="zei"><span class="klein mut">zei</span><b></b></span>')
+      +'<span class="stap"><button type="button" data-d="-1">\u2212</button><output></output><button type="button" data-d="1">+</button></span></div>').join('');
+  }
+  for(const el of $('invoer').children){
+    const i=+el.dataset.i,x=a[i]??null,[min,plus]=el.querySelectorAll('button');
+    el.setAttribute('aria-label',naam(i));el.querySelector('.wie b').textContent=naam(i);
+    if(!bod)el.querySelector('.zei b').textContent=f.bod[i];
+    el.querySelector('output').textContent=x??'\u2013';
+    min.disabled=x===0;plus.disabled=x===k;
+    min.setAttribute('aria-label',x===null?`${naam(i)}: 0 slagen`:`${naam(i)}: één minder`);
+    plus.setAttribute('aria-label',x===null?`${naam(i)}: 1 slag`:`${naam(i)}: één meer`);
+  }
+  const t=som(a),open=v.filter(i=>a[i]==null);
+  let msg,ok=false;
+  if(bod){
+    const rest=k-t;
+    if(open.length===1&&open[0]===d&&!S.som&&rest>=0)msg=`${naam(d)} mag geen ${rest} zeggen.`;
+    else if(open.length)msg=`${naam(open[0])} is aan de beurt.`;
+    else if(!rest&&!S.som)msg=`Samen precies ${k}, dat mag niet. ${naam(d)} moet iets anders zeggen.`;
+    else{ok=true;msg=`Samen ${t} gezegd: ${!rest?'precies genoeg':`${Math.abs(rest)} te ${rest<0?'veel':'weinig'}`}.`}
+  }else{
+    const goed=v.filter(i=>f.bod[i]===a[i]).map(naam);
+    if(t<k)msg=`Nog ${slagen(k-t)} te verdelen.`;
+    else if(t>k)msg=`${slagen(t-k)} te veel. Haal er bij iemand af.`;
+    else{ok=true;msg=goed.length?`Bod gehaald: ${reeks(goed)}.`:'Niemand haalt het bod.'}
+  }
+  if($('tx').textContent!==msg)$('tx').textContent=msg;
+  $('pv').classList.toggle('ok',ok);
+  $('save').disabled=!ok;$('save').textContent=bod?'Bieden klaar':D.ed>=0?'Wijziging opslaan':'Ronde opslaan';
+  $('terug').hidden=bod;$('cancel').hidden=D.ed<0;
+}
+
+function lijst(){
+  $('kopjes').innerHTML='<th><span aria-label="Kaarten">#</span></th>'+S.spelers.map((_,i)=>`<th>${esc(naam(i))}</th>`).join('');
+  $('rows').innerHTML=S.rondes.map((r,j)=>`<tr data-r="${j}" class="${j===D.ed?'sel':''}"><td><button type="button" aria-label="Ronde ${j+1} aanpassen, ${r.k} ${r.k===1?'kaart':'kaarten'}">${r.k}</button></td>`
+    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i))}</b><small>${r.bod[i]} / ${r.slag[i]}</small></td>`).join('')+'</tr>').reverse().join('');
+}
+
+function opzet(){
+  const n=S.spelers.length,b=$('spelers');
+  if(b.childElementCount!==n)b.innerHTML=S.spelers.map((_,i)=>`<div class="speler"><label class="veld"><input data-n="${i}" aria-label="Naam speler ${i+1}" placeholder="Speler ${i+1}" maxlength="20" autocomplete="off" enterkeyhint="next"></label><button type="button" class="weg" data-weg="${i}">\u00d7</button></div>`).join('');
+  [...b.children].forEach((el,i)=>{
+    const inp=el.querySelector('input'),w=el.querySelector('.weg');
+    if(document.activeElement!==inp)inp.value=S.spelers[i];
+    w.disabled=n<=2;w.setAttribute('aria-label',`${naam(i)} weghalen`);
+  });
+  $('erbij').disabled=n>=8;
+  opties($('deler'),S.spelers.map((_,i)=>[i,naam(i)]),S.deler);
+  opties($('max'),Array.from({length:hoogste()-2},(_,i)=>[i+3,String(i+3)]),S.max);
+  $('vorm').value=S.vorm;$('som').value=S.som?'ja':'nee';
+}
+
+// ---------- Bediening ----------
+const zet=()=>{store();render()};
+const naarBoven=()=>window.scrollTo({top:0,behavior:rust.matches?'auto':'smooth'});
+
+$('invoer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const f=F(),a=f.fase==='bod'?f.bod:f.slag,i=+b.closest('.rij').dataset.i,d=+b.dataset.d;
+  // nog niets ingevuld: min wordt 0, plus wordt 1
+  a[i]=Math.max(0,Math.min(kaarten(),a[i]==null?(d<0?0:1):a[i]+d));
+  zet();
+});
+$('save').addEventListener('click',()=>{
+  const f=F();
+  if(f.fase==='bod'){ // de slagen beginnen op het bod: dan hoef je alleen aan te passen wie het mis had
+    f.fase='slag';f.slag=[...f.bod];zet();if(D.ed<0)naarBoven();return;
+  }
+  snap();
+  const r={k:kaarten(),bod:[...f.bod],slag:[...f.slag]};
+  if(D.ed>=0){S.rondes[D.ed]=r;D.ed=-1;D.oud=null}else{S.rondes.push(r);D.nu=leeg()}
+  zet();naarBoven();
+});
+$('terug').addEventListener('click',()=>{F().fase='bod';zet()});
+$('cancel').addEventListener('click',()=>{D.ed=-1;D.oud=null;zet()});
+$('rows').addEventListener('click',e=>{
+  const tr=e.target.closest('tr');if(!tr)return;
+  D.ed=+tr.dataset.r;const r=S.rondes[D.ed];
+  D.oud={fase:'slag',bod:[...r.bod],slag:[...r.slag]};
+  zet();$('entry').scrollIntoView({behavior:rust.matches?'auto':'smooth',block:'start'});
+});
+
+document.addEventListener('input',e=>{const i=e.target.dataset.n;if(i===undefined)return;S.spelers[+i]=e.target.value;zet()});
+document.addEventListener('focusout',e=>{if(e.target.dataset?.n!==undefined&&S.bezig)e.target.value=naam(+e.target.dataset.n)});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.dataset?.n===undefined)return;
+  const v=S.bezig?null:$('spelers').querySelector(`input[data-n="${+e.target.dataset.n+1}"]`);
+  v?v.focus():e.target.blur();
+});
+function aantal(){S.max=Math.min(S.max,hoogste());S.deler=Math.min(S.deler,S.spelers.length-1);zet()}
+$('erbij').addEventListener('click',()=>{S.spelers.push('');aantal();$('spelers').lastElementChild.querySelector('input').focus()});
+$('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.spelers.splice(+b.dataset.weg,1);aantal()});
+for(const k of ['deler','max','goed','slag','fout'])$(k).addEventListener('change',e=>{S[k]=+e.target.value;zet()});
+$('vorm').addEventListener('change',e=>{S.vorm=e.target.value;zet()});
+$('som').addEventListener('change',e=>{S.som=e.target.value==='ja';zet()});
+$('start').addEventListener('click',()=>{S.bezig=true;S.rondes=[];D={nu:leeg(),ed:-1,oud:null};zet();window.scrollTo(0,0)});
+
+function nieuwSpel(){snap();S.bezig=false;S.rondes=[];D={nu:leeg(),ed:-1,oud:null};zet();window.scrollTo(0,0)}
+let zeker=0;
+$('reset').addEventListener('click',()=>{
+  const b=$('reset'),uit=()=>{clearTimeout(zeker);zeker=0;b.textContent='Nieuw spel'};
+  if(zeker){uit();nieuwSpel();return}
+  b.textContent='Zeker? Tik nog eens';zeker=setTimeout(uit,3000);
+});
+$('again').addEventListener('click',nieuwSpel);
+$('undo').addEventListener('click',()=>{if(!hist.length)return;({S,D}=JSON.parse(hist.pop()));bewaar(KU,hist);zet();naarBoven()});
+
+// balk bovenin zodra de stand uit beeld is
+function kijk(){document.body.classList.toggle('vast',S.bezig&&S.rondes.length>0&&$('bord').getBoundingClientRect().bottom<60)}
+addEventListener('scroll',kijk,{passive:true});
+
+melding();
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

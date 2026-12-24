@@ -11,4 +11,5 @@ self.APPS = [
   { map: 'klaverjas', naam: 'Klaverjas', kleur: '#ff4d5e', donker: '#a3192b', icoon: 'icons/klaverjas.png' },
   { map: 'loempia',   naam: 'Loempia',   kleur: '#ffd23f', donker: '#e0a82e', icoon: 'icons/loempia.png' },
   { map: 'stretch',   naam: 'Stretch',   kleur: '#9db4ff', donker: '#4b5bd6', icoon: 'icons/stretch.png' },
+  { map: 'boerenbridge', naam: 'Boerenbridge', kleur: '#5fd68b', donker: '#1b6b43', icoon: 'icons/boerenbridge.png' },
 ];

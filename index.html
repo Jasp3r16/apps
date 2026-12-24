@@ -193,6 +193,20 @@ const GETAL={
     const L=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'],ja=L.filter((_,i)=>week[i].ja);
     return{label:'Deze week',groot:[String(w),'keer'],week,spraak:`Deze week ${w} keer, ${ja.length?'gestretcht op '+reeks(ja):'nog geen dag gestretcht'}`};
   }},
+  boerenbridge:{leeg:'Nog niet gespeeld',lees(){
+    // LET OP: punten() en totalen() zijn letterlijk overgenomen uit boerenbridge/index.html, en het aantal rondes volgt
+    // verloop() daar. Houd ze gelijk, anders toont het hoofdscherm een andere stand dan de app.
+    const punten=(S,r,i)=>r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:-S.fout*Math.abs(r.bod[i]-r.slag[i]);
+    const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r)=>t+punten(S,r,i),0));
+    const S=haal('boerenbridge-v1');
+    if(!(S&&S.bezig&&S.rondes.length))return null;
+    const T=totalen(S),top=Math.max(...T);
+    if(!isFinite(top))throw new Error('kapotte stand');
+    const aantal=S.vorm==='op'||S.vorm==='neer'?S.max:2*S.max-1,n=S.rondes.length,klaar=n>=aantal;
+    const w=reeks(T.flatMap((t,i)=>t===top?[(S.spelers[i]||'').trim()||`Speler ${i+1}`]:[]));
+    const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
+    return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${aantal}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
+  }},
 };
 
 // ---------- De banen ----------
@@ -210,7 +224,8 @@ function opKleur(h){
 const TEKEN={
   klaverjas:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><circle cx="7" cy="13.6" r="4.4"/><circle cx="17" cy="13.6" r="4.4"/><path d="M12 12l-3 10h6z"/></svg>',
   loempia:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.8" width="19" height="8.4" rx="4.2" transform="rotate(-32 12 12)"/><path class="kras" d="M9 9.4l2.4 4.4M12.6 7.4l2.4 4.4"/></svg>',
-  stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>'};
+  stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>',
+  boerenbridge:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 6 3.5 9.2 3.5 13.6a4.2 4.2 0 0 0 7.3 2.9L9 22h6l-1.8-5.5a4.2 4.2 0 0 0 7.3-2.9C20.5 9.2 14.5 6 12 2z"/></svg>'};
 // Elke baan krijgt de kleur uit apps.js: kleur in licht, donker in donker (zonder donker: dezelfde kleur).
 $('apps').innerHTML=APPS.map(a=>{
   const naam=String(a.naam||a.map),k=hex(a.kleur),d=hex(a.donker)||k;
