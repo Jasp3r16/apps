@@ -183,7 +183,7 @@ td b{display:block;font-weight:600}
     <h2>Per beurt</h2>
     <table><thead><tr><th>Speler</th><th aria-label="Gemiddeld">Gem.</th><th>Hoogste</th><th>Legs</th></tr></thead><tbody id="rows"></tbody></table>
   </section>
-  <footer><button type="button" id="reset" style="width:100%">Nieuw spel</button></footer>
+  <footer><div class="knoppen"><button type="button" id="reset">Nieuw spel</button><button type="button" id="deel">Deel deze app</button></div></footer>
 </main>
 <script>
 {
@@ -359,6 +359,13 @@ wakker();
 
 melding();
 render();
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:'Darten',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script>

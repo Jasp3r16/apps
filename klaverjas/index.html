@@ -254,6 +254,7 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <div class="knoppen">
       <button type="button" id="undo" disabled>Ongedaan maken</button>
       <button type="button" id="reset">Nieuw spel</button>
+      <button type="button" id="deel">Deel deze app</button>
     </div>
     <p class="regels klein mut">Een ronde is 162 punten, de laatste slag telt 10 mee. Haalt het team dat gaat niet meer dan de tegenpartij (punten plus roem), dan is het nat en krijgt de tegenpartij 162 plus alle roem. Pit is 100 roem extra. Bij verzaken krijgt de tegenpartij 162 plus alle roem.</p>
   </footer>
@@ -522,6 +523,13 @@ function start(){
   eerste=false;
 }
 start();
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:'Klaverjas',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script>

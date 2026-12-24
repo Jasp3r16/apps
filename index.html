@@ -67,6 +67,8 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 #dag{margin-top:12px}
 h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-bottom:16px}
 
+#deel{margin-top:24px}
+
 /* Elke app is een baan: een vol vlak in zijn eigen kleur over de hele breedte (--c, met tekst --op, zie apps.js).
    De banen staan per soort onder een kop. Binnen een soort sluiten ze op elkaar aan. Een baan is zo hoog als zijn
    inhoud. De hele baan is één tikvlak. */
@@ -116,6 +118,7 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
   <p id="dag" class="klein mut"></p>
   <h1>Mijn apps</h1>
   <div id="apps"></div>
+  <button type="button" id="deel">Deel mijn apps</button>
 </main>
 <script src="apps.js"></script>
 <script>
@@ -327,6 +330,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)vul()});
 addEventListener('storage',vul);
 // Op de iPhone wordt een baan alleen donkerder bij aantikken als de pagina naar aanraking luistert.
 document.addEventListener('touchstart',()=>{},{passive:true});
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel mijn apps'},3000)};
+  if(navigator.share)navigator.share({title:'Mijn apps',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

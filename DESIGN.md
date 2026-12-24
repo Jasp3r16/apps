@@ -162,6 +162,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
+| Deelknop | gewone knop onderaan: "Deel mijn apps" op het hoofdscherm, "Deel deze app" in de spellen. Deelt alleen de link, nooit de stand |
 | Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In keuren staat het label erboven (zie Kleur) |
 | Cijfers 1–5 (keuren) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |

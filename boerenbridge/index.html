@@ -207,7 +207,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
     <div class="inst"><label for="slag">Daarbij per slag</label><span class="kies"><select id="slag"></select></span></div>
     <div class="inst"><label for="fout">Mis, per slag ernaast</label><span class="kies"><select id="fout"></select></span></div>
     <p class="regels klein mut" id="uitleg"></p>
-    <div class="knoppen" style="margin-top:16px"><button type="button" id="undo">Ongedaan maken</button><button type="button" id="reset">Nieuw spel</button></div>
+    <div class="knoppen" style="margin-top:16px"><button type="button" id="undo">Ongedaan maken</button><button type="button" id="reset">Nieuw spel</button><button type="button" id="deel">Deel deze app</button></div>
   </footer>
 </main>
 <script>
@@ -442,6 +442,13 @@ addEventListener('scroll',kijk,{passive:true});
 
 melding();
 render();
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:'Boerenbridge',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script>
