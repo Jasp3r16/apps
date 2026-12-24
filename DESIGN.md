@@ -254,6 +254,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Een tweede tik op het gekozen cijfer wist de score, maar niet binnen 500 ms na de vorige tik op dat cijfer. Zo wist een dubbele tik met vette vingers niets.
 - **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" bij wie voor staat. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
   - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
+  - Onder een naam staat een label: "Schudt" met een rand bij de deler, en vol in de appkleur "Zegt eerst" bij het bieden en "Speelt eerst" bij de slagen, bij wie na de deler zit.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
   - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
 - **Scorebord** (op tafel): dezelfde opbouw als boerenbridge. Een stand van vijf tekens of meer gaat een maat kleiner (44 px, bij meer dan vier spelers 24 px). De cijfertoetsen van de iPhone hebben geen min, daarom staat naast elk veld een knop +/−.

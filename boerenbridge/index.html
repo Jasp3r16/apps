@@ -105,6 +105,10 @@ main{padding-top:0}
 .rij{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--lijn)}
 .rij .wie{flex:1;line-height:1.2}
 .rij .wie b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rij .wie{padding:6px 0}
+/* wie schudt (rand) en wie begint (vol in de appkleur): verschil in vorm en tekst, niet alleen in kleur */
+.tag{display:inline-block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.4;padding:0 8px;border-radius:7px;border:1.5px solid var(--ink);white-space:nowrap}
+.tag.begint{background:var(--app);color:var(--op-app);border-color:var(--app)}
 .zei{flex:none;display:flex;align-items:baseline;gap:6px}
 .zei b,.stap output{font-size:24px;font-weight:600}
 .stap{flex:none;display:flex;align-items:center}
@@ -171,7 +175,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
     <p class="klein mut">In de volgorde van de tafel, met de klok mee.</p>
     <div id="spelers"></div>
     <button type="button" id="erbij">Speler erbij</button>
-    <div class="inst"><label for="deler">Deelt eerst</label><span class="kies"><select id="deler"></select></span></div>
+    <div class="inst"><label for="deler">Schudt eerst</label><span class="kies"><select id="deler"></select></span></div>
     <div class="inst"><label for="max">Meeste kaarten</label><span class="kies"><select id="max"></select></span></div>
     <div class="inst"><label for="vorm">Verloop</label><span class="kies"><select id="vorm"><option value="opneer">Op en neer</option><option value="neerop">Neer en op</option><option value="op">Alleen op</option><option value="neer">Alleen neer</option></select></span></div>
     <div class="inst"><label for="som">Bod mag precies uitkomen</label><span class="kies"><select id="som"><option value="nee">Nee</option><option value="ja">Ja</option></select></span></div>
@@ -282,7 +286,7 @@ const F=()=>D.ed>=0?D.oud:D.nu;
 const nr=()=>D.ed>=0?D.ed:S.rondes.length;
 const kaarten=()=>D.ed>=0?S.rondes[D.ed].k:verloop()[S.rondes.length];
 const som=a=>a.reduce((t,x)=>t+(x??0),0);
-// wie er deelt schuift elke ronde door; wie na de deler zit, biedt eerst en de deler als laatste
+// wie er schudt (de deler) schuift elke ronde door; wie na de deler zit, zegt en speelt als eerste, en de deler zegt als laatste
 const deler=()=>(S.deler+nr())%S.spelers.length;
 const volgorde=()=>S.spelers.map((_,j)=>(deler()+1+j)%S.spelers.length);
 const opties=(el,lijst,w)=>{el.innerHTML=lijst.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');el.value=String(w)};
@@ -328,7 +332,7 @@ function form(){
   const id=[bod,nr(),D.ed,...v].join();
   if($('invoer').dataset.id!==id){
     $('invoer').dataset.id=id;
-    $('invoer').innerHTML=v.map(i=>`<div class="rij" data-i="${i}" role="group"><span class="wie"><b></b>${i===d?'<span class="klein mut">deelt</span>':''}</span>`
+    $('invoer').innerHTML=v.map(i=>`<div class="rij" data-i="${i}" role="group"><span class="wie"><b></b>${i===d?'<span class="tag">Schudt</span>':i===v[0]?`<span class="tag begint">${bod?'Zegt':'Speelt'} eerst</span>`:''}</span>`
       +(bod?'':'<span class="zei"><span class="klein mut">zei</span><b></b></span>')
       +'<span class="stap"><button type="button" data-d="-1">\u2212</button><output></output><button type="button" data-d="1">+</button></span></div>').join('');
   }
