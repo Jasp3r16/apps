@@ -84,6 +84,9 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 input{font:inherit;color:inherit;border:0;background:transparent;margin:0}
 /* Het vlak: de kopregel en de stand van alle spelers, in de volgorde van de tafel. */
 main{padding-top:0}
+/* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
+   bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
+.rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
 .vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
   padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));
   background:var(--app);color:var(--op-app)}
@@ -158,6 +161,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
 </style>
 </head>
 <body>
+<div class="rand" aria-hidden="true"></div>
 <div class="mini" aria-hidden="true"><span id="mw"></span><span class="getal" id="ms"></span><span class="klein" id="mr"></span></div>
 <main>
   <div class="vlak">

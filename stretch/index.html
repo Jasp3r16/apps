@@ -82,6 +82,9 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 /* begin: op het vlak de keuze ochtend/avond, titel, start en de week; de oefeningen eronder.
    Op het vlak staat alles in --op-app, zonder grijs. Knoppen hebben een rand, de gekozen keuze en Start zijn omgekeerd. */
 #begin{padding-top:0}
+/* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
+   bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
+.rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
 .vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
   padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));
   background:var(--app);color:var(--op-app)}
@@ -187,6 +190,7 @@ body:has(#bezig.klaarzet:not([hidden])){background:#000}
 </style>
 </head>
 <body>
+<div class="rand" id="rand" aria-hidden="true"></div>
 
 <main id="begin">
   <div class="vlak">
@@ -473,7 +477,7 @@ const VINK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.
 let eersteKeer = true; // bij het openen schuift het blok van ochtend/avond niet, het staat meteen goed
 // Statusbalk in de kleur van wat er bovenaan staat: lavendelblauw, en zwart bij klaarzetten en wissel.
 const thema = [...document.querySelectorAll('meta[name=theme-color]')];
-function statusbalk() { const zwart = !$('bezig').hidden && $('bezig').classList.contains('klaarzet'); thema[0].content = zwart ? '#000000' : '#9db4ff'; thema[1].content = zwart ? '#000000' : '#4a5cf0' }
+function statusbalk() { const zwart = !$('bezig').hidden && $('bezig').classList.contains('klaarzet'); thema[0].content = zwart ? '#000000' : '#9db4ff'; thema[1].content = zwart ? '#000000' : '#4a5cf0'; $('rand').style.background = zwart ? '#000' : '' }
 function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; statusbalk(); scrollTo(0, 0) }
 function begin(focus) {
   toon('begin'); melding();

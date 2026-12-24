@@ -71,6 +71,9 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
    --op-app, zonder grijs. Knoppen op het vlak hebben een rand van 2 px, de gekozen tent is omgekeerd (zie DESIGN.md).
    Onder 32 px: ruimte voor de komma van het gemiddelde, die 25 px onder de onderlijn hangt. */
 main{padding-top:0}
+/* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
+   bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
+.rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
 .vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
   padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));
   background:var(--app);color:var(--op-app)}
@@ -164,6 +167,7 @@ footer{display:grid;gap:8px;margin-top:32px}
 </style>
 </head>
 <body>
+<div class="rand" aria-hidden="true"></div>
 <button type="button" class="mini" id="mini" aria-label="Naar boven" inert><span id="mnaam"></span><span class="getal rol" id="mav"></span></button>
 <main>
   <div class="vlak">

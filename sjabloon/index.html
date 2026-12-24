@@ -86,6 +86,9 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 /* Het vlak: de kopregel en het grote getal, in de appkleur tot bovenaan het scherm (achter de statusbalk) en tot
    beide randen. Op het vlak staat alles in --op-app, zonder grijs (zie DESIGN.md). */
 main{padding-top:0}
+/* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
+   bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
+.rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
 .vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
   padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left));
   background:var(--app);color:var(--op-app)}
@@ -97,6 +100,7 @@ main>.hoofd{margin-top:auto}
 </style>
 </head>
 <body>
+<div class="rand" aria-hidden="true"></div>
 <main>
   <div class="vlak">
     <div class="kop"><a href="../">&#8249; Apps</a><span class="klein">Nieuwe app</span></div>

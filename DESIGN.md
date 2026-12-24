@@ -149,7 +149,7 @@ Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px), in `--app` met `--op-app`. Zo is het belangrijkste getal altijd zichtbaar.
 
-Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Bij klaverjas door Jasper goedgekeurd op de iPhone 15 (december 2026). Stretch wisselt de statusbalk mee: lavendelblauw, en zwart bij klaarzetten en wissel. Of de iPhone dat in een app op het beginscherm meteen overneemt, is nog niet getest.
+Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoofdscherm zet `theme-color` op `--bg` (#fff licht, #000 donker); dat is op de iPhone 15 getest. Een app met een vlak bovenaan zet `theme-color` op de kleur van dat vlak (licht en donker apart), zodat statusbalk en vlak één geheel zijn. Bij klaverjas door Jasper goedgekeurd op de iPhone 15 (december 2026). Stretch wisselt de statusbalk mee: lavendelblauw, en zwart bij klaarzetten en wissel. Of de iPhone dat in een app op het beginscherm meteen overneemt, is nog niet getest. Vanaf iOS 26 kijkt de iPhone daarvoor naar een vast element aan de bovenrand, en niet naar `theme-color`. Daarom heeft elke app met een vlak een vaste strook van 12 px in `--app` (`.rand`). Zonder die strook komt er een wit of zwart waas over de kopregel.
 
 ## Onderdelen
 
