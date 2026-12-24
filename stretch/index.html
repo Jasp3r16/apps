@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stretch</title>
 <meta name="theme-color" content="#9db4ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#4b5bd6" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#4a5cf0" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -65,7 +65,7 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 /* ---------- Stretch ---------- */
 /* lavendelblauw met zwarte tekst; in donker dieper blauw met witte tekst (zie DESIGN.md).
    --diep: de achterste arm, het achterste been en de grond van het figuurtje op het vlak. */
-:root{--app:light-dark(#9db4ff,#4b5bd6);--op-app:light-dark(#000,#fff);
+:root{--app:light-dark(#9db4ff,#4a5cf0);--op-app:light-dark(#000,#fff);
   --ver:light-dark(#bdbdbd,#5c5c5c);--diep:light-dark(#4b5bd6,#9db4ff)}
 /* alleen voor VoiceOver; koppen krijgen focus bij een schermwissel, zonder rand */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -473,7 +473,7 @@ const VINK = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3.
 let eersteKeer = true; // bij het openen schuift het blok van ochtend/avond niet, het staat meteen goed
 // Statusbalk in de kleur van wat er bovenaan staat: lavendelblauw, en zwart bij klaarzetten en wissel.
 const thema = [...document.querySelectorAll('meta[name=theme-color]')];
-function statusbalk() { const zwart = !$('bezig').hidden && $('bezig').classList.contains('klaarzet'); thema[0].content = zwart ? '#000000' : '#9db4ff'; thema[1].content = zwart ? '#000000' : '#4b5bd6' }
+function statusbalk() { const zwart = !$('bezig').hidden && $('bezig').classList.contains('klaarzet'); thema[0].content = zwart ? '#000000' : '#9db4ff'; thema[1].content = zwart ? '#000000' : '#4a5cf0' }
 function toon(id) { for (const x of ['begin', 'bezig', 'klaar']) $(x).hidden = x !== id; statusbalk(); scrollTo(0, 0) }
 function begin(focus) {
   toon('begin'); melding();

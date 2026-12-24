@@ -207,6 +207,35 @@ const GETAL={
     const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
     return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${aantal}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
   }},
+  scorebord:{leeg:'Nog niet gespeeld',lees(){
+    // LET OP: totalen(), beste() en isKlaar() zijn letterlijk overgenomen uit scorebord/index.html. Houd ze gelijk.
+    const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r)=>t+(r[i]||0),0));
+    const beste=(S,T)=>S.laag?Math.min(...T):Math.max(...T);
+    const isKlaar=(S,T)=>S.tot>0&&S.rondes.length>0&&Math.max(...T)>=S.tot;
+    const S=haal('scorebord-v1');
+    if(!(S&&S.bezig&&S.rondes.length))return null;
+    const T=totalen(S),top=beste(S,T),klaar=isKlaar(S,T);
+    if(!isFinite(top))throw new Error('kapotte stand');
+    const w=reeks(T.flatMap((t,i)=>t===top?[(S.spelers[i]||'').trim()||`Speler ${i+1}`]:[]));
+    const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
+    return{ctx:klaar?'Klaar':`Ronde ${S.rondes.length+1}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
+  }},
+  darten:{leeg:'Nog niet gegooid',lees(){
+    // LET OP: kapot() en speel() zijn letterlijk overgenomen uit darten/index.html. Houd ze gelijk.
+    const kapot=(S,over,g)=>g>over||(S.dubbel&&over-g===1);
+    function speel(S,leg){
+      const n=S.spelers.length,over=Array(n).fill(S.van);let w=-1;
+      leg.beurten.forEach((g,j)=>{const i=(leg.begin+j)%n;if(!kapot(S,over[i],g))over[i]-=g;if(!over[i])w=i});
+      return{over,w,beurt:(leg.begin+leg.beurten.length)%n};
+    }
+    const S=haal('darten-v1');
+    if(!(S&&S.bezig&&(S.beurten.length||S.legs.length)))return null;
+    const st=speel(S,S),klaar=st.w>=0,i=klaar?st.w:st.beurt,wie=(S.spelers[i]||'').trim()||`Speler ${i+1}`;
+    const keer=S.beurten.filter((_,j)=>(S.begin+j)%S.spelers.length===i).length,getal=klaar?keer:st.over[i];
+    if(!isFinite(getal))throw new Error('kapotte stand');
+    const label=klaar?`${wie} is uit in`:`${wie} gooit`,woord=klaar?(keer===1?'beurt':'beurten'):'over';
+    return{ctx:`Leg ${S.legs.length+1}`,label,groot:[String(getal),woord],spraak:`${label}, ${getal} ${woord}`};
+  }},
 };
 
 // ---------- De banen ----------
@@ -225,7 +254,9 @@ const TEKEN={
   klaverjas:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><circle cx="7" cy="13.6" r="4.4"/><circle cx="17" cy="13.6" r="4.4"/><path d="M12 12l-3 10h6z"/></svg>',
   loempia:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.8" width="19" height="8.4" rx="4.2" transform="rotate(-32 12 12)"/><path class="kras" d="M9 9.4l2.4 4.4M12.6 7.4l2.4 4.4"/></svg>',
   stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>',
-  boerenbridge:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 6 3.5 9.2 3.5 13.6a4.2 4.2 0 0 0 7.3 2.9L9 22h6l-1.8-5.5a4.2 4.2 0 0 0 7.3-2.9C20.5 9.2 14.5 6 12 2z"/></svg>'};
+  boerenbridge:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 6 3.5 9.2 3.5 13.6a4.2 4.2 0 0 0 7.3 2.9L9 22h6l-1.8-5.5a4.2 4.2 0 0 0 7.3-2.9C20.5 9.2 14.5 6 12 2z"/></svg>',
+  scorebord:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6V21H9zM2 10h6v11H2zM16 13.5h6V21h-6z"/></svg>',
+  darten:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle class="lijn" cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="4.4"/></svg>'};
 // Elke baan krijgt de kleur uit apps.js: kleur in licht, donker in donker (zonder donker: dezelfde kleur).
 $('apps').innerHTML=APPS.map(a=>{
   const naam=String(a.naam||a.map),k=hex(a.kleur),d=hex(a.donker)||k;

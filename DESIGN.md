@@ -58,10 +58,12 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 
 | App | `--app` licht | Tekst erop | `--app` donker | Tekst erop |
 | --- | --- | --- | --- | --- |
-| Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #a3192b | wit, 7,7:1 |
-| Loempia (zonnegeel, in donker honing) | #ffd23f | zwart, 14,5:1 | #e0a82e | zwart, 9,8:1 |
-| Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4b5bd6 | wit, 5,6:1 |
-| Boerenbridge (appelgroen) | #5fd68b | zwart, 11,5:1 | #1b6b43 | wit, 6,5:1 |
+| Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #d3203a | wit, 5,2:1 |
+| Loempia (zonnegeel, in donker amber) | #ffd23f | zwart, 14,5:1 | #ffb81f | zwart, 12,1:1 |
+| Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4a5cf0 | wit, 5,1:1 |
+| Boerenbridge (appelgroen) | #5fd68b | zwart, 11,5:1 | #0b8043 | wit, 5,0:1 |
+| Scorebord (turquoise) | #4fd0e8 | zwart, 11,5:1 | #007d96 | wit, 4,8:1 |
+| Darten (oranje) | #ff8f3d | zwart, 9,3:1 | #c04a00 | wit, 5,0:1 |
 | Sjabloon (betongrijs, alleen een voorbeeld) | #cdc8bd | zwart, 12,6:1 | #57534d | wit, 7,6:1 |
 
 In het sjabloon staat de appkleur alleen in de twee `theme-color`-regels bovenaan (licht en donker). Een klein script leidt daar `--app` en `--op-app` uit af. De tekst wordt zwart of wit, wat het meeste contrast geeft, met dezelfde rekenregel als de banen op het hoofdscherm. Zo hebben het vlak, de hoofdknop en de statusbalk altijd dezelfde kleur, en met dezelfde twee kleuren in `apps.js` ook de baan. De drie apps hebben hun kleur als vaste waarde in de CSS en in `theme-color`, met dezelfde uitkomst.
@@ -207,6 +209,8 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Loempia | "3 tenten gescoord" | "Koploper" | het cijfer van de koploper, met de naam erachter | |
 | Stretch | | "Deze week" | het aantal keer deze week, ochtend en avond samen, met "keer" erachter | de week als bolletjes. Gedaan als je die dag minstens één routine deed |
 | Boerenbridge | "Ronde 5 van 15", of "Klaar" | "Koploper", of "Winnaar" | de hoogste stand, met de naam erachter | |
+| Scorebord | "Ronde 5", of "Klaar" | "Koploper", of "Winnaar" | de beste stand, met de naam erachter | |
+| Darten | "Leg 2" | "Jasper gooit", of "Jasper is uit in" | wat die nog over heeft, met "over", of het aantal beurten | |
 
 - Het teken staat per app in `index.html`. Een app zonder teken toont alleen zijn naam.
 - Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen. Klaverjas gebruikt precies dezelfde regel (zie Per app).
@@ -248,6 +252,10 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
   - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
+- **Scorebord** (op tafel): dezelfde opbouw als boerenbridge. Een stand van vijf tekens of meer gaat een maat kleiner (44 px, bij meer dan vier spelers 24 px). De cijfertoetsen van de iPhone hebben geen min, daarom staat naast elk veld een knop +/−.
+- **Darten** (naast het bord): op het oranje vlak staat wie er gooit, met wat die nog over heeft op 152 px. Dat getal springt en rolt niet, want elke beurt is het van een ander. Daaronder hoe je uit kunt gooien en alle spelers, met wie gooit omgekeerd.
+  - Je voert de beurt in op een eigen cijferblok van 56 px, zonder toetsenbord. "Rest" vult in één tik in wat er nog stond.
+  - Bij kapot staat er altijd het woord "Kapot".
 
 ## Pictogrammen
 

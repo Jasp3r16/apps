@@ -1,6 +1,6 @@
 # Apps
 
-Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps in eigen mappen: `klaverjas/`, `loempia/`, `stretch/` en `boerenbridge/`. Een nieuwe app begint als kopie van `sjabloon/`. Het geheel draait op GitHub Pages en Jasper opent het vanaf het beginscherm van zijn iPhone 15.
+Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps in eigen mappen: `klaverjas/`, `loempia/`, `stretch/`, `boerenbridge/`, `scorebord/` en `darten/`. Een nieuwe app begint als kopie van `sjabloon/`. Het geheel draait op GitHub Pages en Jasper opent het vanaf het beginscherm van zijn iPhone 15.
 
 ## Samenwerken
 - Antwoord in het Nederlands, in gewone taal, en leg uit waarom je iets doet of voorstelt.
@@ -9,14 +9,15 @@ Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps
 
 ## Techniek
 - Elke app is één los HTML-bestand met eigen CSS en JS. Geen frameworks, geen libraries, geen build-stap.
-- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`), `stretch-v1` en `boerenbridge-v1` (met `-invoer` en `-terug`).
+- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`), `stretch-v1`, en `boerenbridge-v1`, `scorebord-v1` en `darten-v1` (alle drie met `-invoer` en `-terug`).
 - Opslaan gaat via `haal()` en `bewaar()`, zoals in `sjabloon/`: in localStorage, met `window.name` als reserve.
 - Alles werkt offline op een iPhone 15 (393×852), in licht en donker.
 - `sw.js` bewaart de bestanden van alle apps. Pas het alleen aan met akkoord. Een nieuwe versie zie je pas als je de app voor de tweede keer opent.
 
 ## Waar de apps gebruikt worden
 - Klaverjas: op tafel tijdens het spelen. Stand en invoer moet je in één oogopslag kunnen lezen.
-- Boerenbridge: op tafel tijdens het spelen, net als klaverjas.
+- Boerenbridge en scorebord: op tafel tijdens het spelen, net als klaverjas.
+- Darten: naast het bord. Wat je nog over hebt moet je van een afstand kunnen lezen.
 - Stretch: de telefoon ligt op de grond. Timer en oefening moet je van afstand kunnen lezen, en de knoppen zijn groot.
 - Loempia: buiten bij de kraam, staand, vaak in de zon. Hier moet de lichte versie het best leesbaar zijn.
 - Het belangrijkste getal per scherm (stand, timer, score) is leesbaar op 1 à 2 meter. Lijsten en details lees je van dichtbij.
