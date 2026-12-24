@@ -81,7 +81,6 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
 .kopje{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
 .nm{flex:none;display:flex;align-items:center;gap:8px;font-weight:600}
 .teken{flex:none;width:28px;height:28px;fill:currentColor}
-.teken .kras{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
 .teken .lijn{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ctx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* label, getal en wat eronder staat. Het getal staat in elke baan op dezelfde hoogte. */
@@ -177,17 +176,19 @@ const GETAL={
     return{kort:[kort,fmt(ta),fmt(tb)],ctx:klaar?'Klaar':`Ronde ${n+1} van ${max}`,stand:[[nm.a,fmt(ta)],[nm.b,fmt(tb)]],zin,
       spraak:`${nm.a} ${fmt(ta)}, ${nm.b} ${fmt(tb)}`};
   }},
-  loempia:{leeg:'Nog geen tent gescoord',lees(){
-    // zelfde rekenregels als loempia/index.html: avg, label en ranked
-    const j=haal('loempia-v1');
+  keuren:{leeg:'Nog niets gescoord',lees(){
+    // De lijst die je het laatst open had. Zelfde rekenregels als keuren/index.html: avg, label en ranked.
+    // Loempia is de eerste lijst en staat nog onder zijn eigen sleutel.
+    const V=Object.assign({nu:'loempia',ding:'Tent',titel:'Loempia',scores:{}},haal('keuren-v1'));
+    const j=V.nu==='loempia'?haal('loempia-v1'):V.scores[V.nu];
     if(!(j&&Array.isArray(j.tents)&&j.tents.length))return null;
     const avg=t=>{const v=Object.values(t.scores);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-    const label=(t,i)=>t.name.trim()||`Tent ${i+1}`;
+    const label=(t,i)=>t.name.trim()||`${V.ding} ${i+1}`;
     const r=j.tents.map((t,i)=>({t,i,n:label(t,i),a:avg(t)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a);
     if(!r.length)return null;
     const a=r[0].a;
     if(typeof a!=='number'||!isFinite(a))throw new Error('kapotte score');
-    return{ctx:`${r.length} ${r.length===1?'tent':'tenten'} gescoord`,label:'Koploper',groot:[nl(a),r[0].n],spraak:`Koploper ${r[0].n} met ${nl(a)}`};
+    return{ctx:`${r.length} gescoord`,label:`Beste ${V.titel.toLowerCase()}`,groot:[nl(a),r[0].n],spraak:`Beste ${V.titel.toLowerCase()}: ${r[0].n} met ${nl(a)}`};
   }},
   stretch:{leeg:'Nog niet gestretcht',lees(){
     // zelfde rekenregels als stretch/index.html: week en dezeWeek. Het getal telt ochtend en avond samen,
@@ -265,7 +266,7 @@ function opKleur(h){
 // het teken van een app (28 px), in de tekstkleur van de baan. Een app zonder teken toont alleen zijn naam.
 const TEKEN={
   klaverjas:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.2" r="4.4"/><circle cx="7" cy="13.6" r="4.4"/><circle cx="17" cy="13.6" r="4.4"/><path d="M12 12l-3 10h6z"/></svg>',
-  loempia:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.8" width="19" height="8.4" rx="4.2" transform="rotate(-32 12 12)"/><path class="kras" d="M9 9.4l2.4 4.4M12.6 7.4l2.4 4.4"/></svg>',
+  keuren:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>',
   stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>',
   boerenbridge:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 6 3.5 9.2 3.5 13.6a4.2 4.2 0 0 0 7.3 2.9L9 22h6l-1.8-5.5a4.2 4.2 0 0 0 7.3-2.9C20.5 9.2 14.5 6 12 2z"/></svg>',
   scorebord:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6V21H9zM2 10h6v11H2zM16 13.5h6V21h-6z"/></svg>',

@@ -59,7 +59,7 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | App | `--app` licht | Tekst erop | `--app` donker | Tekst erop |
 | --- | --- | --- | --- | --- |
 | Klaverjas (koraalrood) | #ff4d5e | zwart, 6,5:1 | #d3203a | wit, 5,2:1 |
-| Loempia (zonnegeel, in donker amber) | #ffd23f | zwart, 14,5:1 | #ffb81f | zwart, 12,1:1 |
+| Keuren (zonnegeel, in donker amber) | #ffd23f | zwart, 14,5:1 | #ffb81f | zwart, 12,1:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4a5cf0 | wit, 5,1:1 |
 | Boerenbridge (appelgroen) | #5fd68b | zwart, 11,5:1 | #0b8043 | wit, 5,0:1 |
 | Scorebord (turquoise) | #4fd0e8 | zwart, 11,5:1 | #007d96 | wit, 4,8:1 |
@@ -72,13 +72,13 @@ Waar de appkleur komt:
 
 - **het vlak**: de baan van de app op het hoofdscherm, en in de app het vlak bovenaan met de kopregel en het grote getal;
 - de hoofdknop (Ronde opslaan, Pauze);
-- de gekozen waarde, zoals het gekozen cijfer bij loempia.
+- de gekozen waarde, zoals het gekozen cijfer bij keuren.
 
 Op het vlak:
 
 - Alle tekst en alle tekens zijn `--op-app`, ook labels en uitleg. Er is geen grijs op een vlak: de rangorde komt van grootte en gewicht.
 - Een woordlabel is omgekeerd: een vlakje `--op-app` met tekst in `--app` ("254 voor").
-- Een knop op het vlak heeft geen vlak maar een rand van 2 px in `--op-app`. De gekozen knop is omgekeerd: `--op-app` met tekst in `--app` (de gekozen tent bij loempia). Een invoerveld op het vlak heeft ook alleen een rand van 2 px.
+- Een knop op het vlak heeft geen vlak maar een rand van 2 px in `--op-app`. De gekozen knop is omgekeerd: `--op-app` met tekst in `--app` (de gekozen tent bij keuren). Een invoerveld op het vlak heeft ook alleen een rand van 2 px.
 - Vol en leeg verschillen in vorm, niet in tint: vol is een gevulde vorm, leeg is een rand van 2 px of een kleine stip.
 
 Waar de appkleur nooit komt: tekst op de achtergrond, randen, een tweede appkleur in een app, en een vlak in een vlak.
@@ -98,14 +98,14 @@ Het werkwoord past bij de naam: enkelvoud bij één naam, meervoud bij Wij, Zij 
 
 Een natte ronde in de skyline van klaverjas is gearceerd. Blauw kan daar niet: op koraalrood haalt het maar 2,3:1.
 
-Contrast: tekst haalt minstens 4,5:1, in loempia minstens 7:1. Alle combinaties hierboven halen dat, op één na: `--mut` op `--veld` haalt 6,6:1 (licht) en 6,5:1 (donker). In loempia staat grijze tekst daarom alleen op `--bg`, nooit op een knop of veld. Daaruit volgen twee regels voor loempia:
+Contrast: tekst haalt minstens 4,5:1, in keuren minstens 7:1. Alle combinaties hierboven halen dat, op één na: `--mut` op `--veld` haalt 6,6:1 (licht) en 6,5:1 (donker). In keuren staat grijze tekst daarom alleen op `--bg`, nooit op een knop of veld. Daaruit volgen twee regels voor keuren:
 
 - Een uitgeschakelde knop heeft geen vlak, maar een rand van 1 px `--lijn` met grijze tekst op de achtergrond (7,6:1 en 8,0:1).
 - Een veld heeft geen voorbeeldtekst. Het label staat erboven, op de achtergrond.
 
 Een nieuwe appkleur wordt eerst nagerekend, in licht en in donker, en komt dan in de tabel hierboven.
 
-Loempia heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4f3c0f in donker (witte tekst 10,6:1).
+Keuren heeft daarnaast `--tint` voor de cijfers vóór het gekozen cijfer: #fff1b8 in licht (zwarte tekst 18,5:1) en #4f3c0f in donker (witte tekst 10,6:1).
 
 Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 
@@ -162,8 +162,8 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
-| Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In loempia staat het label erboven (zie Kleur) |
-| Cijfers 1–5 (loempia) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
+| Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In keuren staat het label erboven (zie Kleur) |
+| Cijfers 1–5 (keuren) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |
 | Voortgang | balkjes van 6 px hoog met 4 px ertussen. Op de achtergrond vol `--ink` en leeg `--lijn`. Op het vlak zijn ze 8 px hoog, zodat de rand leesbaar blijft: vol `--op-app`, leeg een rand van 2 px (zie Kleur) |
 | Week (bolletjes) | zeven bolletjes van 14 px met 12 px ertussen, van maandag tot zondag. Gedaan is een gevuld bolletje, niet gedaan een rand van 2 px, en om vandaag staat een extra ring (2 px, 3 px ervan af) |
@@ -195,8 +195,8 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Eten. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
-- De spellen zijn smalle rijen van 76 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Jasper gooit"), en rechts het getal op 44 px. Bij de spellen gaat het erom dat je ze snel opent, niet om de details. Stretch en loempia zijn grote banen. De regels hieronder gaan over die grote banen.
+- De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Beoordelen. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
+- De spellen zijn smalle rijen van 76 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Jasper gooit"), en rechts het getal op 44 px. Bij de spellen gaat het erom dat je ze snel opent, niet om de details. Stretch en keuren zijn grote banen. De regels hieronder gaan over die grote banen.
 - Elke app is een baan: een vol vlak in de kleur van de app, over de hele breedte. Binnen een soort sluiten de banen zonder ruimte op elkaar aan. Een baan is zo hoog als zijn inhoud. De hele baan is één tikvlak.
 - Op de baan staat alles in `--op-app`, van boven naar beneden:
   - het teken van de app (28 px) met de naam (18 px, 600), en rechts één regel context (15 px);
@@ -208,7 +208,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | App | Rechtsboven | Label | Getal | Daaronder |
 | --- | --- | --- | --- | --- |
 | Klaverjas | "Ronde 14 van 16", of "Klaar" | de namen van de teams, links en rechts | de stand: twee getallen, links en rechts uitgelijnd | "Wij staan 254 voor", "Jasper staat 254 voor" of "Gelijke stand". Is het potje klaar: "Wij winnen", "Jasper wint" of "Gelijkspel" |
-| Loempia | "3 tenten gescoord" | "Koploper" | het cijfer van de koploper, met de naam erachter | |
+| Keuren | "3 gescoord" | "Beste loempia", of de lijst die je het laatst open had | het cijfer van de koploper, met de naam erachter | |
 | Stretch | | "Deze week" | het aantal keer deze week, ochtend en avond samen, met "keer" erachter | de week als bolletjes. Gedaan als je die dag minstens één routine deed |
 | Boerenbridge | "Ronde 5 van 15", of "Klaar" | "Koploper", of "Winnaar" | de hoogste stand, met de naam erachter | |
 | Scorebord | "Ronde 5", of "Klaar" | "Koploper", of "Winnaar" | de beste stand, met de naam erachter | |
@@ -217,11 +217,11 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - Het teken staat per app in `index.html`. Een app zonder teken toont alleen zijn naam.
 - Wij en Zij, en namen van meer mensen ("Jasper en Anne"), krijgen het meervoud: staan, winnen. Klaverjas gebruikt precies dezelfde regel (zie Per app).
 - Een lange naam wordt afgekapt met puntjes, een getal nooit.
-- Zijn er nog geen gegevens, of zijn ze kapot, dan staat er op de plek van het getal een rustige regel van 18 px: "Nog niet gespeeld", "Nog geen tent gescoord" of "Nog niet gestretcht". Heeft stretch wel oudere vinkjes maar deze week nog geen, dan staat er "0 keer" met lege bolletjes.
+- Zijn er nog geen gegevens, of zijn ze kapot, dan staat er op de plek van het getal een rustige regel van 18 px: "Nog niet gespeeld", "Nog niets gescoord" of "Nog niet gestretcht". Heeft stretch wel oudere vinkjes maar deze week nog geen, dan staat er "0 keer" met lege bolletjes.
 - De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
 - Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
 - Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`, en krijgt dan vanzelf een baan in zijn eigen kleur. Een getal erbij is niet verplicht (zie README.md).
-- Met alle standen ingevuld scrolt het hoofdscherm een klein stukje, voor loempia. Komen er meer apps bij, dan kunnen stretch en loempia ook smal.
+- Met alle standen ingevuld scrolt het hoofdscherm een klein stukje, voor keuren. Komen er meer apps bij, dan kunnen stretch en keuren ook smal.
 - De getallen van 66 px hebben cijfers van 50 px (0,127 b).
 
 ## Per app
@@ -240,14 +240,15 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Op 393 × 760 (de iPhone 15 zonder statusbalk en thuisbalk) is het vlak van het figuurtje minstens 150 px hoog.
   - Het grote figuurtje heeft per oefening een eigen uitsnede: het kleinste kader om alle houdingen van de beweging en de grond. Zo vullen liggende en zittende oefeningen de ruimte, en de lijndikte groeit mee. Binnen een oefening blijft de uitsnede gelijk, en bij de andere kant spiegelt hij mee. Het figuurtje staat onderaan zijn vak, dus de grond ligt altijd net boven de naam. In de lijst op het beginscherm hebben alle figuurtjes dezelfde maat.
   - Liggend (de telefoon ligt plat en kan draaien) staan naam en kant links met het figuurtje eronder, en timer en knoppen rechts. De uitleg valt dan weg. Mooi hoeft het liggend niet te zijn, maar timer, naam en de drie knoppen blijven zichtbaar zonder scrollen.
-- **Loempia** (buiten, in de zon, met één hand): het gemiddelde op 152 px boven de zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1.
+- **Keuren** (buiten, in de zon, met één hand): het gemiddelde op 152 px boven de punten. Rechts in de kopregel kies je de lijst: loempia, friet, pizza, koffie, bier of een eigen lijst. De regels hieronder zijn gemeten met loempia, de lijst met de meeste punten (zeven).
+  - Een eigen lijst maak je in een formulier op hetzelfde scherm: de naam, hoe één ding heet, en een tot zeven punten. De lichte versie is de beste, en alle tekst haalt 7:1.
   - Het zonnegele vlak loopt van bovenaan het scherm tot onder het gemiddelde: de kopregel, de rij met tenten, de naam en het gemiddelde met de zeven balkjes. Onder het gemiddelde is 32 px ruimte, want de komma hangt 25 px onder de onderlijn.
   - De naam is een veld met een rand op het vlak. Het label "Naam van de tent" hoort alleen VoiceOver; zo passen er bovenaan nog vier punten.
   - Van boven naar beneden: de rij met tenten, de naam, het gemiddelde, de zeven punten, en daaronder locatie, notities en de tussenstand.
   - De rij met tenten schuift opzij. De gekozen tent wordt altijd helemaal in beeld geschoven, en bij de laatste tent staat "+ Tent" ernaast.
   - Op 393 × 760 passen bovenaan vier punten (punt 4 eindigt op 749 px). Na één veeg staan alle zeven onder de balk bovenin, zodat je ze zonder scrollen na elkaar scoort (bij 272 tot 328 px scrollen).
-  - De balk bovenin (naam en gemiddelde) is een knop: tik erop en je gaat terug naar de rij met tenten. Voor VoiceOver heet hij "Naar boven, naar de tenten".
-  - Nog geen score: een streepje, geen 0. Rechtsboven staat alleen "Koploper 4,6", leeg zolang geen tent een score heeft.
+  - De balk bovenin (naam en gemiddelde) is een knop: tik erop en je gaat terug naar de rij met tenten. Voor VoiceOver heet hij "Naar boven".
+  - Nog geen score: een streepje, geen 0. De koploper staat in de tussenstand en op het hoofdscherm.
   - Het gemiddelde rolt alleen als je zelf een score geeft. Bij wisselen van tent, ongedaan maken of openen staat het er meteen.
   - Een tweede tik op het gekozen cijfer wist de score, maar niet binnen 500 ms na de vorige tik op dat cijfer. Zo wist een dubbele tik met vette vingers niets.
 - **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" bij wie voor staat. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
@@ -276,7 +277,7 @@ Een scherm is af als alles hieronder klopt, gemeten op 393 × 852, in licht en i
 
 - [ ] Alleen Instrument Sans uit `fonts/`, en geen verzoeken naar andere sites.
 - [ ] Lettergroottes alleen uit de reeks, hoogstens vijf per scherm.
-- [ ] Kleuren alleen uit de tabellen hierboven. Tekstcontrast is minstens 4,5:1, in loempia minstens 7:1.
+- [ ] Kleuren alleen uit de tabellen hierboven. Tekstcontrast is minstens 4,5:1, in keuren minstens 7:1.
 - [ ] Op een vlak alleen `--op-app`, geen grijs. Het vlak loopt tot de rand van het scherm, zonder ronde hoeken.
 - [ ] Hoeken alleen 0, 3, 7 of 12 px, of rond. Geen kaartjes om inhoud.
 - [ ] Knophoogtes alleen 44, 48, 56 of 64 px. Elk tikvlak is minstens 44 × 44 px.
