@@ -75,8 +75,8 @@ main{padding-top:0}
 /* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
    bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
 .rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
-.vlak{margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));
-  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));
+/* de kleur loopt over de hele breedte van het scherm, hoe breed ook; de inhoud blijft op de plek van main */
+.vlak{margin:0 calc(50% - 50vw);padding:max(12px,env(safe-area-inset-top)) calc(50vw - 50%) 16px;
   background:var(--app);color:var(--op-app)}
 .bord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
 .tn{height:44px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:12px;color:inherit;text-overflow:ellipsis}
