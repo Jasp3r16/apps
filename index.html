@@ -33,6 +33,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* anders maakt de iPhone tekst groter bij draaien */
 body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,p{margin:0}
 h1,h2{font-size:24px;font-weight:600;line-height:1.15}
@@ -72,13 +73,12 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 /* Elke app is een baan: een vol vlak in zijn eigen kleur over de hele breedte (--c, met tekst --op, zie apps.js).
    De banen staan per soort onder een kop. Binnen een soort sluiten ze op elkaar aan. Een baan is zo hoog als zijn
    inhoud. De hele baan is één tikvlak. De kleur loopt over de hele breedte van het scherm, hoe breed ook; de inhoud
-   blijft in lijn met de koppen (--l en --r zijn de afstand tot de schermrand). */
+   blijft in lijn met de koppen. border-image schildert de kleur en verschuift niets, ook niet als je de telefoon draait. */
 h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0 4px}
 #apps>section:first-child h2{margin-top:0}
-.apps{--l:calc(max(0px,50vw - 320px) + max(20px,env(safe-area-inset-left)));--r:calc(max(0px,50vw - 320px) + max(20px,env(safe-area-inset-right)));
-  list-style:none;margin:0 calc(50% - 50vw);padding:0;display:grid}
+.apps{list-style:none;margin:0 -20px;padding:0;display:grid}
 .apps li{display:grid}
-.app{display:flex;flex-direction:column;padding:16px var(--r) 20px var(--l);background:var(--c,var(--veld));color:var(--op,var(--ink));text-decoration:none;
+.app{display:flex;flex-direction:column;padding:16px 20px 20px;background:var(--c,var(--veld));border-image:linear-gradient(var(--c,var(--veld)) 0 0) fill 0/0/0 100vw;color:var(--op,var(--ink));text-decoration:none;
   transition:filter var(--snel) var(--veer)}
 .app:active{filter:brightness(.9)}
 .app:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
@@ -104,7 +104,7 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
 .zin .wie{overflow:hidden;text-overflow:ellipsis}
 .zin span:last-child{flex:none}
 /* smalle rij (smal in apps.js): teken en naam met een regel eronder, en het getal rechts */
-.app.smal{flex-direction:row;align-items:center;gap:12px;height:76px;padding:0 var(--r) 0 var(--l)}
+.app.smal{flex-direction:row;align-items:center;gap:12px;height:76px;padding:0 20px}
 .smal .links{flex:1}
 .smal .regel{display:block;padding-left:36px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .smal .rechts{flex:none;display:flex;gap:16px;font-size:44px}

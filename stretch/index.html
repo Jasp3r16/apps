@@ -32,6 +32,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* anders maakt de iPhone tekst groter bij draaien */
 body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,p{margin:0}
 h1,h2{font-size:24px;font-weight:600;line-height:1.15}
@@ -85,8 +86,9 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 /* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
    bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
 .rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
-/* de kleur loopt over de hele breedte van het scherm, hoe breed ook; de inhoud blijft op de plek van main */
-.vlak{margin:0 calc(50% - 50vw);padding:max(12px,env(safe-area-inset-top)) calc(50vw - 50%) 24px;
+/* border-image schildert de kleur door tot de rand van het scherm, hoe breed ook. Dat verschuift niets: de inhoud staat op
+   vaste afstanden, zodat alles op zijn plek blijft als je de telefoon draait. Gebruik hier dus geen vw voor marges. */
+.vlak{margin:0 -20px;padding:max(12px,env(safe-area-inset-top)) 20px 24px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;
   background:var(--app);color:var(--op-app)}
 .vlak .hoofd{background:var(--op-app);color:var(--app)}
 #opnieuw{background:transparent;border:2px solid currentColor}

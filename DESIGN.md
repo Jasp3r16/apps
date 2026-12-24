@@ -116,7 +116,7 @@ Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 
 - Marges links en rechts zijn 20 px. Boven en onder komt de veilige zone van de iPhone erbij (`env(safe-area-inset-*)`).
 - Afstanden komen uit de reeks 4, 8, 12, 16, 24 en 32 px.
-- Een vlak loopt over de hele breedte tot de rand van het scherm en heeft geen ronde hoeken. Dat geldt ook op een breder scherm: de inhoud is dan hoogstens 640 px breed, de kleur loopt door. Bovenaan een app loopt het door tot achter de statusbalk. De banen op het hoofdscherm sluiten zonder ruimte op elkaar aan.
+- Een vlak loopt over de hele breedte tot de rand van het scherm en heeft geen ronde hoeken. Dat geldt ook op een breder scherm: de inhoud is dan hoogstens 640 px breed, de kleur loopt door. Dat gaat met `border-image`, dat niets verschuift, en niet met marges in `vw`: daarmee kon de tekst op de iPhone na draaien verkeerd staan. Bovenaan een app loopt het door tot achter de statusbalk. De banen op het hoofdscherm sluiten zonder ruimte op elkaar aan.
 - Inhoud staat nooit in een kaartje. Rijen staan direct op de achtergrond, met een lijn van 1 px `--lijn` ertussen.
 - Ronde hoeken zitten alleen op dingen die je aantikt of die een status tonen:
 
