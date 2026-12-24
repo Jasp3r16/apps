@@ -3,7 +3,7 @@
 Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf het beginscherm van de iPhone, en ze werken ook offline.
 
 - `index.html`: het hoofdscherm, met per app een baan in zijn eigen kleur en het belangrijkste getal van die app.
-- `apps.js`: welke apps er op het hoofdscherm staan, in welke volgorde en in welke kleur.
+- `apps.js`: welke apps er op het hoofdscherm staan, in welke volgorde, onder welke kop en in welke kleur.
 - `klaverjas/`, `loempia/`, `stretch/`, `boerenbridge/`, `scorebord/`, `darten/`: de apps. Elke app is één HTML-bestand met eigen CSS en JS.
 - `sjabloon/`: het begin van een nieuwe app.
 - `sw.js`: bewaart de bestanden van alle apps, zodat alles offline werkt.
@@ -20,8 +20,10 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
 3. Zet een regel in `apps.js`, met dezelfde twee kleuren als in de app:
 
    ```js
-   { map: 'biljart', naam: 'Biljart', kleur: '#7fe3b0', donker: '#1f7a52', icoon: 'icons/biljart.png' },
+   { map: 'biljart', naam: 'Biljart', soort: 'Spellen', smal: true, kleur: '#7fe3b0', donker: '#1f7a52', icoon: 'icons/biljart.png' },
    ```
+
+   `soort` is de kop waar de app op het hoofdscherm onder komt, zoals Bewegen, Spellen of Eten. Een nieuwe naam geeft vanzelf een nieuwe kop. Met `smal: true` wordt het een smalle rij, zoals bij de andere spellen; laat je dat weg, dan is het een grote baan.
 
 4. Een pictogram is niet verplicht. Wil je er een, maak dan een PNG van 180 × 180 in `icons/`: een vol vlak in de lichte appkleur met het teken in zwart (zie DESIGN.md, Pictogrammen). Zet de naam ervan in `apps.js` bij `icoon`, zodat het offline bewaard wordt. Haal in de `<head>` van de app de opmerking om de twee `link`-regels weg en zet daar dezelfde naam in, zodat de iPhone het pictogram gebruikt.
 5. Test de app (zie Testen).
@@ -32,7 +34,7 @@ Ook niet verplicht: een teken voor de baan op het hoofdscherm (bij `TEKEN` in `i
 
 ## Een getal op het hoofdscherm (niet verplicht)
 
-Zonder getal toont de baan van de app alleen zijn naam. Wil je dat de baan ook het belangrijkste getal van de app toont, zet de app dan in `index.html` bij `GETAL`, onder de naam van zijn map. Daar staat ook wat de functie `lees()` moet teruggeven.
+Zonder getal toont de baan van de app alleen zijn naam. Wil je dat de baan ook het belangrijkste getal van de app toont (bij een smalle rij is dat `kort`), zet de app dan in `index.html` bij `GETAL`, onder de naam van zijn map. Daar staat ook wat de functie `lees()` moet teruggeven.
 
 - Het hoofdscherm leest de opgeslagen gegevens alleen, met `haal()`. Het schrijft er nooit in.
 - Gebruik dezelfde rekenregels als de app, en zet bij beide een opmerking dat ze gelijk moeten blijven (zoals bij klaverjas).

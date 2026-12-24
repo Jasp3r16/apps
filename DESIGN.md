@@ -195,13 +195,15 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- Elke app is een baan: een vol vlak in de kleur van de app, over de hele breedte. De banen sluiten zonder ruimte op elkaar aan en zijn allemaal even hoog, namelijk zo hoog als de hoogste. De hele baan is één tikvlak.
+- De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Eten. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
+- De spellen zijn smalle rijen van 76 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Jasper gooit"), en rechts het getal op 44 px. Bij de spellen gaat het erom dat je ze snel opent, niet om de details. Stretch en loempia zijn grote banen. De regels hieronder gaan over die grote banen.
+- Elke app is een baan: een vol vlak in de kleur van de app, over de hele breedte. Binnen een soort sluiten de banen zonder ruimte op elkaar aan. Een baan is zo hoog als zijn inhoud. De hele baan is één tikvlak.
 - Op de baan staat alles in `--op-app`, van boven naar beneden:
   - het teken van de app (28 px) met de naam (18 px, 600), en rechts één regel context (15 px);
   - een label (15 px);
   - het getal (66 px), met een klein woord erachter (18 px);
   - eventueel één regel (15 px) of de bolletjes.
-- Het getal staat in elke baan op dezelfde hoogte. Lege ruimte valt onderaan.
+- Het getal staat in elke baan op dezelfde hoogte.
 
 | App | Rechtsboven | Label | Getal | Daaronder |
 | --- | --- | --- | --- | --- |
@@ -219,7 +221,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
 - Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
 - Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`, en krijgt dan vanzelf een baan in zijn eigen kleur. Een getal erbij is niet verplicht (zie README.md).
-- Drie banen passen samen zonder scrollen op 393 × 760, ook bij de grootste stand (1.716 tegen 1.306). Met vier apps of meer scrolt het hoofdscherm, en blijven de banen even hoog.
+- Met alle standen ingevuld scrolt het hoofdscherm een klein stukje, voor loempia. Komen er meer apps bij, dan kunnen stretch en loempia ook smal.
 - De getallen van 66 px hebben cijfers van 50 px (0,127 b).
 
 ## Per app

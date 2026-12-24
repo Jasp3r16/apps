@@ -68,8 +68,11 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-bottom:16px}
 
 /* Elke app is een baan: een vol vlak in zijn eigen kleur over de hele breedte (--c, met tekst --op, zie apps.js).
-   De banen sluiten op elkaar aan en zijn allemaal even hoog, zo hoog als de hoogste. De hele baan is één tikvlak. */
-.apps{list-style:none;margin:0 -20px;padding:0;display:grid;grid-auto-rows:1fr}
+   De banen staan per soort onder een kop. Binnen een soort sluiten ze op elkaar aan. Een baan is zo hoog als zijn
+   inhoud. De hele baan is één tikvlak. */
+h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0 4px}
+#apps>section:first-child h2{margin-top:0}
+.apps{list-style:none;margin:0 -20px;padding:0;display:grid}
 .apps li{display:grid}
 .app{display:flex;flex-direction:column;padding:16px 20px 20px;background:var(--c,var(--veld));color:var(--op,var(--ink));text-decoration:none;
   transition:filter var(--snel) var(--veer)}
@@ -81,7 +84,7 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 .teken .kras{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
 .teken .lijn{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ctx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* label, getal en wat eronder staat. Het getal staat in elke baan op dezelfde hoogte; lege ruimte valt onderaan. */
+/* label, getal en wat eronder staat. Het getal staat in elke baan op dezelfde hoogte. */
 .info{display:flex;flex-direction:column;gap:4px;margin-top:12px}
 /* het getal met een klein woord erachter. Een getal krimpt nooit: een lange naam wordt afgekapt. */
 .wrd{display:flex;align-items:baseline;column-gap:8px;font-size:66px}
@@ -97,6 +100,11 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 .zin{display:flex;margin-top:8px;white-space:nowrap}
 .zin .wie{overflow:hidden;text-overflow:ellipsis}
 .zin span:last-child{flex:none}
+/* smalle rij (smal in apps.js): teken en naam met een regel eronder, en het getal rechts */
+.app.smal{flex-direction:row;align-items:center;gap:12px;height:76px;padding:0 20px}
+.smal .links{flex:1}
+.smal .regel{display:block;padding-left:36px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smal .rechts{flex:none;display:flex;gap:16px;font-size:44px}
 /* stretch: de week als zeven bolletjes. Gedaan is gevuld, niet gedaan een rand, met een extra ring om vandaag. */
 .bol{display:flex;gap:12px;margin-top:12px;padding-left:4px}
 .bol i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
@@ -108,7 +116,7 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 <main>
   <p id="dag" class="klein mut"></p>
   <h1>Mijn apps</h1>
-  <ul class="apps" id="apps" aria-label="Apps"></ul>
+  <div id="apps"></div>
 </main>
 <script src="apps.js"></script>
 <script>
@@ -132,6 +140,7 @@ function haal(k){
 // Per map uit apps.js: lees() geeft terug wat de baan toont, of null als er nog niets is.
 //   ctx: de regel rechtsboven; label: de regel boven het getal; groot: het getal en het kleine woord erachter;
 //   stand: twee teams met naam en getal (klaverjas), in plaats van label en groot;
+//   kort: voor een smalle rij: de regel onder de naam, met daarna het getal of de getallen (mag ook geen getal zijn);
 //   zin: de regel onder de stand (klaverjas); week: de bolletjes (stretch); spraak: wat VoiceOver voorleest.
 // Gaat het lezen mis (kapotte gegevens), dan toont de baan de rustige regel leeg. Een app die hier niet staat,
 // krijgt een baan met alleen zijn naam.
@@ -164,7 +173,8 @@ const GETAL={
     const d=ta-tb,klaar=n>=max,w=d>0?nm.a:nm.b;
     const zin=!d?{tekst:klaar?'Gelijkspel':'Gelijke stand'}
       :{wie:w,rest:klaar?(meer(w)?'winnen':'wint'):`${meer(w)?'staan':'staat'} ${fmt(Math.abs(d))} voor`};
-    return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${max}`,stand:[[nm.a,fmt(ta)],[nm.b,fmt(tb)]],zin,
+    const kort=!d||klaar?[zin.wie,zin.rest,zin.tekst].filter(Boolean).join(' '):`${w} ${meer(w)?'staan':'staat'} voor`;
+    return{kort:[kort,fmt(ta),fmt(tb)],ctx:klaar?'Klaar':`Ronde ${n+1} van ${max}`,stand:[[nm.a,fmt(ta)],[nm.b,fmt(tb)]],zin,
       spraak:`${nm.a} ${fmt(ta)}, ${nm.b} ${fmt(tb)}`};
   }},
   loempia:{leeg:'Nog geen tent gescoord',lees(){
@@ -205,7 +215,7 @@ const GETAL={
     const aantal=S.vorm==='op'||S.vorm==='neer'?S.max:2*S.max-1,n=S.rondes.length,klaar=n>=aantal;
     const w=reeks(T.flatMap((t,i)=>t===top?[(S.spelers[i]||'').trim()||`Speler ${i+1}`]:[]));
     const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
-    return{ctx:klaar?'Klaar':`Ronde ${n+1} van ${aantal}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
+    return{kort:[`${label} ${w}`,tal],ctx:klaar?'Klaar':`Ronde ${n+1} van ${aantal}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
   }},
   scorebord:{leeg:'Nog niet gespeeld',lees(){
     // LET OP: totalen(), beste() en isKlaar() zijn letterlijk overgenomen uit scorebord/index.html. Houd ze gelijk.
@@ -218,7 +228,7 @@ const GETAL={
     if(!isFinite(top))throw new Error('kapotte stand');
     const w=reeks(T.flatMap((t,i)=>t===top?[(S.spelers[i]||'').trim()||`Speler ${i+1}`]:[]));
     const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
-    return{ctx:klaar?'Klaar':`Ronde ${S.rondes.length+1}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
+    return{kort:[`${label} ${w}`,tal],ctx:klaar?'Klaar':`Ronde ${S.rondes.length+1}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
   }},
   darten:{leeg:'Nog niet gegooid',lees(){
     // LET OP: kapot() en speel() zijn letterlijk overgenomen uit darten/index.html. Houd ze gelijk.
@@ -234,13 +244,16 @@ const GETAL={
     const keer=S.beurten.filter((_,j)=>(S.begin+j)%S.spelers.length===i).length,getal=klaar?keer:st.over[i];
     if(!isFinite(getal))throw new Error('kapotte stand');
     const label=klaar?`${wie} is uit in`:`${wie} gooit`,woord=klaar?(keer===1?'beurt':'beurten'):'over';
-    return{ctx:`Leg ${S.legs.length+1}`,label,groot:[String(getal),woord],spraak:`${label}, ${getal} ${woord}`};
+    return{kort:klaar?[`${wie} is uit`]:[label,String(getal)],ctx:`Leg ${S.legs.length+1}`,label,groot:[String(getal),woord],spraak:`${label}, ${getal} ${woord}`};
   }},
 };
 
 // ---------- De banen ----------
 // Alleen regels uit apps.js met een map. Een regel zonder map geeft geen lege plek.
-const APPS=(Array.isArray(self.APPS)?self.APPS:[]).filter(a=>a&&typeof a.map==='string'&&a.map);
+const LIJST=(Array.isArray(self.APPS)?self.APPS:[]).filter(a=>a&&typeof a.map==='string'&&a.map);
+// Per soort bij elkaar, in de volgorde waarin de soorten in apps.js voorkomen. Een app zonder soort krijgt geen kop.
+const soort=a=>String(a.soort||''),SOORTEN=[...new Set(LIJST.map(soort))];
+const APPS=SOORTEN.flatMap(s=>LIJST.filter(a=>soort(a)===s));
 const heeft=a=>Object.prototype.hasOwnProperty.call(GETAL,a.map);
 const hex=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:null;
 // tekst op een vlak: zwart of wit, wat het meeste contrast geeft
@@ -258,13 +271,15 @@ const TEKEN={
   scorebord:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6V21H9zM2 10h6v11H2zM16 13.5h6V21h-6z"/></svg>',
   darten:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle class="lijn" cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="4.4"/></svg>'};
 // Elke baan krijgt de kleur uit apps.js: kleur in licht, donker in donker (zonder donker: dezelfde kleur).
-$('apps').innerHTML=APPS.map(a=>{
+const baan=a=>{
   const naam=String(a.naam||a.map),k=hex(a.kleur),d=hex(a.donker)||k;
   const stijl=k?` style="--c:light-dark(${k},${d});--op:light-dark(${opKleur(k)},${opKleur(d)})"`:'';
   const tk=Object.prototype.hasOwnProperty.call(TEKEN,a.map)?TEKEN[a.map]:'';
+  if(a.smal)return `<li><a class="app smal" href="${esc(a.map)}/"${stijl}><span class="links"><span class="nm">${tk}${esc(naam)}</span><span class="regel"></span></span><span class="rechts"></span></a></li>`;
   return `<li><a class="app" href="${esc(a.map)}/"${stijl}><span class="kopje"><span class="nm">${tk}${esc(naam)}</span><span class="ctx klein"></span></span>`
     +`<span class="info"></span></a></li>`;
-}).join('');
+};
+$('apps').innerHTML=SOORTEN.map(s=>`<section>${s?`<h2>${esc(s)}</h2>`:''}<ul class="apps" aria-label="${esc(s||'Apps')}">${APPS.filter(a=>soort(a)===s).map(baan).join('')}</ul></section>`).join('');
 
 // Vult de banen met de opgeslagen gegevens. Dat gebeurt bij het openen, bij terugkomen uit een app
 // (ook als de iPhone de pagina uit het geheugen haalt) en als het scherm weer zichtbaar wordt.
@@ -275,6 +290,13 @@ function vul(){
     const a=APPS[i];if(!heeft(a))return;
     const g=GETAL[a.map],naam=String(a.naam||a.map);
     let u=null;try{u=g.lees()}catch(e){u=null}
+    if(a.smal){
+      const k=u&&u.kort||[g.leeg];
+      el.querySelector('.regel').textContent=k[0];
+      el.querySelector('.rechts').innerHTML=k.slice(1).map(x=>`<span class="getal">${esc(x)}</span>`).join('');
+      el.setAttribute('aria-label',u?[naam,u.ctx,u.spraak].filter(Boolean).join('. '):`${naam}. ${g.leeg}`);
+      return;
+    }
     let html,ctx='',spraak;
     try{
       if(!u)throw 0;
