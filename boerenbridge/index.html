@@ -148,6 +148,10 @@ tbody tr{cursor:pointer}
 td b{display:block;font-weight:600}
 td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
 .regels{margin-top:16px}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
 
 /* balk bovenin met wie er voor staat, als de stand uit beeld scrolt */
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;
@@ -212,6 +216,14 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
     <div class="inst"><label for="fout">Mis, per slag ernaast</label><span class="kies"><select id="fout"></select></span></div>
     <p class="regels klein mut" id="uitleg"></p>
     <div class="knoppen" style="margin-top:16px"><button type="button" id="undo">Ongedaan maken</button><button type="button" id="reset">Nieuw spel</button><button type="button" id="deel">Deel deze app</button></div>
+    <h2 id="rk">Spelregels</h2>
+    <ol id="spelregels">
+      <li><b>Schudden.</b> Elke ronde schudt de volgende, met de klok mee. Na het delen draait de schudder de bovenste kaart van de stapel om: die kleur is troef.</li>
+      <li><b>Zeggen.</b> Links van de schudder begint. Iedereen zegt hoeveel slagen hij denkt te halen, de schudder als laatste. <span id="rsom"></span></li>
+      <li><b>Spelen.</b> Links van de schudder komt als eerste uit, daarna steeds wie de slag won.</li>
+      <li><b>Bekennen.</b> Kleur bekennen moet. Kan dat niet, dan mag je troeven of iets anders weggooien.</li>
+      <li><b>De slag.</b> De hoogste troef wint. Ligt er geen troef, dan wint de hoogste kaart van de kleur waarmee is uitgekomen. De aas is het hoogst.</li>
+    </ol>
   </footer>
 </main>
 <script>
@@ -303,6 +315,7 @@ function render(){
   opties($('slag'),[0,1,2,3,5,10].map(p),S.slag);
   opties($('fout'),[0,1,2,3,5,10].map(v=>[v,v?`\u2212${p(v)[1]}`:'0 punten']),S.fout);
   $('uitleg').textContent=`Zeg je 2 en haal je er 2, dan krijg je ${fmt(S.goed+2*S.slag)}. Zeg je 2 en haal je er 3, dan krijg je ${fmt(0-S.fout)}. Verander je dit tijdens een potje, dan tellen alle rondes opnieuw.`;
+  $('rsom').textContent=S.som?'Samen mag het precies uitkomen op het aantal slagen.':'De schudder mag het totaal niet precies laten uitkomen op het aantal slagen.';
   if(spel){stand(klaar);if(!$('entry').hidden)form();lijst()}else opzet();
   kijk();
 }

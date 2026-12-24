@@ -170,7 +170,10 @@ footer{margin-top:32px}
 select{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 44px 0 16px;cursor:pointer}
 select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .knoppen{display:grid;gap:8px;margin-top:16px}
-.regels{margin-top:16px}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
 
 /* balk bovenin met de stand, als de stand uit beeld scrolt. Niet tijdens het typen: dan bedekt hij het veld. */
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
@@ -256,7 +259,18 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       <button type="button" id="reset">Nieuw spel</button>
       <button type="button" id="deel">Deel deze app</button>
     </div>
-    <p class="regels klein mut">Een ronde is 162 punten, de laatste slag telt 10 mee. Haalt het team dat gaat niet meer dan de tegenpartij (punten plus roem), dan is het nat en krijgt de tegenpartij 162 plus alle roem. Pit is 100 roem extra. Bij verzaken krijgt de tegenpartij 162 plus alle roem.</p>
+    <h2 id="rk">Spelregels</h2>
+    <ul id="spelregels">
+      <li><b>Gaan.</b> Wie gaat, kiest troef en speelt samen met zijn maat. Links van de schudder komt als eerste uit, daarna steeds wie de slag won.</li>
+      <li><b>Bekennen.</b> Kleur bekennen moet. Kan dat niet, dan moet je troeven, en als het kan hoger dan de troef die er ligt.</li>
+      <li><b>Slag aan je maat.</b> Amsterdams: ligt de slag aan je maat, dan hoef je niet te troeven. Rotterdams: troeven moet altijd.</li>
+      <li><b>Troef telt.</b> Boer 20, negen 14, aas 11, tien 10, heer 4, vrouw 3, acht en zeven 0. In deze volgorde, de boer is het hoogst.</li>
+      <li><b>Andere kleuren tellen.</b> Aas 11, tien 10, heer 4, vrouw 3, boer 2, negen, acht en zeven 0. De aas is het hoogst.</li>
+      <li><b>Roem.</b> Drie op een rij van één kleur 20, vier op een rij 50, heer en vrouw van troef (stuk) 20, vier dezelfde 100, vier boeren 200. Op een rij gaat van zeven tot tien, boer, vrouw, heer, aas. Het telt per slag, voor wie de slag wint.</li>
+      <li><b>Nat.</b> Een ronde is 162 punten, de laatste slag telt 10 mee. Wie gaat, moet met roem meer halen dan de tegenpartij. Anders krijgt de tegenpartij 162 plus alle roem.</li>
+      <li><b>Pit.</b> Alle slagen halen is 100 roem extra.</li>
+      <li><b>Verzaken.</b> Speel je een kaart die niet mocht, dan krijgt de tegenpartij 162 plus alle roem.</li>
+    </ul>
   </footer>
 </main>
 
