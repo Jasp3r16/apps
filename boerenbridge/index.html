@@ -189,6 +189,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
   <section id="entry">
     <div class="titelrij"><h2 id="eh"></h2><span class="klein mut" id="wat"></span></div>
     <div id="invoer"></div>
+    <div class="inst" id="verzrij"><label for="verz">Verzaakt</label><span class="kies"><select id="verz"></select></span></div>
     <p class="status" id="pv" aria-live="polite">
       <svg viewBox="0 0 18 22" aria-hidden="true"><path d="M1.5 12.5l5 5L16.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="tx"></span>
@@ -222,6 +223,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
       <li><b>Zeggen.</b> Links van de schudder begint. Iedereen zegt hoeveel slagen hij denkt te halen, de schudder als laatste. <span id="rsom"></span></li>
       <li><b>Spelen.</b> Links van de schudder komt als eerste uit, daarna steeds wie de slag won.</li>
       <li><b>Bekennen.</b> Kleur bekennen moet. Kan dat niet, dan mag je troeven of iets anders weggooien.</li>
+      <li><b>Verzaken.</b> Beken je geen kleur terwijl je dat wel kon, dan telt je bod als niet gehaald en krijg je 10 strafpunten. Zat je er ook naast, dan gaat dat er nog bij af. De rest telt gewoon.</li>
       <li><b>De slag.</b> De hoogste troef wint. Ligt er geen troef, dan wint de hoogste kaart van de kleur waarmee is uitgekomen. De aas is het hoogst.</li>
     </ol>
   </footer>
@@ -288,9 +290,11 @@ function verloop(){
   const op=Array.from({length:S.max},(_,i)=>i+1),neer=[...op].reverse();
   return S.vorm==='op'?op:S.vorm==='neer'?neer:S.vorm==='neerop'?[...neer,...op.slice(1)]:[...op,...neer.slice(1)];
 }
+// verz: wie er die ronde verzaakte (nummer van de speler; ontbreekt als niemand dat deed). Zijn bod telt dan nooit als
+// gehaald en er gaan 10 punten af, boven op wat hij ernaast zat. Zo levert verzaken nooit iets op.
 // LET OP: het hoofdscherm (index.html, GETAL.boerenbridge) heeft een letterlijke kopie van punten() en totalen().
 // Verander je hier iets aan, doe dat daar ook, anders toont het hoofdscherm een andere stand.
-const punten=(S,r,i)=>r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:-S.fout*Math.abs(r.bod[i]-r.slag[i]);
+const punten=(S,r,i)=>r.verz!==i&&r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:(r.verz===i?-10:0)-S.fout*Math.abs(r.bod[i]-r.slag[i]);
 const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r)=>t+punten(S,r,i),0));
 
 // ---------- Tekenen ----------
@@ -358,6 +362,7 @@ function form(){
     min.setAttribute('aria-label',x===null?`${naam(i)}: 0 slagen`:`${naam(i)}: één minder`);
     plus.setAttribute('aria-label',x===null?`${naam(i)}: 1 slag`:`${naam(i)}: één meer`);
   }
+  $('verzrij').hidden=bod;opties($('verz'),[['','Niemand'],...v.map(i=>[i,naam(i)])],f.verz??'');
   const t=som(a),open=v.filter(i=>a[i]==null);
   let msg,ok=false;
   if(bod){
@@ -367,10 +372,10 @@ function form(){
     else if(!rest&&!S.som)msg=`Samen precies ${k}, dat mag niet. ${naam(d)} moet iets anders zeggen.`;
     else{ok=true;msg=`Samen ${t} gezegd: ${!rest?'precies genoeg':`${Math.abs(rest)} te ${rest<0?'veel':'weinig'}`}.`}
   }else{
-    const goed=v.filter(i=>f.bod[i]===a[i]).map(naam);
+    const goed=v.filter(i=>f.bod[i]===a[i]&&f.verz!==i).map(naam);
     if(t<k)msg=`Nog ${slagen(k-t)} te verdelen.`;
     else if(t>k)msg=`${slagen(t-k)} te veel. Haal er bij iemand af.`;
-    else{ok=true;msg=goed.length?`Bod gehaald: ${reeks(goed)}.`:'Niemand haalt het bod.'}
+    else{ok=true;msg=goed.length?`Bod gehaald: ${reeks(goed)}.`:'Niemand haalt het bod.';if(f.verz!=null)msg+=` ${naam(f.verz)} verzaakt en krijgt ${fmt(punten(S,{bod:f.bod,slag:a,verz:f.verz},f.verz))}.`}
   }
   if($('tx').textContent!==msg)$('tx').textContent=msg;
   $('pv').classList.toggle('ok',ok);
@@ -381,7 +386,7 @@ function form(){
 function lijst(){
   $('kopjes').innerHTML='<th><span aria-label="Kaarten">#</span></th>'+S.spelers.map((_,i)=>`<th>${esc(naam(i))}</th>`).join('');
   $('rows').innerHTML=S.rondes.map((r,j)=>`<tr data-r="${j}" class="${j===D.ed?'sel':''}"><td><button type="button" aria-label="Ronde ${j+1} aanpassen, ${r.k} ${r.k===1?'kaart':'kaarten'}">${r.k}</button></td>`
-    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i))}</b><small>${r.bod[i]} / ${r.slag[i]}</small></td>`).join('')+'</tr>').reverse().join('');
+    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i))}</b><small>${r.bod[i]} / ${r.slag[i]}</small>${r.verz===i?`<small aria-label="verzaakt">${S.spelers.length>4?'verz.':'verzaakt'}</small>`:''}</td>`).join('')+'</tr>').reverse().join('');
 }
 
 function opzet(){
@@ -415,16 +420,17 @@ $('save').addEventListener('click',()=>{
     f.fase='slag';f.slag=[...f.bod];zet();if(D.ed<0)naarBoven();return;
   }
   snap();
-  const r={k:kaarten(),bod:[...f.bod],slag:[...f.slag]};
+  const r={k:kaarten(),bod:[...f.bod],slag:[...f.slag]};if(f.verz!=null)r.verz=f.verz;
   if(D.ed>=0){S.rondes[D.ed]=r;D.ed=-1;D.oud=null}else{S.rondes.push(r);D.nu=leeg()}
   zet();naarBoven();
 });
+$('verz').addEventListener('change',e=>{F().verz=e.target.value===''?undefined:+e.target.value;zet()});
 $('terug').addEventListener('click',()=>{F().fase='bod';zet()});
 $('cancel').addEventListener('click',()=>{D.ed=-1;D.oud=null;zet()});
 $('rows').addEventListener('click',e=>{
   const tr=e.target.closest('tr');if(!tr)return;
   D.ed=+tr.dataset.r;const r=S.rondes[D.ed];
-  D.oud={fase:'slag',bod:[...r.bod],slag:[...r.slag]};
+  D.oud={fase:'slag',bod:[...r.bod],slag:[...r.slag],verz:r.verz};
   zet();$('entry').scrollIntoView({behavior:rust.matches?'auto':'smooth',block:'start'});
 });
 

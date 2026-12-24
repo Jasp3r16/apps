@@ -257,8 +257,9 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
   - Onder een naam staat een label: "Schudt" met een rand bij de deler, en vol in de appkleur "Zegt eerst" bij het bieden en "Speelt eerst" bij de slagen, bij wie na de deler zit.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
+  - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
   - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
-  - Helemaal onderaan staan de spelregels in vijf punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
+  - Helemaal onderaan staan de spelregels in zes punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
 - **Scorebord** (op tafel): dezelfde opbouw als boerenbridge. Een stand van vijf tekens of meer gaat een maat kleiner (44 px, bij meer dan vier spelers 24 px). De cijfertoetsen van de iPhone hebben geen min, daarom staat naast elk veld een knop +/−.
 - **Darten** (naast het bord): op het oranje vlak staat wie er gooit, met wat die nog over heeft op 152 px. Dat getal springt en rolt niet, want elke beurt is het van een ander. Daaronder hoe je uit kunt gooien en alle spelers, met wie gooit omgekeerd.
   - Je voert de beurt in op een eigen cijferblok van 56 px, zonder toetsenbord. "Rest" vult in één tik in wat er nog stond.

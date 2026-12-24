@@ -210,7 +210,7 @@ const GETAL={
   boerenbridge:{leeg:'Nog niet gespeeld',lees(){
     // LET OP: punten() en totalen() zijn letterlijk overgenomen uit boerenbridge/index.html, en het aantal rondes volgt
     // verloop() daar. Houd ze gelijk, anders toont het hoofdscherm een andere stand dan de app.
-    const punten=(S,r,i)=>r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:-S.fout*Math.abs(r.bod[i]-r.slag[i]);
+    const punten=(S,r,i)=>r.verz!==i&&r.bod[i]===r.slag[i]?S.goed+S.slag*r.slag[i]:(r.verz===i?-10:0)-S.fout*Math.abs(r.bod[i]-r.slag[i]);
     const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r)=>t+punten(S,r,i),0));
     const S=haal('boerenbridge-v1');
     if(!(S&&S.bezig&&S.rondes.length))return null;
