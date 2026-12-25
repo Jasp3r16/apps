@@ -196,6 +196,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
+- Rechts naast de titel staat een knop van 48 px (telefoon met een plus). Die opent over het hele scherm de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan.
 - De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Beoordelen. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
 - De spellen zijn smalle rijen van 76 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Jasper gooit"), en rechts het getal op 44 px. Bij de spellen gaat het erom dat je ze snel opent, niet om de details. Stretch en keuren zijn grote banen. De regels hieronder gaan over die grote banen.
 - Elke app is een baan: een vol vlak in de kleur van de app, over de hele breedte. Binnen een soort sluiten de banen zonder ruimte op elkaar aan. Een baan is zo hoog als zijn inhoud. De hele baan is één tikvlak.

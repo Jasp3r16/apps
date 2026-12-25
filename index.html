@@ -69,6 +69,23 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-bottom:16px}
 
 #deel{margin-top:24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#hulp{flex:none;width:48px;padding:0;margin-bottom:16px;display:grid;place-items:center}
+#hulp svg,#uitleg svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* uitleg over het beginscherm: vult het hele scherm, met de stappen voor de telefoon die je nu gebruikt bovenaan */
+#uitleg{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
+#uitleg h2{margin:0;font-size:24px;font-weight:600;line-height:1.15;color:inherit}
+#uitleg h3{margin:24px 0 4px;font-size:18px;font-weight:600}
+#uitleg .top{margin-bottom:8px}
+#uitleg svg{width:22px;height:22px;vertical-align:-4px}
+#uitleg b{font-weight:600}
+#uitleg ol{margin:0;padding:0;list-style:none;counter-reset:stap}
+#uitleg li{position:relative;padding:8px 0 8px 32px;border-top:1px solid var(--lijn);counter-increment:stap}
+#uitleg li::before{content:counter(stap);position:absolute;left:0;font-weight:600}
+#uitleg section>p{padding-top:8px;border-top:1px solid var(--lijn)}
+#soorten{display:flex;flex-direction:column}
+.android #samsung{order:-1}
 
 /* Elke app is een baan: een vol vlak in zijn eigen kleur over de hele breedte (--c, met tekst --op, zie apps.js).
    De banen staan per soort onder een kop. Binnen een soort sluiten ze op elkaar aan. Een baan is zo hoog als zijn
@@ -118,10 +135,34 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
 <body>
 <main>
   <p id="dag" class="klein mut"></p>
-  <h1>Mijn apps</h1>
+  <div class="top"><h1>Mijn apps</h1>
+    <button type="button" id="hulp" aria-label="Uitleg: op je beginscherm zetten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></button></div>
   <div id="apps"></div>
   <button type="button" id="deel">Deel mijn apps</button>
 </main>
+<dialog id="uitleg" aria-labelledby="uh">
+  <div class="top"><h2 id="uh">Op je beginscherm</h2><button type="button" id="dicht">Sluiten</button></div>
+  <p>Dan open je het als een gewone app, zonder adresbalk.</p>
+  <div id="soorten">
+    <section id="apple"><h3>iPhone</h3>
+      <ol>
+        <li>Open deze pagina in Safari.</li>
+        <li>Tik op het deelteken <svg viewBox="0 0 24 24" role="img" aria-label="vierkant met pijl omhoog"><path d="M8 9H5v12h14V9h-3M12 15V2.5M8 6l4-4 4 4"/></svg>. Zie je dat niet, tik dan eerst op de drie puntjes.</li>
+        <li>Scroll naar beneden en kies <b>Zet op beginscherm</b>. Staat het er niet bij, tik dan op <b>Meer</b>.</li>
+        <li>Laat <b>Open als webapp</b> aan staan, als je dat ziet, en tik op <b>Voeg toe</b>.</li>
+      </ol></section>
+    <section id="samsung"><h3>Samsung</h3>
+      <ol>
+        <li>Open deze pagina in Samsung Internet.</li>
+        <li>Tik op het menu <svg viewBox="0 0 24 24" role="img" aria-label="drie streepjes"><path d="M4 6h16M4 12h16M4 18h16"/></svg>.</li>
+        <li>Kies <b>Toevoegen aan</b> of <b>Pagina toevoegen aan</b>, en dan <b>Startscherm</b>.</li>
+        <li>Tik op <b>Toevoegen</b>.</li>
+      </ol>
+      <p>Gebruik je Chrome? Tik op de drie puntjes en kies <b>Toevoegen aan startscherm</b> of <b>Installeren</b>.</p></section>
+  </div>
+  <h3>Doorsturen of één spel</h3>
+  <p>Met <b>Deel mijn apps</b> stuur je de link naar iemand anders. Wil je maar één spel? Open dat spel en tik onderaan op <b>Deel deze app</b>. Wie de link opent, volgt daarna de stappen hierboven.</p>
+</dialog>
 <script src="apps.js"></script>
 <script>
 {
@@ -333,6 +374,10 @@ addEventListener('storage',vul);
 // Op de iPhone wordt een baan alleen donkerder bij aantikken als de pagina naar aanraking luistert.
 document.addEventListener('touchstart',()=>{},{passive:true});
 // Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+// Uitleg over het beginscherm. Op Android staan de stappen voor Samsung bovenaan.
+document.documentElement.classList.toggle('android',/android/i.test(navigator.userAgent));
+$('hulp').addEventListener('click',()=>{$('uitleg').showModal();$('uitleg').scrollTop=0});
+$('dicht').addEventListener('click',()=>$('uitleg').close());
 $('deel').addEventListener('click',()=>{
   const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel mijn apps'},3000)};
   if(navigator.share)navigator.share({title:'Mijn apps',url}).catch(()=>{});
