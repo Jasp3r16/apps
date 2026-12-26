@@ -169,12 +169,12 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
-| Deelknop | gewone knop: "Deel mijn apps" onderaan het hoofdscherm, "Deel deze app" in het menu van de spellen. Deelt alleen de link, nooit de stand |
+| Deelknop | gewone knop: "Deel mijn apps" in het menu van het hoofdscherm, "Deel deze app" in het menu van de spellen. Deelt alleen de link, nooit de stand |
 | Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In keuren staat het label erboven (zie Kleur) |
 | Cijfers 1–5 (keuren) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |
 | Voortgang | balkjes van 6 px hoog met 4 px ertussen. Op de achtergrond vol `--ink` en leeg `--lijn`. Op het vlak zijn ze 8 px hoog, zodat de rand leesbaar blijft: vol `--op-app`, leeg een rand van 2 px (zie Kleur) |
-| Week (bolletjes) | zeven bolletjes van 14 px met 12 px ertussen, van maandag tot zondag. Gedaan is een gevuld bolletje, niet gedaan een rand van 2 px, en om vandaag staat een extra ring (2 px, 3 px ervan af) |
+| Week (bolletjes) | zeven bolletjes van 14 px met 12 px ertussen (op het hoofdscherm 8 px), van maandag tot zondag. Gedaan is een gevuld bolletje, niet gedaan een rand van 2 px, en om vandaag staat een extra ring (2 px, 3 px ervan af) |
 | Rondes klaverjas (skyline) | zestien kolommen van 16 px breed langs een middenlijn van 1 px, verdeeld over de hele breedte. Boven de lijn wat het linkerteam kreeg, eronder wat het rechterteam kreeg. 200 punten is de volle hoogte, meer wordt afgekapt. Hoeken 3 px. Op het vlak in `--op-app`. Een natte ronde is gearceerd: schuine strepen met een rand van 1,5 px, zodat je hem zonder kleur herkent. Een ronde die nog moet komen is een kleine stip, de volgende ronde een grotere. Links ervan staat welk team boven en welk onder staat (15 px, hoogstens 120 px breed: "Jasper en Anne" past, een langere naam krijgt puntjes) |
 | Tabel | kop van 15 px `--mut`, rijen met lijnen. Wie ging staat met een bolletje voor de score |
 
@@ -203,9 +203,12 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- Rechts naast de titel staat een knop van 48 px (telefoon met een plus). Die opent over het hele scherm de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan.
+- Rechts naast de titel staat dezelfde menuknop als in de apps. In het menu staan "Deel mijn apps" en de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan. De kop van dit menu heeft geen appkleur, want het hoofdscherm heeft er geen.
+- Wie de link in een browser opent, ziet onderaan de knop "Zet op je beginscherm", die naar die uitleg gaat. Vanaf het beginscherm staat die knop er niet.
+- Vanaf het beginscherm past alles op één iPhone 15 (393 × 759), ook met alle standen ingevuld. Komt er een app bij, dan scrolt het weer.
 - De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Beoordelen. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
-- De spellen zijn smalle rijen van 76 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Jasper gooit"), en rechts het getal op 44 px. Bij de spellen gaat het erom dat je ze snel opent, niet om de details. Stretch en keuren zijn grote banen. De regels hieronder gaan over die grote banen.
+- Elke app is een smalle rij van 72 px (`smal` in `apps.js`): het teken met de naam, daaronder één regel (15 px, "Wij staan voor", "Koploper Anne", "Beste loempia: Lin"), en rechts het getal op 44 px. Bij stretch staat daar de week als bolletjes, met 8 px ertussen. Het gaat erom dat je een app snel opent, niet om de details.
+- Zonder `smal` krijgt een app een grote baan. Die gebruiken we nu niet. De regels hieronder gaan over zo'n grote baan.
 - Elke app is een baan: een vol vlak in de kleur van de app, over de hele breedte. Binnen een soort sluiten de banen zonder ruimte op elkaar aan. Een baan is zo hoog als zijn inhoud. De hele baan is één tikvlak.
 - Op de baan staat alles in `--op-app`, van boven naar beneden:
   - het teken van de app (28 px) met de naam (18 px, 600), en rechts één regel context (15 px);
@@ -231,7 +234,6 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
 - Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
 - Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`, en krijgt dan vanzelf een baan in zijn eigen kleur. Een getal erbij is niet verplicht (zie README.md).
-- Met alle standen ingevuld scrolt het hoofdscherm een klein stukje, voor keuren. Komen er meer apps bij, dan kunnen stretch en keuren ook smal.
 - De getallen van 66 px hebben cijfers van 50 px (0,127 b).
 
 ## Per app

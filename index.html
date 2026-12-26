@@ -68,16 +68,18 @@ main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin
 #dag{margin-top:12px}
 h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-bottom:16px}
 
-#deel{margin-top:24px}
+/* Het hoofdscherm heeft geen eigen kleur: de kop van het menu is hier gewoon de achtergrond. */
+:root{--app:var(--bg);--op-app:var(--ink)}
+#zet{width:100%;margin-top:24px}
+.knoppen{display:grid;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#hulp{flex:none;width:48px;padding:0;margin-bottom:16px;display:grid;place-items:center}
-#hulp svg,#uitleg svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* uitleg over het beginscherm: vult het hele scherm, met de stappen voor de telefoon die je nu gebruikt bovenaan */
-#uitleg{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
-  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
-#uitleg h2{margin:0;font-size:24px;font-weight:600;line-height:1.15;color:inherit}
+.top #menuknop{margin-bottom:16px}
+/* uitleg over het beginscherm, in het menu, met de stappen voor de telefoon die je nu gebruikt bovenaan */
+#uh{margin-top:32px;scroll-margin-top:76px}
+#menu h2{font-size:24px;font-weight:600;line-height:1.15;color:inherit}
+#menu .mkop h2{margin:0}
 #uitleg h3{margin:24px 0 4px;font-size:18px;font-weight:600}
-#uitleg .top{margin-bottom:8px}
+#uitleg svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #uitleg svg{width:22px;height:22px;vertical-align:-4px}
 #uitleg b{font-weight:600}
 #uitleg ol{margin:0;padding:0;list-style:none;counter-reset:stap}
@@ -121,7 +123,7 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
 .zin .wie{overflow:hidden;text-overflow:ellipsis}
 .zin span:last-child{flex:none}
 /* smalle rij (smal in apps.js): teken en naam met een regel eronder, en het getal rechts */
-.app.smal{flex-direction:row;align-items:center;gap:12px;height:76px;padding:0 20px}
+.app.smal{flex-direction:row;align-items:center;gap:12px;height:72px;padding:0 20px}
 .smal .links{flex:1}
 .smal .regel{display:block;padding-left:36px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .smal .rechts{flex:none;display:flex;gap:16px;font-size:44px}
@@ -130,18 +132,43 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
 .bol i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
 .bol i.ja{background:currentColor}
 .bol i.nu{outline:2px solid currentColor;outline-offset:3px}
+.smal .bol{gap:8px;margin:0 5px 0 0;padding:0}
+/* gedeeld: menu */
+/* De knop rechts in de kopregel opent het menu: een scherm met de knoppen, de instellingen en de spelregels. De kop van het
+   menu heeft de appkleur en blijft staan, zodat Sluiten altijd in beeld is en de kleur achter de klok niet verandert. */
+.kop>span{margin-left:auto}
+#menuknop{flex:none;width:44px;min-height:44px;margin-right:-10px;padding:0;display:grid;place-items:center;background:none}
+#menuknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#menuknop:focus-visible,#mdicht:focus-visible{outline-color:currentColor;outline-offset:-3px}
+#menu{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:0 max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
+html:has(#menu[open]){overflow:hidden}
+.mkop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 16px;
+  padding:max(12px,env(safe-area-inset-top)) 20px 12px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;background:var(--app);color:var(--op-app)}
+#mdicht{margin-right:-16px;min-height:44px;background:none}
+#menu>.knoppen{margin:0}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
+/* einde gedeeld */
 </style>
 </head>
 <body>
 <main>
   <p id="dag" class="klein mut"></p>
   <div class="top"><h1>Mijn apps</h1>
-    <button type="button" id="hulp" aria-label="Uitleg: op je beginscherm zetten"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></button></div>
+    <button type="button" id="menuknop" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
   <div id="apps"></div>
-  <button type="button" id="deel">Deel mijn apps</button>
+  <button type="button" id="zet" hidden>Zet op je beginscherm</button>
 </main>
-<dialog id="uitleg" aria-labelledby="uh">
-  <div class="top"><h2 id="uh">Op je beginscherm</h2><button type="button" id="dicht">Sluiten</button></div>
+<dialog id="menu" aria-labelledby="mh">
+  <div class="mkop"><h2 id="mh">Mijn apps</h2><button type="button" id="mdicht">Sluiten</button></div>
+  <div class="knoppen">
+    <button type="button" id="deel">Deel mijn apps</button>
+  </div>
+  <div id="uitleg">
+  <h2 id="uh">Op je beginscherm</h2>
   <p>Dan open je het als een gewone app, zonder adresbalk.</p>
   <div id="soorten">
     <section id="apple"><h3>iPhone</h3>
@@ -163,6 +190,7 @@ h2{font-size:15px;font-weight:400;line-height:1.4;color:var(--mut);margin:16px 0
   </div>
   <h3>Doorsturen of één spel</h3>
   <p>Met <b>Deel mijn apps</b> stuur je de link naar iemand anders. Wil je maar één spel? Open dat spel, tik rechtsboven op de drie streepjes en dan op <b>Deel deze app</b>. Wie de link opent, volgt daarna de stappen hierboven.</p>
+  </div>
 </dialog>
 <script src="apps.js"></script>
 <script>
@@ -186,7 +214,8 @@ function haal(k){
 // Per map uit apps.js: lees() geeft terug wat de baan toont, of null als er nog niets is.
 //   ctx: de regel rechtsboven; label: de regel boven het getal; groot: het getal en het kleine woord erachter;
 //   stand: twee teams met naam en getal (klaverjas), in plaats van label en groot;
-//   kort: voor een smalle rij: de regel onder de naam, met daarna het getal of de getallen (mag ook geen getal zijn);
+//   kort: voor een smalle rij: de regel onder de naam, met daarna het getal of de getallen (mag ook geen getal zijn). Is er
+//   een week, dan staan rechts de bolletjes;
 //   zin: de regel onder de stand (klaverjas); week: de bolletjes (stretch); spraak: wat VoiceOver voorleest.
 // Gaat het lezen mis (kapotte gegevens), dan toont de baan de rustige regel leeg. Een app die hier niet staat,
 // krijgt een baan met alleen zijn naam.
@@ -235,7 +264,7 @@ const GETAL={
     if(!r.length)return null;
     const a=r[0].a;
     if(typeof a!=='number'||!isFinite(a))throw new Error('kapotte score');
-    return{ctx:`${r.length} gescoord`,label:`Beste ${V.titel.toLowerCase()}`,groot:[nl(a),r[0].n],spraak:`Beste ${V.titel.toLowerCase()}: ${r[0].n} met ${nl(a)}`};
+    return{kort:[`Beste ${V.titel.toLowerCase()}: ${r[0].n}`,nl(a)],ctx:`${r.length} gescoord`,label:`Beste ${V.titel.toLowerCase()}`,groot:[nl(a),r[0].n],spraak:`Beste ${V.titel.toLowerCase()}: ${r[0].n} met ${nl(a)}`};
   }},
   stretch:{leeg:'Nog niet gestretcht',lees(){
     // zelfde rekenregels als stretch/index.html: week en dezeWeek. Het getal telt ochtend en avond samen,
@@ -249,7 +278,7 @@ const GETAL={
     const w=D.filter(d=>S.dagen.includes(d)).length+D.filter(d=>S.avond.includes(d)).length;
     const week=D.map(d=>({ja:S.dagen.includes(d)||S.avond.includes(d),nu:d===nu}));
     const L=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'],ja=L.filter((_,i)=>week[i].ja);
-    return{label:'Deze week',groot:[String(w),'keer'],week,spraak:`Deze week ${w} keer, ${ja.length?'gestretcht op '+reeks(ja):'nog geen dag gestretcht'}`};
+    return{kort:[`Deze week ${w} keer`],label:'Deze week',groot:[String(w),'keer'],week,spraak:`Deze week ${w} keer, ${ja.length?'gestretcht op '+reeks(ja):'nog geen dag gestretcht'}`};
   }},
   boerenbridge:{leeg:'Nog niet gespeeld',lees(){
     // LET OP: punten() en totalen() zijn letterlijk overgenomen uit boerenbridge/index.html, en het aantal rondes volgt
@@ -345,6 +374,7 @@ const baan=a=>{
 };
 $('apps').innerHTML=SOORTEN.map(s=>`<section>${s?`<h2>${esc(s)}</h2>`:''}<ul class="apps" aria-label="${esc(s||'Apps')}">${APPS.filter(a=>soort(a)===s).map(baan).join('')}</ul></section>`).join('');
 
+const bolletjes=week=>`<span class="bol" aria-hidden="true">${week.map(x=>`<i class="${x.ja?'ja':''}${x.nu?' nu':''}"></i>`).join('')}</span>`;
 // Vult de banen met de opgeslagen gegevens. Dat gebeurt bij het openen, bij terugkomen uit een app
 // (ook als de iPhone de pagina uit het geheugen haalt) en als het scherm weer zichtbaar wordt.
 function vul(){
@@ -355,9 +385,9 @@ function vul(){
     const g=GETAL[a.map],naam=String(a.naam||a.map);
     let u=null;try{u=g.lees()}catch(e){u=null}
     if(a.smal){
-      const k=u&&u.kort||[g.leeg];
+      const k=u&&u.kort||[g.leeg],week=u&&u.week?bolletjes(u.week):'';
       el.querySelector('.regel').textContent=k[0];
-      el.querySelector('.rechts').innerHTML=k.slice(1).map(x=>`<span class="getal">${esc(x)}</span>`).join('');
+      el.querySelector('.rechts').innerHTML=k.slice(1).map(x=>`<span class="getal">${esc(x)}</span>`).join('')+week;
       el.setAttribute('aria-label',u?[naam,u.ctx,u.spraak].filter(Boolean).join('. '):`${naam}. ${g.leeg}`);
       return;
     }
@@ -375,7 +405,7 @@ function vul(){
       if(u.zin)zin=u.zin.wie?`${u.zin.wie} ${u.zin.rest}`:u.zin.tekst;
       if(u.zin)html+=u.zin.wie?`<span class="zin klein"><span class="wie">${esc(u.zin.wie)}</span><span> ${esc(u.zin.rest)}</span></span>`
         :`<span class="zin klein"><span>${esc(u.zin.tekst)}</span></span>`;
-      if(u.week)html+=`<span class="bol" aria-hidden="true">${u.week.map(x=>`<i class="${x.ja?'ja':''}${x.nu?' nu':''}"></i>`).join('')}</span>`;
+      if(u.week)html+=bolletjes(u.week);
       spraak=[naam,ctx,u.spraak,zin].filter(Boolean).join('. ');
     }catch(e){ctx='';html=`<span class="leeg">${esc(g.leeg)}</span>`;spraak=`${naam}. ${g.leeg}`}
     const c=el.querySelector('.ctx'),info=el.querySelector('.info');
@@ -392,8 +422,14 @@ addEventListener('storage',vul);
 document.addEventListener('touchstart',()=>{},{passive:true});
 // Uitleg over het beginscherm. Op Android staan de stappen voor Samsung bovenaan.
 document.documentElement.classList.toggle('android',/android/i.test(navigator.userAgent));
-$('hulp').addEventListener('click',()=>{$('uitleg').showModal();$('uitleg').scrollTop=0});
-$('dicht').addEventListener('click',()=>$('uitleg').close());
+/* gedeeld: menu */
+const menu=$('menu');
+$('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
+$('mdicht').addEventListener('click',()=>menu.close());
+/* einde gedeeld */
+// Wie de link in een browser opent, krijgt onderaan een knop naar die uitleg. Vanaf het beginscherm is hij niet nodig.
+$('zet').hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('zet').addEventListener('click',()=>{menu.showModal();$('uh').scrollIntoView()});
 // Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
 $('deel').addEventListener('click',()=>{
   const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel mijn apps'},3000)};

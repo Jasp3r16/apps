@@ -25,7 +25,7 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
    { map: 'biljart', naam: 'Biljart', soort: 'Spellen', smal: true, kleur: '#7fe3b0', donker: '#1f7a52', icoon: 'icons/biljart.png' },
    ```
 
-   `soort` is de kop waar de app op het hoofdscherm onder komt, zoals Bewegen, Spellen of Beoordelen. Een nieuwe naam geeft vanzelf een nieuwe kop. Met `smal: true` wordt het een smalle rij, zoals bij de andere spellen; laat je dat weg, dan is het een grote baan.
+   `soort` is de kop waar de app op het hoofdscherm onder komt, zoals Bewegen, Spellen of Beoordelen. Een nieuwe naam geeft vanzelf een nieuwe kop. Met `smal: true` wordt het een smalle rij, zoals bij de andere apps; laat je dat weg, dan is het een grote baan.
 
 4. Een pictogram is niet verplicht. Wil je er een, maak dan een PNG van 180 × 180 in `icons/`: een vol vlak in de lichte appkleur met het teken in zwart (zie DESIGN.md, Pictogrammen). Zet de naam ervan in `apps.js` bij `icoon`, zodat het offline bewaard wordt. Haal in de `<head>` van de app de opmerking om de twee `link`-regels weg en zet daar dezelfde naam in, zodat de iPhone het pictogram gebruikt.
 5. Test de app (zie Testen).

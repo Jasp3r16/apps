@@ -163,6 +163,15 @@ async function schermen(browser, U) {
     await c.close();
   });
 
+  // Vanaf het beginscherm past het hoofdscherm op één iPhone 15, ook met alles ingevuld. In een browser staat er een knop onder.
+  if (!alleen || alleen === 'home') for (const s in STAND.home) werk.push(async () => {
+    const p = await open(STAND.home[s]); await p.goto(U); ok(await p.locator('#zet').isVisible(), 'hoofdscherm: knop voor het beginscherm ontbreekt in de browser');
+    await p.click('#zet'); ok(await p.evaluate(() => { const r = document.getElementById('uh').getBoundingClientRect(); return r.top >= 60 && r.top < 700 }), 'hoofdscherm: uitleg niet in beeld'); await p.click('#mdicht');
+    await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); await p.reload(); await p.evaluate(() => document.fonts.ready);
+    ok(!await p.locator('#zet').isVisible(), 'hoofdscherm: knop staat er ook vanaf het beginscherm'); const h = await p.evaluate(() => document.documentElement.scrollHeight); ok(h <= 759, `hoofdscherm, ${s}: ${h}px hoog, past niet op 759`);
+    is(await p.evaluate(() => [...document.querySelectorAll('.regel')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)), [], `hoofdscherm, ${s}: afgekapte regel`); await p.context().close();
+  });
+
   // ---------- 5. Potjes spelen ----------
   // Met echte tikken op de knoppen, zoals aan tafel.
   const spel = (a, doe) => { if (!alleen || a === alleen) werk.push(async () => { const p = await open({}); await p.goto(U + a + '/'); try { await doe(p, k => p.evaluate(k => JSON.parse(localStorage[k] || 'null'), k || a + '-v1')) } catch (e) { ok(false, `${a} spelen: ${e.message.split('\n')[0]}`) } is(p.mis, [], `${a} spelen: meldingen`); await p.context().close() }) };
