@@ -80,6 +80,8 @@ main{padding-top:0}
    vaste afstanden, zodat alles op zijn plek blijft als je de telefoon draait. Gebruik hier dus geen vw voor marges. */
 .vlak{margin:0 -20px;padding:max(12px,env(safe-area-inset-top)) 20px 16px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;
   background:var(--app);color:var(--op-app)}
+/* wie er wint, als het potje klaar is */
+#titel{font-size:44px;font-weight:600;line-height:1.15;margin:12px 0 4px;overflow-wrap:anywhere}
 .bord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
 .tn{height:44px;width:calc(100% + 16px);margin:0 -8px;padding:0 8px;border-radius:12px;color:inherit;text-overflow:ellipsis}
 .tn:focus{outline:3px solid currentColor;outline-offset:-3px}
@@ -146,7 +148,7 @@ main{padding-top:0}
 
 /* einde van het potje */
 #end{margin-top:24px}
-#end p{margin:8px 0 16px}
+#end p{margin-bottom:16px}
 
 /* rondes */
 #list{margin-top:32px}
@@ -155,6 +157,7 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}
 th{text-align:left;font-size:15px;font-weight:400;color:var(--mut);padding:8px 8px 8px 0;border-bottom:1px solid var(--lijn);vertical-align:bottom;line-height:1.25;overflow-wrap:anywhere}
 th:first-child,td:first-child{width:36px;color:var(--mut)}
 td{padding:12px 8px 12px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+td button{display:block;width:100%;min-height:44px;margin:-10px 0;padding:0;border-radius:0;background:none;text-align:left}
 tbody tr{cursor:pointer;transition:background-color var(--snel)}
 tbody tr.sel,tbody tr:active{background:var(--veld)}
 td .s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600}
@@ -174,11 +177,8 @@ footer{margin-top:32px}
 .kies::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 select{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 44px 0 16px;cursor:pointer}
 select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.knoppen{display:grid;gap:8px;margin-top:16px}
-#rk{margin-top:32px}
-#spelregels{list-style:none;margin:8px 0 0;padding:0}
-#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
-#spelregels b{font-weight:600}
+#minst{margin-top:16px}
+.knoppen{display:grid;gap:8px}
 
 /* balk bovenin met de stand, als de stand uit beeld scrolt. Niet tijdens het typen: dan bedekt hij het veld. */
 .mini{position:fixed;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
@@ -188,6 +188,25 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .mini .getal{font-size:24px}
 #m1{justify-content:flex-end}
 #entry{scroll-margin-top:calc(env(safe-area-inset-top) + 56px)}
+/* gedeeld: menu */
+/* De knop rechts in de kopregel opent het menu: een scherm met de knoppen, de instellingen en de spelregels. De kop van het
+   menu heeft de appkleur en blijft staan, zodat Sluiten altijd in beeld is en de kleur achter de klok niet verandert. */
+.kop>span{margin-left:auto}
+#menuknop{flex:none;width:44px;min-height:44px;margin-right:-10px;padding:0;display:grid;place-items:center;background:none}
+#menuknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#menuknop:focus-visible,#mdicht:focus-visible{outline-color:currentColor;outline-offset:-3px}
+#menu{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:0 max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
+html:has(#menu[open]){overflow:hidden}
+.mkop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 16px;
+  padding:max(12px,env(safe-area-inset-top)) 20px 12px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;background:var(--app);color:var(--op-app)}
+#mdicht{margin-right:-16px;min-height:44px;background:none}
+#menu>.knoppen{margin:0}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
+/* einde gedeeld */
 </style>
 </head>
 <body>
@@ -195,7 +214,8 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div class="mini" aria-hidden="true"><span class="getal rol" id="m0"></span><span class="klein" id="mrl"></span><span class="getal rol" id="m1"></span></div>
 <main>
   <div class="vlak">
-  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="rl">Ronde 1 van 16</span></div>
+  <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="rl">Ronde 1 van 16</span><button type="button" id="menuknop" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
+  <h1 id="titel" hidden></h1>
   <div class="bord">
     <input class="tn" id="n0" aria-label="Naam team 1" value="Wij" maxlength="24" autocomplete="off" enterkeyhint="done">
     <input class="tn" id="n1" aria-label="Naam team 2" value="Zij" maxlength="24" autocomplete="off" enterkeyhint="done">
@@ -240,7 +260,6 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   </section>
 
   <section id="end" hidden>
-    <h2 id="win">Wij winnen</h2>
     <p class="klein mut">Tik op een ronde hieronder om nog iets te verbeteren.</p>
     <button type="button" class="hoofd" id="again">Nieuw potje</button>
   </section>
@@ -255,30 +274,35 @@ select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     <p id="empty" class="mut" hidden>Nog geen rondes gespeeld.</p>
   </section>
 
-  <footer>
-    <div class="inst">
+  <footer id="pinst">
+    <div class="inst" id="inst">
       <label for="max">Rondes per potje</label>
       <span class="kies"><select id="max"><option>8</option><option>12</option><option selected>16</option><option>20</option><option>24</option></select></span>
     </div>
-    <div class="knoppen">
-      <button type="button" id="undo" disabled>Ongedaan maken</button>
-      <button type="button" id="reset">Nieuw spel</button>
-      <button type="button" id="deel">Deel deze app</button>
-    </div>
-    <h2 id="rk">Spelregels</h2>
-    <ul id="spelregels">
-      <li><b>Gaan.</b> Wie gaat, kiest troef en speelt samen met zijn maat. Links van de schudder komt als eerste uit, daarna steeds wie de slag won.</li>
-      <li><b>Bekennen.</b> Kleur bekennen moet. Kan dat niet, dan moet je troeven, en als het kan hoger dan de troef die er ligt.</li>
-      <li><b>Slag aan je maat.</b> Amsterdams: ligt de slag aan je maat, dan hoef je niet te troeven. Rotterdams: troeven moet altijd.</li>
-      <li><b>Troef telt.</b> Boer 20, negen 14, aas 11, tien 10, heer 4, vrouw 3, acht en zeven 0. In deze volgorde, de boer is het hoogst.</li>
-      <li><b>Andere kleuren tellen.</b> Aas 11, tien 10, heer 4, vrouw 3, boer 2, negen, acht en zeven 0. De aas is het hoogst.</li>
-      <li><b>Roem.</b> Drie op een rij van één kleur 20, vier op een rij 50, heer en vrouw van troef (stuk) 20, vier dezelfde 100, vier boeren 200. Op een rij gaat van zeven tot tien, boer, vrouw, heer, aas. Het telt per slag, voor wie de slag wint.</li>
-      <li><b>Nat.</b> Een ronde is 162 punten, de laatste slag telt 10 mee. Wie gaat, moet met roem meer halen dan de tegenpartij. Anders krijgt de tegenpartij 162 plus alle roem.</li>
-      <li><b>Pit.</b> Alle slagen halen is 100 roem extra.</li>
-      <li><b>Verzaken.</b> Speel je een kaart die niet mocht, dan krijgt de tegenpartij 162 plus alle roem.</li>
-    </ul>
   </footer>
 </main>
+<dialog id="menu" aria-labelledby="mh">
+  <div class="rand" aria-hidden="true"></div>
+  <div class="mkop"><h2 id="mh">Klaverjas</h2><button type="button" id="mdicht">Sluiten</button></div>
+  <div class="knoppen">
+    <button type="button" id="undo">Ongedaan maken</button>
+    <button type="button" id="reset">Nieuw potje</button>
+    <button type="button" id="deel">Deel deze app</button>
+  </div>
+  <div id="minst"></div>
+  <h2 id="rk">Spelregels</h2>
+  <ul id="spelregels">
+    <li><b>Gaan.</b> Wie gaat, kiest troef en speelt samen met zijn maat. Links van de schudder komt als eerste uit, daarna steeds wie de slag won.</li>
+    <li><b>Bekennen.</b> Kleur bekennen moet. Kan dat niet, dan moet je troeven, en als het kan hoger dan de troef die er ligt.</li>
+    <li><b>Slag aan je maat.</b> Amsterdams: ligt de slag aan je maat, dan hoef je niet te troeven. Rotterdams: troeven moet altijd.</li>
+    <li><b>Troef telt.</b> Boer 20, negen 14, aas 11, tien 10, heer 4, vrouw 3, acht en zeven 0. In deze volgorde, de boer is het hoogst.</li>
+    <li><b>Andere kleuren tellen.</b> Aas 11, tien 10, heer 4, vrouw 3, boer 2, negen, acht en zeven 0. De aas is het hoogst.</li>
+    <li><b>Roem.</b> Drie op een rij van één kleur 20, vier op een rij 50, heer en vrouw van troef (stuk) 20, vier dezelfde 100, vier boeren 200. Op een rij gaat van zeven tot tien, boer, vrouw, heer, aas. Het telt per slag, voor wie de slag wint.</li>
+    <li><b>Nat.</b> Een ronde is 162 punten, de laatste slag telt 10 mee. Wie gaat, moet met roem meer halen dan de tegenpartij. Anders krijgt de tegenpartij 162 plus alle roem.</li>
+    <li><b>Pit.</b> Alle slagen halen is 100 roem extra.</li>
+    <li><b>Verzaken.</b> Speel je een kaart die niet mocht, dan krijgt de tegenpartij 162 plus alle roem.</li>
+  </ul>
+</dialog>
 
 <script>
 {
@@ -290,19 +314,36 @@ const blank=()=>({go:null,pa:'',pb:'',ra:0,rb:0,pit:false,verz:null});
 const fresh=()=>({names:['Wij','Zij'],max:16,sample:false,rounds:[]});
 const fmt=n=>n.toLocaleString('nl-NL');
 const rust=matchMedia('(prefers-reduced-motion:reduce)');
-let S,hist=[],ed=-1,f=blank(),armed=0,armT,eerste=true,nieuw=-1;
+let S,hist=[],ed=-1,f=blank(),eerste=true,nieuw=-1;
 
-// Opslag op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt
-// window.name de stand vast zolang het tabblad open blijft en verschijnt er een melding.
+/* gedeeld: opslag */
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
 const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
 let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
-function haal(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null}
-function bewaar(k,v){
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
   W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
   try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
-  $('opslag').hidden=opslagOk;
-}
-function load(){const j=haal(KEY);return j&&Array.isArray(j.rounds)?j:null}
+  melding();
+};
+// past(v,j): heeft j de vorm van het voorbeeld v? Bij een lijst geldt het eerste voorbeeld voor elk onderdeel, en een
+// functie in het voorbeeld beoordeelt de waarde zelf. Wat niet in het voorbeeld staat, telt niet mee.
+const past=(v,j)=>typeof v==='function'?!!v(j):Array.isArray(v)?Array.isArray(j)&&j.every(x=>past(v[0],x))
+  :v&&typeof v==='object'?!!j&&typeof j==='object'&&!Array.isArray(j)&&Object.keys(v).every(k=>past(v[k],j[k])):typeof j===typeof v;
+// lees(k,begin,goed): de opgeslagen gegevens, aangevuld met de beginwaarden. Kloppen ze niet (kapot, of van iets anders), dan
+// begint de app leeg en blijft het origineel staan onder dezelfde sleutel met -kapot erachter.
+const lees=(k,begin,goed)=>{
+  const j=haal(k);
+  try{if(j){const s=Object.assign({},begin,j);if(goed(s))return s}}catch(e){}
+  try{const v=localStorage.getItem(k);if(v!==null&&v!=='null')localStorage.setItem(k+'-kapot',v)}catch(e){}
+  return{...begin};
+};
+/* einde gedeeld */
+// Alleen controleren wat de app nodig heeft: oudere potjes missen soms een veld, start() vult dat aan.
+const tekst=x=>x===undefined||typeof x==='string';
+const load=()=>lees(KEY,fresh(),j=>past({names:[tekst],sample:false,rounds:[{}]},j)&&j.max>0&&j.max<100);
 function store(){bewaar(KEY,S)}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();bewaar(KU,hist)}
 const names=()=>({a:(S.names[0]||'').trim()||'Wij',b:(S.names[1]||'').trim()||'Zij'});
@@ -313,7 +354,9 @@ const names=()=>({a:(S.names[0]||'').trim()||'Wij',b:(S.names[1]||'').trim()||'Z
 const meer=s=>/^(wij|zij)$/i.test(s)||/ en |&|\+|,/i.test(s);
 const ww=(s,een,veel)=>meer(s)?veel:een; // het werkwoord dat bij de naam past, bijv. ww('Jasper','wint','winnen')
 
+/* gedeeld: rol */
 // Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+// Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
 function rol(el, tekst) {
   const oud = el.dataset.w;
   if (oud === tekst) return;
@@ -331,6 +374,7 @@ function rol(el, tekst) {
   }
   el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
 }
+/* einde gedeeld */
 // Korte beweging als antwoord op een tik; nooit bij het openen en niet met "beweging verminderen".
 function schuifIn(el){if(!eerste&&!rust.matches&&el)el.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
@@ -375,16 +419,18 @@ function render(){
     const c=res[i];
     const cel=t=>{
       const p=t==='a'?r.pa:r.pb,ro=t==='a'?c.ra:c.rb;
-      const det=r.verz?'':`${p}${ro?' + '+ro+' roem':''}`;
+      const det=r.verz?'':`${esc(p)}${ro?' + '+ro+' roem':''}`;
       const tags=(c.nat===t?'<span class="tag nat">nat</span>':'')+(c.pit===t?'<span class="tag pit">pit</span>':'')+(r.verz===t?'<span class="tag verz">verzaakt</span>':'');
       return `<td><span class="s${!r.verz&&r.go===t?' go':''}">${fmt(c[t])}${tags}</span>${det&&det!==String(c[t])?`<small>${det}</small>`:''}</td>`;
     };
-    return `<tr data-i="${i}" class="${i===ed?'sel':''}"><td>${i+1}</td>${cel('a')}${cel('b')}</tr>`;
+    return `<tr data-i="${i}" class="${i===ed?'sel':''}"><td><button type="button" aria-label="Ronde ${i+1} aanpassen">${i+1}</button></td>${cel('a')}${cel('b')}</tr>`;
   }).join('');
   $('empty').hidden=n>0;$('note').hidden=!S.sample;
   const showEnd=done&&ed<0;
-  $('entry').hidden=showEnd;$('end').hidden=!showEnd;
-  if(showEnd)$('win').textContent=ta===tb?`Gelijkspel: ${fmt(ta)} tegen ${fmt(tb)}`:`${ta>tb?nm.a:nm.b} ${ww(ta>tb?nm.a:nm.b,'wint','winnen')} met ${fmt(Math.max(ta,tb))} tegen ${fmt(Math.min(ta,tb))}`;
+  $('entry').hidden=showEnd;$('end').hidden=$('titel').hidden=!showEnd;
+  if(showEnd)$('titel').textContent=ta===tb?'Gelijkspel':`${ta>tb?nm.a:nm.b} ${ww(ta>tb?nm.a:nm.b,'wint','winnen')}`;
+  // het aantal rondes staat op de pagina tot je begint, daarna in het menu
+  const plek=$(n?'minst':'pinst');if($('inst').parentNode!==plek)plek.append($('inst'));
   $('undo').disabled=!hist.length;
   $('max').value=String(S.max);
   form();
@@ -507,16 +553,30 @@ $('rows').addEventListener('click',e=>{
 });
 $('undo').addEventListener('click',()=>{
   if(!hist.length)return;
+  menu.close();
   S=JSON.parse(hist.pop());bewaar(KU,hist);ed=-1;f=blank();
   $('n0').value=S.names[0];$('n1').value=S.names[1];
-  store();render();
+  store();render();naarBoven();
 });
 function newGame(){snap();S.rounds=[];S.sample=false;ed=-1;f=blank();store();render()}
-$('reset').addEventListener('click',e=>{
-  const b=e.currentTarget;
-  if(!armed){armed=1;b.textContent='Zeker? Tik nog eens';clearTimeout(armT);armT=setTimeout(()=>{armed=0;b.textContent='Nieuw spel'},3000);return}
-  armed=0;clearTimeout(armT);b.textContent='Nieuw spel';newGame();
+/* gedeeld: menu */
+const menu=$('menu');
+$('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
+$('mdicht').addEventListener('click',()=>menu.close());
+/* einde gedeeld */
+/* gedeeld: knoppen */
+// Een knop die eerst om een tweede tik vraagt.
+const zeker=(id,doe)=>{let t=0;const b=$(id),tekst=b.textContent;b.addEventListener('click',()=>{
+  const uit=()=>{clearTimeout(t);t=0;b.textContent=tekst};if(t){uit();doe();return}b.textContent='Zeker? Tik nog eens';t=setTimeout(uit,3000)})};
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:document.title,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
 });
+/* einde gedeeld */
+zeker('reset',()=>{menu.close();newGame();naarBoven()});
 $('again').addEventListener('click',()=>{newGame();naarBoven()});
 $('max').addEventListener('change',e=>{S.max=+e.target.value;store();render()});
 $('n0').addEventListener('input',e=>{S.names[0]=e.target.value;store();render()});
@@ -527,29 +587,36 @@ for(const k of ['n0','n1'])$(k).addEventListener('keydown',e=>{if(e.key==='Enter
 new IntersectionObserver(([e])=>document.body.classList.toggle('vast',e.intersectionRatio<.5&&e.boundingClientRect.top<(e.rootBounds?.top??0)),{threshold:[0,.5,1]}).observe($('t0'));
 
 function start(){
-  S=load()||fresh();
+  S=load();
   if(S.sample){S.rounds=[];S.sample=false;store()}
-  if(!Array.isArray(S.names))S.names=['Wij','Zij'];
-  if(!S.max)S.max=16;
   const h=haal(KU);if(Array.isArray(h))hist=h.filter(x=>typeof x==='string').slice(-40);
   const d=haal(KD);
   if(d&&d.f&&typeof d.f==='object'){
     f=Object.assign(blank(),d.f);
     ed=Number.isInteger(d.ed)&&d.ed>=0&&d.ed<S.rounds.length?d.ed:-1;
   }
-  $('opslag').hidden=opslagOk;
+  melding();
   $('n0').value=S.names[0];$('n1').value=S.names[1];
   render();
   eerste=false;
 }
 start();
-// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
-$('deel').addEventListener('click',()=>{
-  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
-  if(navigator.share)navigator.share({title:'Klaverjas',url}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
-  else zeg('Delen kan hier niet');
-});
+const loopt=()=>S.rounds.length<S.max;
+/* gedeeld: wakker */
+// Het scherm blijft aan zolang loopt() waar is, want tussen twee beurten raakt niemand de telefoon aan. Na een half uur
+// zonder tik mag het weer uit, anders loopt een vergeten telefoon leeg.
+let slot=null,vraagt=false,slaap=0;
+const slapen=()=>{slot?.release().catch(()=>{});slot=null};
+async function wakker(){
+  clearTimeout(slaap);slaap=setTimeout(slapen,18e5);
+  if(!loopt()){slapen();return}
+  if(slot&&!slot.released||vraagt||document.hidden||!navigator.wakeLock)return;
+  vraagt=true;try{slot=await navigator.wakeLock.request('screen')}catch(e){}vraagt=false;
+}
+document.addEventListener('visibilitychange',wakker);
+document.addEventListener('click',wakker);
+wakker();
+/* einde gedeeld */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }
 </script>

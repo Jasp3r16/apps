@@ -143,10 +143,16 @@ Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 ## Opbouw van een scherm
 
 1. **Het vlak.** Bovenaan staat een vol vlak in `--app`, met alles erop in `--op-app`:
-   - de kopregel: links `‹ Apps` (18 px, terug naar het hoofdscherm), rechts één regel context in 15 px (bijvoorbeeld "Ronde 14 van 16");
+   - de kopregel: links `‹ Apps` (18 px, terug naar het hoofdscherm), rechts één regel context in 15 px (bijvoorbeeld "Ronde 14 van 16") en daarnaast de menuknop;
    - het grote getal, met een label van 15 px erboven en zonder kader. Twee getallen naast elkaar staan links en rechts uitgelijnd.
 2. **Invoer of uitleg.** Op de achtergrond, in rijen, met de hoofdknop (`--app`) over de volle breedte onderaan.
 3. **Lijsten.** Rijen met lijnen ertussen, van dichtbij te lezen.
+
+**Het menu.** De knop met drie streepjes (44 px) rechtsboven opent een scherm met alles wat je niet steeds nodig hebt, altijd in deze volgorde: Ongedaan maken, Nieuw potje, Deel deze app, de instellingen van het potje, de spelregels. Op de pagina zelf staan die niet. Alleen vóór het begin van een potje staan de instellingen op de pagina, want dan stel je ze in. De kop van het menu heeft de appkleur en blijft staan. Een knop die iets doet, sluit het menu, zodat je het resultaat ziet. Stretch heeft geen menu.
+
+**Klaar.** Is een potje klaar, dan staat bovenaan het vlak groot (44 px, 600) wie er wint: "Anne wint", "Chris en Daan winnen". Daaronder de stand, en op de achtergrond de knop Nieuw potje. Het heet overal "potje", nooit "spel".
+
+**Scherm aan.** Zolang een potje loopt, gaat het scherm niet uit. Is het klaar, of raakt een half uur niemand de telefoon aan, dan mag dat weer wel.
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px), in `--app` met `--op-app`. Zo is het belangrijkste getal altijd zichtbaar.
 
@@ -163,7 +169,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Keuze uit twee | twee vakken `--veld`, een zwart blok `--ink` schuift naar de keuze ("wie gaat") |
 | Knop aan/uit | aan: `--ink` met tekst `--bg`. Uit: `--veld`. Uitgeschakeld: tekst `--mut` |
 | Hoofdknop | `--app` met `--op-app`, 600, volle breedte. Kan hij nog niet, dan `--veld` met `--mut` |
-| Deelknop | gewone knop onderaan: "Deel mijn apps" op het hoofdscherm, "Deel deze app" in de spellen. Deelt alleen de link, nooit de stand |
+| Deelknop | gewone knop: "Deel mijn apps" onderaan het hoofdscherm, "Deel deze app" in het menu van de spellen. Deelt alleen de link, nooit de stand |
 | Invoerveld | `--veld`, label van 15 px links, waarde van 24 px rechts. In keuren staat het label erboven (zie Kleur) |
 | Cijfers 1–5 (keuren) | vijf knoppen van 48 px. Het gekozen cijfer is `--app` met een rand van 3 px `--ink` en een vet cijfer, de cijfers ervoor `--tint`. Zo herken je de keuze ook zonder kleur. Het woord (Lekker, Top!) staat in 600 rechts naast het label |
 | Statusregel | zie de tabel bij Kleur. Nieuwe tekst schuift kort in (280 ms) |
@@ -231,9 +237,9 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Per app
 
 - **Klaverjas** (op tafel): het koraalrode vlak loopt van bovenaan het scherm tot onder de skyline. Daarop staan de kopregel, de namen (aantikbaar), de stand naast elkaar op 66 px, het woordlabel "… voor" en de skyline. Daaronder, op de achtergrond, staat de invoer. Pit en Verzaakt staan in de kolom van het team. Vlak, invoer, status en Ronde opslaan passen samen op één scherm van 393 × 760, ook met een melding van twee regels en namen als "Jasper en Anne" (Ronde opslaan eindigt dan op 753 px). Bij heel lange namen (zoals 37 tekens) worden de knoppen "… gaan" en de melding hoger en zakt Ronde opslaan eronder, net als vóór Kleurvlakken.
-  - Een werkwoord bij een teamnaam past bij die naam, in de app en op het hoofdscherm. Wij en Zij, en namen van meer mensen (met "en", "&", "+" of een komma), krijgen het meervoud: "Wij gaan", "Jasper en Anne halen het: 118 tegen 44.", "Nat! Zij krijgen 162.", "Wij verzaken: Zij krijgen 182.", "Zij winnen met 1.714 tegen 1.628". Eén naam krijgt het enkelvoud: "Jasper gaat", "Anne haalt het", "Nat! Jasper krijgt 162.", "Anne verzaakt: Jasper krijgt 182.", "Jasper wint met …".
+  - Een werkwoord bij een teamnaam past bij die naam, in de app en op het hoofdscherm. Wij en Zij, en namen van meer mensen (met "en", "&", "+" of een komma), krijgen het meervoud: "Wij gaan", "Jasper en Anne halen het: 118 tegen 44.", "Nat! Zij krijgen 162.", "Wij verzaken: Zij krijgen 182.", "Zij winnen". Eén naam krijgt het enkelvoud: "Jasper gaat", "Anne haalt het", "Nat! Jasper krijgt 162.", "Anne verzaakt: Jasper krijgt 182.", "Jasper wint".
   - Die regel (`meer()`) staat letterlijk gelijk in `index.html` en `klaverjas/index.html`, met bij beide een opmerking. Verander je hem, doe dat dan in beide.
-  - Helemaal onderaan staan de spelregels, in dezelfde vorm als bij boerenbridge.
+  - De spelregels staan in het menu, in dezelfde vorm als bij boerenbridge.
 - **Stretch** (op de grond): de timer op 152 px (springend, niet rollend), de bediening op 64 px. Het figuurtje vult de ruimte die overblijft. Het scherm scrolt nooit.
   - Op het beginscherm staan de keuze ochtend/avond, de titel, Start (omgekeerd) en de week op het lavendelblauwe vlak. De lijst met oefeningen staat eronder op de achtergrond.
   - Tijdens het oefenen en op het klaarscherm is het hele scherm het vlak, als uitzondering op "het vlak staat bovenaan". Vorige en Volgende hebben een rand, Pauze en "Terug naar het begin" zijn omgekeerd. Bij klaarzetten en wissel wordt het scherm zwart (zie Kleur en Onderdelen).
@@ -256,13 +262,14 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Nog geen score: een streepje, geen 0. De koploper staat in de tussenstand en op het hoofdscherm.
   - Het gemiddelde rolt alleen als je zelf een score geeft. Bij wisselen van tent, ongedaan maken of openen staat het er meteen.
   - Een tweede tik op het gekozen cijfer wist de score, maar niet binnen 500 ms na de vorige tik op dat cijfer. Zo wist een dubbele tik met vette vingers niets.
-- **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" bij wie voor staat. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
+- **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" vóór de naam van wie voor staat. Achter de naam staat het te dicht bij de buurman, en achter een getal van vier cijfers past het niet. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
   - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
   - Onder een naam staat een label: "Schudt" met een rand bij de deler, en vol in de appkleur "Zegt eerst" bij het bieden en "Speelt eerst" bij de slagen, bij wie na de deler zit.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
   - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
-  - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
-  - Helemaal onderaan staan de spelregels in zes punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
+  - De punten zijn instelbaar, ook tijdens een potje (in het menu): alle rondes tellen dan opnieuw.
+  - Na een potje schudt de volgende speler als eerste.
+  - In het menu staan de spelregels in zes punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
 - **Yahtzee** (op tafel): op het violette vlak staat de stand van alle spelers, met wie er gooit omgekeerd, net als bij darten. Tot twee spelers op 66 px, daarboven op 44 px.
   - Daaronder de hele scorekaart: een rij per vakje, een kolom per speler. De namen blijven bij het scrollen bovenaan staan. Een open vakje van wie er gooit heeft een rand, een ingevuld vakje niet.
   - De vaste balk onderaan heeft de stenen. Zijn ze alle 5 (of 6) ingetikt, dan staat in elk open vakje wat het oplevert. Tik je zonder stenen op een vakje, dan toont dezelfde balk de punten die daar kunnen.
@@ -271,6 +278,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - **Darten** (naast het bord): op het oranje vlak staat wie er gooit, met wat die nog over heeft op 152 px. Dat getal springt en rolt niet, want elke beurt is het van een ander. Daaronder hoe je uit kunt gooien en alle spelers, met wie gooit omgekeerd.
   - Je voert de beurt in op een eigen cijferblok van 56 px, zonder toetsenbord. "Rest" vult in één tik in wat er nog stond.
   - Bij kapot staat er altijd het woord "Kapot".
+  - Is een leg uit, dan staat er in plaats van het grote getal "Anne wint" op 44 px, met "Uit in 5 beurten" eronder.
 
 ## Pictogrammen
 
@@ -300,3 +308,4 @@ Een scherm is af als alles hieronder klopt, gemeten op 393 × 852, in licht en i
 - [ ] Met "beweging verminderen" aan beweegt niets. Alleen scores rollen, de timer springt.
 - [ ] Een rollend getal heeft `role="img"` en een `aria-label` met de waarde.
 - [ ] De opslagsleutels en de vorm van de opgeslagen gegevens zijn niet veranderd.
+- [ ] `node controle/controle.js` geeft geen fouten.

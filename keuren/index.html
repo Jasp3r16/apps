@@ -96,7 +96,7 @@ main{padding-top:0}
 /* wisselen van tent: alles staat meteen goed, er beweegt niets */
 .direct *,.direct *::before,.direct *::after{transition:none!important}
 /* uitgeschakeld: geen grijs vlak (6,6:1) maar grijze tekst op de achtergrond met een dunne rand (7,6:1) */
-main button:disabled,main .hoofd:disabled{background:transparent;border:1px solid var(--lijn);color:var(--mut)}
+main button:disabled,main .hoofd:disabled,#menu button:disabled{background:transparent;border:1px solid var(--lijn);color:var(--mut)}
 
 /* tenten: een rij die opzij schuift; de gekozen tent wordt altijd in beeld geschoven */
 .tenten{position:relative;display:flex;gap:8px;overflow-x:auto;margin:8px -20px 0;padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -153,9 +153,9 @@ textarea.invoer{min-height:104px;padding:14px 16px;resize:none;overflow:hidden}
 .rang .s{font-size:24px}
 #none{margin-top:12px}
 #share{margin-top:16px}
-#copy{margin-top:8px}
+#copy{width:100%;margin-top:8px}
 #msg{min-height:21px;margin-top:8px}
-footer{display:grid;gap:8px;margin-top:32px}
+.knoppen{display:grid;gap:8px}
 
 /* balk bovenin met de naam en het gemiddelde, zodra het grote getal uit beeld gaat. Tik erop: terug naar boven.
    Niet tijdens het typen, dan bedekt hij het veld. */
@@ -166,6 +166,25 @@ footer{display:grid;gap:8px;margin-top:32px}
 .vast .mini,.vast .mini:active:not(:disabled){transform:none}
 .mini span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini .getal{flex:none;font-size:24px}
+/* gedeeld: menu */
+/* De knop rechts in de kopregel opent het menu: een scherm met de knoppen, de instellingen en de spelregels. De kop van het
+   menu heeft de appkleur en blijft staan, zodat Sluiten altijd in beeld is en de kleur achter de klok niet verandert. */
+.kop>span{margin-left:auto}
+#menuknop{flex:none;width:44px;min-height:44px;margin-right:-10px;padding:0;display:grid;place-items:center;background:none}
+#menuknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#menuknop:focus-visible,#mdicht:focus-visible{outline-color:currentColor;outline-offset:-3px}
+#menu{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:0 max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
+html:has(#menu[open]){overflow:hidden}
+.mkop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 16px;
+  padding:max(12px,env(safe-area-inset-top)) 20px 12px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;background:var(--app);color:var(--op-app)}
+#mdicht{margin-right:-16px;min-height:44px;background:none}
+#menu>.knoppen{margin:0}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
+/* einde gedeeld */
 </style>
 </head>
 <body>
@@ -173,7 +192,7 @@ footer{display:grid;gap:8px;margin-top:32px}
 <button type="button" class="mini" id="mini" aria-label="Naar boven" inert><span id="mnaam"></span><span class="getal rol" id="mav"></span></button>
 <main>
   <div class="vlak">
-    <div class="kop"><a href="../">&#8249; Apps</a><span class="kies"><select id="kies" aria-label="Wat keur je?"></select></span></div>
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="kies"><select id="kies" aria-label="Wat keur je?"></select></span><button type="button" id="menuknop" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
     <h1 id="titel" hidden></h1>
     <div id="boven">
     <nav class="tenten" id="chips" aria-label="Wat je vergelijkt"></nav>
@@ -217,14 +236,17 @@ footer{display:grid;gap:8px;margin-top:32px}
     <button type="button" id="copy">Kopieer uitslag</button>
     <p id="msg" class="klein mut" aria-live="polite"></p>
   </section>
-
-  <footer>
+</main>
+<dialog id="menu" aria-labelledby="mh">
+  <div class="rand" aria-hidden="true"></div>
+  <div class="mkop"><h2 id="mh">Keuren</h2><button type="button" id="mdicht">Sluiten</button></div>
+  <div class="knoppen">
     <button type="button" id="undo" disabled>Ongedaan maken</button>
     <button type="button" id="reset"></button>
     <button type="button" id="pas">Lijst aanpassen</button>
     <button type="button" id="heel"></button>
-  </footer>
-</main>
+  </div>
+</dialog>
 
 <script>
 {
@@ -273,19 +295,35 @@ const rust=matchMedia('(prefers-reduced-motion:reduce)');
 let V,S,L,CR,hist=[];
 const armed={};
 
-// Opslag op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt
-// window.name de scores vast zolang het tabblad open blijft en verschijnt er een melding.
+/* gedeeld: opslag */
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
 const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
 let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
-function haal(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null}
-function bewaar(k,v){
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
   W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
   try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
-  $('opslag').hidden=opslagOk;
-}
+  melding();
+};
+// past(v,j): heeft j de vorm van het voorbeeld v? Bij een lijst geldt het eerste voorbeeld voor elk onderdeel, en een
+// functie in het voorbeeld beoordeelt de waarde zelf. Wat niet in het voorbeeld staat, telt niet mee.
+const past=(v,j)=>typeof v==='function'?!!v(j):Array.isArray(v)?Array.isArray(j)&&j.every(x=>past(v[0],x))
+  :v&&typeof v==='object'?!!j&&typeof j==='object'&&!Array.isArray(j)&&Object.keys(v).every(k=>past(v[k],j[k])):typeof j===typeof v;
+// lees(k,begin,goed): de opgeslagen gegevens, aangevuld met de beginwaarden. Kloppen ze niet (kapot, of van iets anders), dan
+// begint de app leeg en blijft het origineel staan onder dezelfde sleutel met -kapot erachter.
+const lees=(k,begin,goed)=>{
+  const j=haal(k);
+  try{if(j){const s=Object.assign({},begin,j);if(goed(s))return s}}catch(e){}
+  try{const v=localStorage.getItem(k);if(v!==null&&v!=='null')localStorage.setItem(k+'-kapot',v)}catch(e){}
+  return{...begin};
+};
+/* einde gedeeld */
 const lijsten=()=>[...LIJSTEN,...V.eigen];
 const isLoempia=()=>L.id==='loempia';
-const goed=j=>j&&Array.isArray(j.tents)&&j.tents.length?j:null;
+const cijfers=k=>k&&typeof k==='object'&&!Array.isArray(k)&&Object.values(k).every(x=>typeof x==='number');
+const goed=j=>past({tents:[{name:'',scores:cijfers}]},j)&&j.tents.length>0;
 const terug=()=>{const t=haal(KU);return t&&typeof t==='object'&&!Array.isArray(t)?t:{}};
 function store(){if(isLoempia())bewaar('loempia-v1',S);else V.scores[L.id]=S;bewaar(KEY,V)}
 function bewaarHist(){if(isLoempia())bewaar('loempia-v1-terug',hist);else bewaar(KU,{...terug(),[L.id]:hist})}
@@ -293,8 +331,9 @@ function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();bewa
 function openLijst(id){
   L=lijsten().find(x=>x.id===id)||LIJSTEN[0];V.nu=L.id;V.ding=L.ding;V.titel=L.naam;
   CR=L.punten.map(p=>({w:WOORD,...p}));
-  S=goed(isLoempia()?haal('loempia-v1'):V.scores[L.id])||{tents:[tent()],cur:0};
-  if(typeof S.cur!=='number')S.cur=0;
+  S=isLoempia()?lees('loempia-v1',{tents:[tent()],cur:0},goed):goed(V.scores[L.id])?V.scores[L.id]:{tents:[tent()],cur:0};
+  if(!S.tents[S.cur])S.cur=0;
+  S.tents.forEach(t=>{for(const k of ['loc','notes'])if(typeof t[k]!=='string')t[k]=''});
   const h=isLoempia()?haal('loempia-v1-terug'):terug()[L.id];hist=Array.isArray(h)?h.filter(x=>typeof x==='string').slice(-30):[];
   bouw();
 }
@@ -303,7 +342,9 @@ const label=(t,i)=>t.name.trim()||`${L.ding} ${i+1}`;
 const ranked=()=>S.tents.map((t,i)=>({t,i,n:label(t,i),a:avg(t)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a);
 const toon=a=>a===null?'–':nl(a); // nog geen score: een streepje, geen 0
 
-// Rollend getal (zie DESIGN.md): rol(element, '4,3') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+/* gedeeld: rol */
+// Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+// Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
 function rol(el, tekst) {
   const oud = el.dataset.w;
   if (oud === tekst) return;
@@ -321,6 +362,7 @@ function rol(el, tekst) {
   }
   el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
 }
+/* einde gedeeld */
 
 function bouw(){
 $('crit').innerHTML=CR.map(c=>`<li><div class="hd"><span>${esc(c.l)}</span><span class="wd" id="w-${c.k}"></span></div><div class="vijf">${[1,2,3,4,5].map(v=>`<button type="button" data-k="${c.k}" data-v="${v}" aria-label="${esc(c.l)}: ${v}, ${esc(c.w[v-1])}">${v}</button>`).join('')}</div></li>`).join('');
@@ -333,7 +375,7 @@ function render(){
   $('kies').innerHTML=lijsten().map(x=>`<option value="${esc(x.id)}">${esc(x.naam)}</option>`).join('')+'<option value="+">Eigen lijst maken</option>';
   $('kies').value=V.vorm&&!V.vorm.id?'+':L.id;
   const v=!!V.vorm;
-  $('titel').hidden=$('vorm').hidden=!v;$('boven').hidden=$('ed').hidden=$('stand').hidden=document.querySelector('footer').hidden=v;
+  $('titel').hidden=$('vorm').hidden=!v;$('boven').hidden=$('ed').hidden=$('stand').hidden=$('menuknop').hidden=v;
   if(v){tekenVorm();return}
   $('pas').hidden=!V.eigen.includes(L);$('heel').hidden=!V.weg;$('heel').textContent=V.weg?`${V.weg.lijst.naam} terugzetten`:'';
   if(S.cur>=S.tents.length)S.cur=S.tents.length-1;
@@ -441,8 +483,14 @@ $('share').addEventListener('click',()=>{
   else copy();
 });
 $('copy').addEventListener('click',copy);
-$('reset').addEventListener('click',()=>twoStep('reset','Alles wissen? Tik nog eens',()=>{snap();S={tents:[tent()],cur:0};store();teken()}));
-$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());bewaarHist();store();teken()});
+$('reset').addEventListener('click',()=>twoStep('reset','Alles wissen? Tik nog eens',()=>{menu.close();snap();S={tents:[tent()],cur:0};store();teken();naarBoven()}));
+$('undo').addEventListener('click',()=>{if(!hist.length)return;menu.close();S=JSON.parse(hist.pop());bewaarHist();store();teken()});
+
+/* gedeeld: menu */
+const menu=$('menu');
+$('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
+$('mdicht').addEventListener('click',()=>menu.close());
+/* einde gedeeld */
 
 // ---------- Lijst kiezen, maken en aanpassen ----------
 $('kies').addEventListener('change',e=>{
@@ -482,13 +530,14 @@ $('vok').addEventListener('click',()=>{
   }else V.eigen.push(x);
   V.vorm=null;openLijst(id);store();teken();window.scrollTo(0,0);
 });
-$('pas').addEventListener('click',()=>{V.vorm=JSON.parse(JSON.stringify(L));store();teken();window.scrollTo(0,0)});
+$('pas').addEventListener('click',()=>{menu.close();V.vorm=JSON.parse(JSON.stringify(L));store();teken();window.scrollTo(0,0)});
 $('vweg').addEventListener('click',()=>twoStep('vweg','Zeker? Tik nog eens',()=>{
   const id=V.vorm.id;
   V.weg={lijst:V.eigen.find(l=>l.id===id),scores:V.scores[id]};
   V.eigen=V.eigen.filter(l=>l.id!==id);delete V.scores[id];V.vorm=null;openLijst('loempia');store();teken();window.scrollTo(0,0);
 }));
 $('heel').addEventListener('click',()=>{
+  menu.close();
   const w=V.weg;V.weg=null;V.eigen.push(w.lijst);if(w.scores)V.scores[w.lijst.id]=w.scores;
   openLijst(w.lijst.id);store();teken();window.scrollTo(0,0);
 });
@@ -532,11 +581,13 @@ document.addEventListener('focusout',e=>{
 });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(typen)inBeeld()});
 
-V=Object.assign({nu:'loempia',scores:{},eigen:[],vorm:null,weg:null},haal(KEY));
+const PUNTEN=[{k:'',l:''}];
+V=lees(KEY,{nu:'loempia',scores:{},eigen:[],vorm:null,weg:null},
+  j=>past({nu:'',scores:{},eigen:[{id:'',naam:'',ding:'',punten:PUNTEN}],vorm:f=>!f||past({naam:'',ding:'',punten:[{l:''}]},f),weg:w=>!w||past({lijst:{id:'',naam:'',ding:'',punten:PUNTEN}},w)},j));
 // #loempia: van de oude losse app. Eén keer gebruiken, anders springt verversen steeds terug naar loempia.
 if(location.hash==='#loempia'){V.nu='loempia';V.vorm=null;history.replaceState(null,'',location.pathname)}
 openLijst(V.nu);
-$('opslag').hidden=opslagOk;
+melding();
 teken();
 document.fonts.ready.then(()=>{tentInBeeld();balk()}); // breedtes kloppen pas als de letter er is
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});

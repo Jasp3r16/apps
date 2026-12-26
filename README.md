@@ -9,15 +9,16 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
 - `sjabloon/`: het begin van een nieuwe app.
 - `sw.js`: bewaart de bestanden van alle apps, zodat alles offline werkt.
 - `DESIGN.md`: de regels voor de vormgeving.
+- `controle/`: een controlescript voor wie aan de apps sleutelt. De apps gebruiken het zelf niet.
 
 ## Een nieuwe app toevoegen
 
-1. Kopieer de map `sjabloon/` en geef de kopie de naam van je app, bijvoorbeeld `biljart/`. In het sjabloon staan het vlak bovenaan (kopregel en groot getal), de hoofdknop in de appkleur, de letter en het opslaan al goed.
+1. Kopieer de map `sjabloon/` en geef de kopie de naam van je app, bijvoorbeeld `biljart/`. In het sjabloon staan het vlak bovenaan (kopregel en groot getal), het menu rechtsboven, de hoofdknop in de appkleur, de letter en het opslaan al goed.
 2. Pas in `biljart/index.html` vier dingen aan:
    - **De kleur.** Die staat in de twee `theme-color`-regels bovenaan, eerst licht en dan donker, als `#rrggbb` (bijvoorbeeld `#7fe3b0` en `#1f7a52`). Dat is de enige plek in de app. Het vlak, de hoofdknop en de statusbalk nemen de kleur over, en het script eronder kiest zwart of wit voor de tekst erop. Het betongrijs van het sjabloon is alleen een voorbeeld. Reken na of de tekst erop minstens 4,5:1 haalt, in licht en in donker, en zet de kleur in de tabel in DESIGN.md (bij Kleur).
-   - **De naam.** In `<title>`, in `apple-mobile-web-app-title` (de naam onder het pictogram op de iPhone) en rechts in de kopregel.
+   - **De naam.** In `<title>`, in `apple-mobile-web-app-title` (de naam onder het pictogram op de iPhone) rechts in de kopregel en in de kop van het menu.
    - **De opslagsleutel.** `KEY`, bijvoorbeeld `'biljart-v1'`. Verander hem niet meer zodra je de app gebruikt, anders ben je je gegevens kwijt.
-   - **De inhoud.** Vervang de teller door je app. Het belangrijkste getal blijft op het vlak. Invoer en uitleg komen eronder op de achtergrond (zie DESIGN.md, Opbouw van een scherm).
+   - **De inhoud.** Vervang de teller door je app. Pas ook `lees()` aan: het tweede deel is waar je mee begint, het derde kijkt na of de opgeslagen gegevens kloppen. Kloppen ze niet, dan begint de app leeg en blijft het origineel staan onder dezelfde sleutel met `-kapot` erachter. Het belangrijkste getal blijft op het vlak. Invoer en uitleg komen eronder op de achtergrond (zie DESIGN.md, Opbouw van een scherm).
 3. Zet een regel in `apps.js`, met dezelfde twee kleuren als in de app:
 
    ```js
@@ -41,6 +42,12 @@ Zonder getal toont de baan van de app alleen zijn naam. Wil je dat de baan ook h
 - Gebruik dezelfde rekenregels als de app, en zet bij beide een opmerking dat ze gelijk moeten blijven (zoals bij klaverjas).
 - Kunnen de gegevens niet gelezen worden, dan toont de baan de rustige regel uit `leeg`, bijvoorbeeld "Nog niet gespeeld".
 
+## Gedeelde stukken
+
+Elke app is één los bestand, dus stukken die overal hetzelfde zijn (opslaan, het menu, rollende getallen, het scherm aan houden) staan in elke app. Ze staan tussen `/* gedeeld: naam */` en `/* einde gedeeld */`. Verander je zo'n stuk, doe dat dan in alle apps en in het sjabloon. Het controlescript zegt het als je er een vergeet.
+
 ## Testen
+
+Met Node en Playwright controleert `node controle/controle.js` in ongeveer twintig seconden de puntentelling, de gedeelde stukken, elk scherm (licht, donker, smal en gedraaid), kapotte gegevens, offline gebruik en een paar hele potjes. `node controle/controle.js klaverjas` doet alleen de schermen van klaverjas. Op Windows met Edge: zet eerst `KANAAL` op `msedge`.
 
 Start in deze map een lokale server (`python -m http.server`) en open `http://localhost:8000/`. Blokkeer in de testbrowser de service worker, anders zie je de oude versie uit de opslag. Bekijk de app op 393 × 852, in licht en in donker, en loop de keuring onderaan DESIGN.md na. Op de iPhone zie je een nieuwe versie pas als je de app voor de tweede keer opent.

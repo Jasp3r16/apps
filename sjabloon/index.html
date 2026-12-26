@@ -99,13 +99,33 @@ main{padding-top:0}
 #tal{font-size:152px;margin:-.115em 0 -.155em -4px}
 .uitleg{margin:24px 0}
 main>.hoofd{margin-top:auto}
+/* gedeeld: menu */
+/* De knop rechts in de kopregel opent het menu: een scherm met de knoppen, de instellingen en de spelregels. De kop van het
+   menu heeft de appkleur en blijft staan, zodat Sluiten altijd in beeld is en de kleur achter de klok niet verandert. */
+.kop>span{margin-left:auto}
+#menuknop{flex:none;width:44px;min-height:44px;margin-right:-10px;padding:0;display:grid;place-items:center;background:none}
+#menuknop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#menuknop:focus-visible,#mdicht:focus-visible{outline-color:currentColor;outline-offset:-3px}
+#menu{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:0 max(20px,env(safe-area-inset-right),50% - 300px) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),50% - 300px)}
+html:has(#menu[open]){overflow:hidden}
+.mkop{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 16px;
+  padding:max(12px,env(safe-area-inset-top)) 20px 12px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;background:var(--app);color:var(--op-app)}
+#mdicht{margin-right:-16px;min-height:44px;background:none}
+#menu>.knoppen{margin:0}
+#rk{margin-top:32px}
+#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#spelregels b{font-weight:600}
+/* einde gedeeld */
+.knoppen{display:grid;gap:8px}
 </style>
 </head>
 <body>
 <div class="rand" aria-hidden="true"></div>
 <main>
   <div class="vlak">
-    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein">Nieuwe app</span></div>
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein">Nieuwe app</span><button type="button" id="menuknop" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
     <p class="label klein">Aantal keer getikt</p>
     <div class="getal rol" id="tal" role="img"></div>
   </div>
@@ -114,23 +134,53 @@ main>.hoofd{margin-top:auto}
   <p class="uitleg">Tik op de knop om er één bij te tellen.</p>
   <button type="button" class="hoofd" id="teller">Tel er één bij</button>
 </main>
+<!-- Het menu achter de knop rechtsboven: knoppen, instellingen en uitleg die je niet steeds nodig hebt. -->
+<dialog id="menu" aria-labelledby="mh">
+  <div class="rand" aria-hidden="true"></div>
+  <div class="mkop"><h2 id="mh">Nieuwe app</h2><button type="button" id="mdicht">Sluiten</button></div>
+  <div class="knoppen">
+    <button type="button" id="reset">Opnieuw beginnen</button>
+    <button type="button" id="deel">Deel deze app</button>
+  </div>
+  <h2 id="rk">Uitleg</h2>
+  <ul id="spelregels">
+    <li><b>Tellen.</b> Elke tik op de knop telt er één bij.</li>
+  </ul>
+</dialog>
 <script>
 {
-// Opslaan op dit toestel. Geef elke app een eigen sleutel.
-// Sla na elke wijziging op met bewaar(), ook halverwege invullen, dan overleeft alles verversen.
-// Blokkeert de browser opslaan (privémodus, cookies uit), dan houdt window.name de stand
+const $=id=>document.getElementById(id);
+// Geef elke app een eigen sleutel. Sla na elke wijziging op met bewaar(), ook halverwege invullen, dan overleeft alles
+// verversen. De stukken tussen "gedeeld" en "einde gedeeld" zijn in elke app gelijk: verander je er een, doe dat dan overal
+// (controle/controle.js kijkt dat na).
+const KEY='nieuwe-app-v1';
+/* gedeeld: opslag */
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
 // vast zolang het tabblad open blijft en verschijnt er een melding.
-const KEY = 'nieuwe-app-v1';
-const W = (() => { try { const o = JSON.parse(window.name); return o && typeof o === 'object' && !Array.isArray(o) ? o : {} } catch (e) { return {} } })();
-let opslagOk = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true } catch (e) { return false } })();
-const melding = () => { document.getElementById('opslag').hidden = opslagOk };
-const haal = k => { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v) } catch (e) {} return k in W ? W[k] : null };
-const bewaar = (k, v) => {
-  W[k] = v; try { window.name = JSON.stringify(W) } catch (e) {}
-  try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { opslagOk = false }
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
   melding();
 };
+// past(v,j): heeft j de vorm van het voorbeeld v? Bij een lijst geldt het eerste voorbeeld voor elk onderdeel, en een
+// functie in het voorbeeld beoordeelt de waarde zelf. Wat niet in het voorbeeld staat, telt niet mee.
+const past=(v,j)=>typeof v==='function'?!!v(j):Array.isArray(v)?Array.isArray(j)&&j.every(x=>past(v[0],x))
+  :v&&typeof v==='object'?!!j&&typeof j==='object'&&!Array.isArray(j)&&Object.keys(v).every(k=>past(v[k],j[k])):typeof j===typeof v;
+// lees(k,begin,goed): de opgeslagen gegevens, aangevuld met de beginwaarden. Kloppen ze niet (kapot, of van iets anders), dan
+// begint de app leeg en blijft het origineel staan onder dezelfde sleutel met -kapot erachter.
+const lees=(k,begin,goed)=>{
+  const j=haal(k);
+  try{if(j){const s=Object.assign({},begin,j);if(goed(s))return s}}catch(e){}
+  try{const v=localStorage.getItem(k);if(v!==null&&v!=='null')localStorage.setItem(k+'-kapot',v)}catch(e){}
+  return{...begin};
+};
+/* einde gedeeld */
 
+/* gedeeld: rol */
 // Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
 // Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
 function rol(el, tekst) {
@@ -150,11 +200,30 @@ function rol(el, tekst) {
   }
   el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
 }
+/* einde gedeeld */
 
-const S = Object.assign({ tikken: 0 }, haal(KEY));
-const tal = document.getElementById('tal');
-const render = () => { rol(tal, S.tikken.toLocaleString('nl-NL')) };
-document.getElementById('teller').addEventListener('click', () => { S.tikken++; bewaar(KEY, S); render(); });
+// Het tweede deel is waar je mee begint, het derde kijkt na of de opgeslagen gegevens kloppen.
+const S=lees(KEY,{tikken:0},j=>past({tikken:0},j));
+const render=()=>rol($('tal'),S.tikken.toLocaleString('nl-NL'));
+$('teller').addEventListener('click',()=>{S.tikken++;bewaar(KEY,S);render()});
+/* gedeeld: menu */
+const menu=$('menu');
+$('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
+$('mdicht').addEventListener('click',()=>menu.close());
+/* einde gedeeld */
+/* gedeeld: knoppen */
+// Een knop die eerst om een tweede tik vraagt.
+const zeker=(id,doe)=>{let t=0;const b=$(id),tekst=b.textContent;b.addEventListener('click',()=>{
+  const uit=()=>{clearTimeout(t);t=0;b.textContent=tekst};if(t){uit();doe();return}b.textContent='Zeker? Tik nog eens';t=setTimeout(uit,3000)})};
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:document.title,url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
+/* einde gedeeld */
+zeker('reset',()=>{menu.close();S.tikken=0;bewaar(KEY,S);render()});
 melding();
 render();
 

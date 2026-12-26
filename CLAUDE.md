@@ -9,8 +9,9 @@ Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps
 
 ## Techniek
 - Elke app is één los HTML-bestand met eigen CSS en JS. Geen frameworks, geen libraries, geen build-stap.
-- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`, de lijst loempia in keuren), `keuren-v1` (met `-terug`), `stretch-v1`, en `boerenbridge-v1`, `yahtzee-v1`, `scorebord-v1` en `darten-v1` (alle vier met `-invoer` en `-terug`).
-- Opslaan gaat via `haal()` en `bewaar()`, zoals in `sjabloon/`: in localStorage, met `window.name` als reserve.
+- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`, de lijst loempia in keuren), `keuren-v1` (met `-terug`), `stretch-v1`, en `boerenbridge-v1`, `yahtzee-v1`, `scorebord-v1` en `darten-v1` (alle vier met `-invoer` en `-terug`). Kloppen opgeslagen gegevens niet, dan bewaart de app het origineel onder dezelfde sleutel met `-kapot`.
+- Opslaan gaat via `haal()`, `lees()` en `bewaar()`, zoals in `sjabloon/`: in localStorage, met `window.name` als reserve.
+- Stukken tussen `/* gedeeld: naam */` en `/* einde gedeeld */` zijn in elke app letterlijk gelijk. Verander ze overal tegelijk.
 - Alles werkt offline op een iPhone 15 (393×852), in licht en donker.
 - `sw.js` bewaart de bestanden van alle apps. Pas het alleen aan met akkoord. Een nieuwe versie zie je pas als je de app voor de tweede keer opent.
 
@@ -23,6 +24,7 @@ Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps
 - Het belangrijkste getal per scherm (stand, timer, score) is leesbaar op 1 à 2 meter. Lijsten en details lees je van dichtbij.
 
 ## Testen
+- Draai na elke wijziging `node controle/controle.js` (Node met Playwright). Een nieuwe functie krijgt daar een controle bij.
 - Start een lokale server (`python -m http.server`) en test met Playwright, bijvoorbeeld in Edge (`channel="msedge"`).
 - Blokkeer de service worker (`service_workers="block"`), anders zie je de oude versie uit de cache.
 - Test op 393×852, in licht en donker, ook met al bestaande opgeslagen data.

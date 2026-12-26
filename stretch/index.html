@@ -342,18 +342,35 @@ const KLAARZET = 6, WISSEL = 4; // seconden om van houding of van kant te wissel
 
 // ---------- Opslag (zelfde manier als het sjabloon) ----------
 const KEY = 'stretch-v1';
-const W = (() => { try { const o = JSON.parse(window.name); return o && typeof o === 'object' && !Array.isArray(o) ? o : {} } catch (e) { return {} } })();
-let opslagOk = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true } catch (e) { return false } })();
 const $ = id => document.getElementById(id);
-const melding = () => { $('opslag').hidden = opslagOk };
-const haal = k => { try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v) } catch (e) {} return k in W ? W[k] : null };
-const bewaar = (k, v) => {
-  W[k] = v; try { window.name = JSON.stringify(W) } catch (e) {}
-  try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { opslagOk = false }
+/* gedeeld: opslag */
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
   melding();
 };
+// past(v,j): heeft j de vorm van het voorbeeld v? Bij een lijst geldt het eerste voorbeeld voor elk onderdeel, en een
+// functie in het voorbeeld beoordeelt de waarde zelf. Wat niet in het voorbeeld staat, telt niet mee.
+const past=(v,j)=>typeof v==='function'?!!v(j):Array.isArray(v)?Array.isArray(j)&&j.every(x=>past(v[0],x))
+  :v&&typeof v==='object'?!!j&&typeof j==='object'&&!Array.isArray(j)&&Object.keys(v).every(k=>past(v[k],j[k])):typeof j===typeof v;
+// lees(k,begin,goed): de opgeslagen gegevens, aangevuld met de beginwaarden. Kloppen ze niet (kapot, of van iets anders), dan
+// begint de app leeg en blijft het origineel staan onder dezelfde sleutel met -kapot erachter.
+const lees=(k,begin,goed)=>{
+  const j=haal(k);
+  try{if(j){const s=Object.assign({},begin,j);if(goed(s))return s}}catch(e){}
+  try{const v=localStorage.getItem(k);if(v!==null&&v!=='null')localStorage.setItem(k+'-kapot',v)}catch(e){}
+  return{...begin};
+};
+/* einde gedeeld */
 // dagen: datums waarop je de ochtendroutine deed, avond: idem voor de avondroutine. sessie: waar je gebleven bent, of null.
-const S = Object.assign({ dagen: [], avond: [], geluid: true, sessie: null }, haal(KEY));
+const S = lees(KEY, { dagen: [], avond: [], geluid: true, sessie: null },
+  j => past({ dagen: [''], avond: [''], sessie: q => !q || past({ n: 0, rest: 0 }, q) }, j));
 const sla = () => bewaar(KEY, S);
 
 // ---------- Stappen ----------
