@@ -44,7 +44,7 @@ Zonder getal toont de baan van de app alleen zijn naam. Wil je dat de baan ook h
 
 ## Gedeelde stukken
 
-Elke app is één los bestand, dus stukken die overal hetzelfde zijn (opslaan, het menu, rollende getallen, het scherm aan houden) staan in elke app. Ze staan tussen `/* gedeeld: naam */` en `/* einde gedeeld */`. Verander je zo'n stuk, doe dat dan in alle apps en in het sjabloon. Het controlescript zegt het als je er een vergeet.
+Elke app is één los bestand, dus stukken die overal hetzelfde zijn (opslaan, het menu, rollende getallen, het scherm aan houden, eerdere potjes, namen kiezen) staan in elke app. Ze staan tussen `/* gedeeld: naam */` en `/* einde gedeeld */`. Verander je zo'n stuk, doe dat dan in alle apps en in het sjabloon. Het controlescript zegt het als je er een vergeet.
 
 ## Testen
 

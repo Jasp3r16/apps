@@ -74,6 +74,12 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 .knoppen{display:grid;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top #menuknop{margin-bottom:16px}
+/* de namen die je bij een nieuw potje kunt aantikken */
+#nsec{margin-top:32px}
+#namen{list-style:none;margin:8px 0 0;padding:0}
+#namen li{display:flex;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--lijn)}
+#namen span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#namen button{flex:none;width:48px;padding:0;font-size:24px}
 /* uitleg over het beginscherm, in het menu, met de stappen voor de telefoon die je nu gebruikt bovenaan */
 #uh{margin-top:32px;scroll-margin-top:76px}
 #menu h2{font-size:24px;font-weight:600;line-height:1.15;color:inherit}
@@ -167,6 +173,11 @@ html:has(#menu[open]){overflow:hidden}
   <div class="knoppen">
     <button type="button" id="deel">Deel mijn apps</button>
   </div>
+  <section id="nsec" hidden>
+    <h2>Namen</h2>
+    <p class="mut">Deze kun je aantikken bij een nieuw potje. Haal je er een weg, dan blijven de potjes gewoon staan.</p>
+    <ul id="namen"></ul>
+  </section>
   <div id="uitleg">
   <h2 id="uh">Op je beginscherm</h2>
   <p>Dan open je het als een gewone app, zonder adresbalk.</p>
@@ -202,12 +213,17 @@ const nl=x=>x.toFixed(1).replace('.',',');
 const reeks=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a.join('');
 
 // Lezen zoals de apps (zie sjabloon): eerst localStorage, dan window.name, de reserve als opslaan geblokkeerd is.
-// Het hoofdscherm leest alleen. Er is hier geen bewaar() en geen schrijftest.
+// Het hoofdscherm leest alleen. De enige uitzondering is de lijst met namen, waar je er een uit kunt halen.
 // window.name wordt elke keer opnieuw gelezen, want een app kan hem net hebben bijgewerkt.
 function haal(k){
   try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}
   try{const o=JSON.parse(window.name);if(o&&typeof o==='object'&&!Array.isArray(o)&&k in o)return o[k]}catch(e){}
   return null;
+}
+
+function bewaar(k,v){
+  try{const o=JSON.parse(window.name||'{}');o[k]=v;window.name=JSON.stringify(o)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
 }
 
 // ---------- Het getal per app ----------
@@ -413,7 +429,25 @@ function vul(){
     if(info.dataset.h!==html){info.dataset.h=html;info.innerHTML=html}
     el.setAttribute('aria-label',spraak);
   });
+  toonNamen();
 }
+
+/* gedeeld: namen */
+// De namen die je kunt kiezen bij een nieuw potje, voor alle spellen samen. De laatst gebruikte staat vooraan.
+// Bestaat de lijst nog niet, dan komt hij uit de potjes die er al zijn.
+const NK='spelers-v1',zelfde=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const uniek=L=>L.filter((n,i)=>typeof n==='string'&&n.trim()&&!/^Speler \d$/.test(n.trim())&&L.findIndex(x=>typeof x==='string'&&zelfde(x,n))===i).map(n=>n.trim()).slice(0,30);
+function namen(){
+  const L=x=>Array.isArray(x)?x:[],j=haal(NK);if(j&&Array.isArray(j.namen))return uniek(j.namen);
+  return uniek(['yahtzee','boerenbridge','darten','scorebord'].flatMap(a=>{const s=haal(a+'-v1')||{};return[...L(s.spelers),...[...L(s.oud)].reverse().flatMap(p=>L(p&&p.n))]}));
+}
+/* einde gedeeld */
+function toonNamen(){
+  const L=namen();$('nsec').hidden=!L.length;
+  $('namen').innerHTML=L.map((n,i)=>`<li><span>${esc(n)}</span><button type="button" data-i="${i}" aria-label="${esc(n)} weghalen">\u00d7</button></li>`).join('');
+}
+$('namen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bewaar(NK,{namen:namen().filter((_,i)=>i!==+b.dataset.i)});toonNamen()});
+
 vul();
 addEventListener('pageshow',vul);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)vul()});

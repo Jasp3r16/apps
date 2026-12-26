@@ -90,13 +90,21 @@ const ya = (vol, spelers = N.slice(0, 4), soort = 'yahtzee') => ({ spelers, bezi
 const da = (beurten, legs = []) => ({ spelers: N.slice(0, 2), bezig: true, van: 501, dubbel: true, begin: 0, beurten, legs });
 const sb = (rondes, x = {}) => ({ spelers: N.slice(0, rondes[0].length), bezig: true, laag: false, tot: 0, rondes, ...x });
 const lo = { tents: [{ name: 'Gouden Rol', loc: 'Markt', scores: { smaak: 5, knap: 4, saus: 3 }, notes: '' }, { name: 'Lin', loc: '', scores: { smaak: 3 }, notes: 'Lekker knapperig' }], cur: 0 };
+const oud = (x, L) => ({ potjes: L.map(([d, n, t, o]) => ({ d, n, t, ...x, ...o })) });
+const EERDER = {
+  klaverjas: oud({ r: 16, v: 16 }, [['2026-11-02', ['Wij', 'Zij'], [1714, 1628]], ['2026-11-09', ['Wij', 'Zij'], [1204, 1911]], ['2026-12-20', ['Jan en Piet', 'Zij'], [810, 640], { r: 7 }]]),
+  boerenbridge: oud({ r: 15, v: 15 }, rij(12, i => ['2026-11-' + String(i + 10), N.slice(i % 3, 4 + i % 3), [148 - i, 93 + 2 * i, -12, 101]])),
+  scorebord: oud({ r: 9, l: false }, [['2026-10-31', N.slice(0, 3), [312, 280, 401]], ['2026-12-01', N, [31, 28, 41, 60, 71, 80, 29, 90], { l: true }]]),
+  darten: { potjes: [{ d: '2026-12-05', n: N.slice(0, 2), v: 501, l: [3, 1], s: [2004, 1710], k: [41, 40], b: [140, 180] }, { d: '2026-12-06', n: ['Anne'], v: 301, l: [2], s: [602], k: [14], b: [100] }] },
+};
+const NAMEN = { 'spelers-v1': { namen: N } };
 // per app: de stand, en wat er dan ergens op het scherm moet staan (gelijk aan de versie van december 2026)
 const STAND = {
-  klaverjas: { leeg: {}, bezig: { 'klaverjas-v1': kj(9) }, klaar: { 'klaverjas-v1': kj(16) } },
-  boerenbridge: { leeg: {}, bezig: { 'boerenbridge-v1': bb(4) }, klaar: { 'boerenbridge-v1': bb(9) }, acht: { 'boerenbridge-v1': bb(4, N) } },
-  yahtzee: { leeg: {}, bezig: { 'yahtzee-v1': ya(0) }, klaar: { 'yahtzee-v1': ya(1) }, zes: { 'yahtzee-v1': ya(0, N.slice(0, 6), 'maxi') } },
-  darten: { leeg: {}, bezig: { 'darten-v1': da([60, 45, 100, 26]) }, klaar: { 'darten-v1': da([180, 45, 180, 26, 141], [{ begin: 1, beurten: [60, 60] }]) } },
-  scorebord: { leeg: {}, bezig: { 'scorebord-v1': sb([[90, 20, 30, 40], [5, 5, 5, 5]]) }, klaar: { 'scorebord-v1': sb([[90, 20, 30], [15, 5, 5]], { tot: 100 }) }, lang: { 'scorebord-v1': sb([[1250, 990, -1250, 40, 12500, 3]]) } },
+  klaverjas: { leeg: {}, bezig: { 'klaverjas-v1': kj(9) }, klaar: { 'klaverjas-v1': kj(16), 'klaverjas-v1-oud': EERDER.klaverjas }, eerder: { ...NAMEN, 'klaverjas-v1-oud': EERDER.klaverjas } },
+  boerenbridge: { leeg: {}, bezig: { 'boerenbridge-v1': bb(4) }, klaar: { 'boerenbridge-v1': bb(9), 'boerenbridge-v1-oud': EERDER.boerenbridge }, acht: { 'boerenbridge-v1': bb(4, N) }, eerder: { ...NAMEN, 'boerenbridge-v1-oud': EERDER.boerenbridge } },
+  yahtzee: { leeg: {}, bezig: { 'yahtzee-v1': ya(0) }, klaar: { 'yahtzee-v1': ya(1) }, zes: { 'yahtzee-v1': ya(0, N.slice(0, 6), 'maxi') }, eerder: { ...NAMEN, 'yahtzee-v1': { ...ya(1), bezig: false, kaart: [] } } },
+  darten: { leeg: {}, bezig: { 'darten-v1': da([60, 45, 100, 26]) }, klaar: { 'darten-v1': da([180, 45, 180, 26, 141], [{ begin: 1, beurten: [60, 60] }]) }, eerder: { ...NAMEN, 'darten-v1-oud': EERDER.darten } },
+  scorebord: { leeg: {}, bezig: { 'scorebord-v1': sb([[90, 20, 30, 40], [5, 5, 5, 5]]) }, klaar: { 'scorebord-v1': sb([[90, 20, 30], [15, 5, 5]], { tot: 100 }), 'scorebord-v1-oud': EERDER.scorebord }, lang: { 'scorebord-v1': sb([[1250, 990, -1250, 40, 12500, 3]]) }, eerder: { ...NAMEN, 'scorebord-v1-oud': EERDER.scorebord } },
   keuren: { leeg: {}, bezig: { 'loempia-v1': lo } },
   stretch: { leeg: {}, bezig: { 'stretch-v1': { dagen: ['2026-12-24'], avond: ['2026-12-23'], geluid: true, sessie: null } } },
   sjabloon: { leeg: {} },
@@ -142,16 +150,16 @@ async function schermen(browser, U) {
 
   // ---------- 4. Kapotte gegevens ----------
   // Elk veld een keer vervangen door iets dat er niet hoort. De app moet altijd starten, en het origineel bewaren als hij leeg begint.
-  const RAAR = [null, 'x', [], {}, 7, [null], ['x']];
-  for (const a of APPS) if (!alleen || a === alleen) werk.push(async () => {
-    const [k, basis] = Object.entries(STAND[a].bezig)[0], p = await open({}); await p.goto(U + a + '/');
+  const RAAR = [null, 'x', [], {}, 7, [null], ['x']], KAPOT = APPS.map(a => [a, ...Object.entries(STAND[a].bezig)[0]]).concat(Object.keys(EERDER).map(a => [a, a + '-v1-oud', EERDER[a]]), [['darten', 'spelers-v1', NAMEN['spelers-v1']], ['home', 'spelers-v1', NAMEN['spelers-v1']]]);
+  for (const [a, k, basis] of KAPOT) if (!alleen || a === alleen) werk.push(async () => {
+    const p = await open({}); await p.goto(U + (a === 'home' ? '' : a + '/'));
     const gevallen = [['geen json', '{"a":'], ['een getal', '5'], ['een lijst', '[1]']];
     const loop = (o, pad) => { for (const v in o) { for (const r of RAAR) { const kopie = structuredClone(basis); let d = kopie; for (const x of pad) d = d[x]; d[v] = r; gevallen.push([[...pad, v, JSON.stringify(r)].join('.'), JSON.stringify(kopie)]) } if (o[v] && typeof o[v] === 'object' && pad.length < 3 && (!Array.isArray(o) || v === '0')) loop(o[v], [...pad, v]) } };
     loop(basis, []);
     for (const [wat, tekst] of gevallen) {
-      p.mis.length = 0; await p.evaluate(([k, t]) => { localStorage.clear(); window.name = ''; localStorage[k] = t }, [k, tekst]); await p.reload();
+      p.mis.length = 0; await p.evaluate(([k, t]) => { localStorage.clear(); window.name = ''; localStorage[k] = t }, [k, tekst]); await p.reload({ waitUntil: 'domcontentloaded' });
       const r = await p.evaluate(([k, t]) => ({ zicht: document.querySelector('main').innerText.trim().length > 20, zelfde: localStorage[k] === t || localStorage[k + '-kapot'] === t }), [k, tekst]);
-      ok(!p.mis.length && r.zicht, `${a} met kapot veld ${wat}: ${p.mis[0] || 'leeg scherm'}`); ok(r.zelfde, `${a} met kapot veld ${wat}: origineel is weg`);
+      ok(!p.mis.length && r.zicht, `${k} met kapot veld ${wat}: ${p.mis[0] || 'leeg scherm'}`); if (k !== 'spelers-v1') ok(r.zelfde, `${k} met kapot veld ${wat}: origineel is weg`);
     }
     await p.context().close();
   });
@@ -176,41 +184,58 @@ async function schermen(browser, U) {
   // Met echte tikken op de knoppen, zoals aan tafel.
   const spel = (a, doe) => { if (!alleen || a === alleen) werk.push(async () => { const p = await open({}); await p.goto(U + a + '/'); try { await doe(p, k => p.evaluate(k => JSON.parse(localStorage[k] || 'null'), k || a + '-v1')) } catch (e) { ok(false, `${a} spelen: ${e.message.split('\n')[0]}`) } is(p.mis, [], `${a} spelen: meldingen`); await p.context().close() }) };
   const menu = async (p, id, keer = 1) => { await p.click('#menuknop'); for (let i = 0; i < keer; i++) await p.click('#' + id); ok(!await p.locator('#menu').isVisible(), `menu blijft open na ${id}`) };
+  const stop = async (p, id) => { await p.click('#menuknop'); await p.click('#reset'); ok(await p.locator('#vraag').isVisible(), 'menu vraagt niet of je het potje bewaart'); await p.click('#' + id); ok(!await p.locator('#menu').isVisible(), `menu blijft open na ${id}`) };
+  const oudVan = (p, a) => p.evaluate(a => JSON.parse(localStorage[a + '-v1-oud'] || '{"potjes":[]}').potjes, a), tabel = p => p.locator('#statrows tr').allInnerTexts().then(L => L.map(x => x.replace(/\s+/g, ' ').trim()));
   const stand = p => p.evaluate(() => [...document.querySelectorAll('.sc')].map(e => e.dataset.w));
   spel('klaverjas', async (p, S) => {
     await p.click('#goA'); await p.fill('#pa', '100'); await p.click('[data-t=ra] [data-v="20"]'); await p.reload(); is(await p.inputValue('#pb'), '62', 'klaverjas: invoer blijft na verversen');
     ok(await p.locator('main #max').count(), 'klaverjas: rondes niet op de pagina vóór het begin'); await p.click('#save'); is(await stand(p), ['120', '62'], 'klaverjas stand');
     ok(await p.locator('#menu #max').count(), 'klaverjas: rondes niet in het menu'); await p.focus('#rows button'); await p.keyboard.press('Enter'); await p.fill('#pa', '60'); await p.click('#save'); is(await stand(p), ['0', '182'], 'klaverjas ronde verbeterd');
-    await menu(p, 'undo'); is(await stand(p), ['120', '62'], 'klaverjas ongedaan'); await menu(p, 'reset', 2); is((await S()).rounds, [], 'klaverjas nieuw potje'); await menu(p, 'undo'); is(await stand(p), ['120', '62'], 'klaverjas nieuw potje ongedaan');
+    await menu(p, 'undo'); is(await stand(p), ['120', '62'], 'klaverjas ongedaan'); await stop(p, 'gooi'); is([(await S()).rounds, await oudVan(p, 'klaverjas')], [[], []], 'klaverjas weggegooid'); await menu(p, 'undo'); is(await stand(p), ['120', '62'], 'klaverjas nieuw potje ongedaan');
+    await stop(p, 'houd'); is((await oudVan(p, 'klaverjas')).map(x => [x.n, x.t, x.r, x.v]), [[['Wij', 'Zij'], [120, 62], 1, 16]], 'klaverjas bewaard'); ok(await p.locator('#potjes li').isVisible() && await p.locator('#halfnoot').isVisible(), 'klaverjas: eerder potje niet in beeld');
+    await menu(p, 'undo'); is([await stand(p), await oudVan(p, 'klaverjas')], [['120', '62'], []], 'klaverjas bewaren ongedaan');
   });
   spel('boerenbridge', async (p, S) => {
     for (let i = 0; i < 4; i++) await p.fill(`#spelers [data-n="${i}"]`, N[i]); await p.selectOption('#max', '3'); await p.selectOption('#vorm', 'op'); await p.click('#start');
     for (let r = 1; r < 4; r++) { for (let i = 0; i < 4; i++) await p.click(`#invoer [data-i="${i}"] [data-d="-1"]`); await p.click('#save'); for (let i = 0; i < r; i++) await p.click('#invoer [data-i="2"] [data-d="1"]'); await p.click('#save') }
     is(await stand(p), ['30', '30', '\u221218', '30'], 'boerenbridge stand'); is(await p.textContent('#titel'), 'Anne, Bram en Daan winnen', 'boerenbridge winnaar');
-    await p.click('#again'); is([(await S()).deler, (await S()).bezig], [1, false], 'boerenbridge: de volgende schudt'); await menu(p, 'undo'); is([(await S()).deler, (await S()).rondes.length], [0, 3], 'boerenbridge ongedaan');
+    await p.evaluate(() => { const k = 'boerenbridge-v1', j = JSON.parse(localStorage[k]); j.d = '2026-12-01'; localStorage[k] = JSON.stringify(j) }); await p.reload(); await p.click('#again'); is((await oudVan(p, 'boerenbridge'))[0].d, '2026-12-01', 'boerenbridge: datum van de laatste ronde'); is([(await S()).deler, (await S()).bezig], [1, false], 'boerenbridge: de volgende schudt'); is(await tabel(p), ['Anne 1 1 30 30', 'Bram 1 1 30 30', 'Daan 1 1 30 30', 'Chris 1 0 \u221218 \u221218'], 'boerenbridge tabel');
+    is(await p.evaluate(() => JSON.parse(localStorage['spelers-v1']).namen), N.slice(0, 4), 'boerenbridge: namen onthouden'); await menu(p, 'undo'); is(await oudVan(p, 'boerenbridge'), [], 'boerenbridge uit de lijst'); is([(await S()).deler, (await S()).rondes.length], [0, 3], 'boerenbridge ongedaan');
     await p.click('#rows tr:last-child button'); await p.selectOption('#verz', '0'); await p.click('#save'); is((await stand(p))[0], '10', 'boerenbridge verzaakt');
   });
   spel('scorebord', async (p, S) => {
     for (let i = 0; i < 3; i++) await p.fill(`#spelers [data-n="${i}"]`, N[i]); await p.fill('#tot', '100'); await p.click('#start'); await p.fill('[data-p="0"]', '60'); await p.fill('[data-p="1"]', '20'); await p.click('[data-min="1"]'); await p.click('#save');
     is(await stand(p), ['60', '\u221220', '0'], 'scorebord stand'); await p.fill('[data-p="0"]', '40'); await p.click('#save'); is(await p.textContent('#titel'), 'Anne wint', 'scorebord winnaar'); await p.click('#door'); ok(await p.locator('#entry').isVisible(), 'scorebord doorspelen');
-    await menu(p, 'reset', 2); is((await S()).bezig, false, 'scorebord nieuw potje'); ok(await p.locator('main #wint').isVisible(), 'scorebord: regels niet op de pagina'); await menu(p, 'undo'); is(await stand(p), ['100', '\u221220', '0'], 'scorebord ongedaan');
+    await stop(p, 'houd'); is((await S()).bezig, false, 'scorebord nieuw potje'); is(await tabel(p), ['Anne 1 1', 'Bram 1 0', 'Chris 1 0'], 'scorebord tabel'); ok(await p.locator('main #wint').isVisible(), 'scorebord: regels niet op de pagina'); await menu(p, 'undo'); is(await stand(p), ['100', '\u221220', '0'], 'scorebord ongedaan');
   });
   spel('yahtzee', async (p, S) => {
     await p.click('#start');
     await p.evaluate(() => { let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { for (let k = 0; k < 5; k++) document.querySelector(`#stenen [data-o="${1 + Math.floor(R() * 6)}"]`).click(); [...document.querySelectorAll('#rows td.beurt button.open:not(:disabled)')].sort((a, b) => b.textContent - a.textContent)[0].click() } });
     ok(await p.locator('#end').isVisible(), 'yahtzee: potje niet klaar na 26 beurten'); const s = await S(); is(await stand(p), s.kaart.map(k => String(Object.keys(k).reduce((t, c) => t + (c === 'x' ? 100 * k.x : k[c]), 0) + ([1, 2, 3, 4, 5, 6].reduce((t, i) => t + k['b' + i], 0) >= 63 ? 35 : 0))), 'yahtzee stand');
-    await p.click('#again'); is([(await S()).oud.length, (await S()).begin], [1, 1], 'yahtzee bewaard'); await menu(p, 'undo'); is([(await S()).oud.length, (await S()).begin, (await S()).bezig], [0, 0, true], 'yahtzee ongedaan');
+    await p.click('#again'); is([(await S()).oud.length, (await S()).begin], [1, 1], 'yahtzee bewaard'); ok((await S()).oud[0].d === (await S()).d, 'yahtzee: datum van de laatste beurt'); await menu(p, 'undo'); is([(await S()).oud.length, (await S()).begin, (await S()).bezig], [0, 0, true], 'yahtzee ongedaan');
   });
   spel('darten', async (p, S) => {
     await p.selectOption('#van', '170'); await p.click('#start'); const gooi = async g => { for (const c of String(g)) await p.click(`[data-c="${c}"]`); await p.click('#save') };
     await gooi(130); await gooi(60); is(await p.textContent('#hint'), 'Uit met D20', 'darten uitgooien'); await gooi(39); is((await p.textContent('#rij')).replace(/\s+/g, ' '), 'Speler 140Speler 2110', 'darten kapot'); await gooi(10); await p.click('[data-c=over]'); await p.click('#save');
     is(await p.textContent('#wie'), 'Speler 1 wint', 'darten winnaar'); await p.click('#verder'); is([(await S()).begin, (await S()).legs.length], [1, 1], 'darten volgende leg'); await p.click('#undo'); await p.click('#undo'); is((await S()).beurten.length, 4, 'darten terug');
-    await menu(p, 'reset', 2); is((await S()).bezig, false, 'darten nieuw potje');
+    await stop(p, 'houd'); is((await S()).bezig, false, 'darten nieuw potje'); is((await oudVan(p, 'darten')).map(({ d, ...x }) => x), [{ n: ['Speler 1', 'Speler 2'], v: 170, s: [130, 70], k: [2, 2], b: [130, 60], l: [0, 0] }], 'darten bewaard'); ok(!await p.locator('#stats').isVisible(), 'darten: Speler 1 staat in de tabel');
+    await p.click('#undo'); is([(await S()).beurten.length, await oudVan(p, 'darten')], [4, []], 'darten bewaren ongedaan');
   });
   spel('keuren', async (p, S) => {
     await p.fill('#tn', 'Lin'); await p.click('[data-k=smaak][data-v="5"]'); await p.click('[data-k=knap][data-v="4"]'); is(await p.getAttribute('#av', 'aria-label'), 'Gemiddelde 4,5', 'keuren gemiddelde'); await menu(p, 'reset', 2); is((await S('loempia-v1')).tents[0].scores, {}, 'keuren nieuwe tocht');
     await menu(p, 'undo'); is((await S('loempia-v1')).tents[0].scores, { smaak: 5, knap: 4 }, 'keuren ongedaan'); await p.selectOption('#kies', '+'); ok(!await p.locator('#menuknop').isVisible(), 'keuren: menu bij eigen lijst'); await p.fill('#vn', 'Films'); await p.click('#vok'); is((await S()).eigen[0].naam, 'Films', 'keuren eigen lijst');
     await menu(p, 'pas'); await p.click('#vweg'); await p.click('#vweg'); is((await S()).eigen, [], 'keuren lijst weg'); await menu(p, 'heel'); is((await S()).nu, (await S()).eigen[0].id, 'keuren lijst terug');
+  });
+  // namen kiezen: aantikken vult het eerste lege vak, nog eens tikken haalt weg, en in het menu van het hoofdscherm haal je een naam uit de lijst
+  for (const [a, leeg, max] of [['boerenbridge', 4, 8], ['scorebord', 3, 8], ['darten', 2, 6], ['yahtzee', 2, 6]]) if (!alleen || a === alleen) werk.push(async () => {
+    const p = await open({ ...NAMEN, 'spelers-v1': { namen: [...N, 'Ina'] } }), S = () => p.evaluate(a => JSON.parse(localStorage[a + '-v1']).spelers, a), tik = n => p.click(`#bekend >> text="${n}"`); await p.goto(U + a + '/');
+    await tik('Chris'); await tik('Anne'); is(await S(), ['Chris', 'Anne', ...Array(leeg - 2).fill('')], `${a}: namen kiezen`); await tik('Chris'); is((await S()).filter(Boolean), ['Anne'], `${a}: naam weg`);
+    for (const n of N.slice(1, max)) await tik(n); is(await S(), N.slice(0, max), `${a}: ${max} spelers`); ok(await p.locator('#bekend button:disabled').count() === 9 - max, `${a}: meer dan ${max} spelers kan`);
+    await p.click('#start'); is(await p.evaluate(() => JSON.parse(localStorage['spelers-v1']).namen), [...N, 'Ina'], `${a}: volgorde van de namen`); is(p.mis, [], `${a}: namen, meldingen`); await p.context().close();
+  });
+  if (!alleen || alleen === 'home') werk.push(async () => {
+    const p = await open(STAND.home.bezig); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen li').count(), 4, 'hoofdscherm: namen uit bestaande potjes'); await p.click('[aria-label="Bram weghalen"]');
+    await p.goto(U + 'darten/'); await p.click('#menuknop'); await p.click('#reset'); await p.click('#gooi'); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen span').allTextContents(), ['Anne', 'Bram', 'Chris', 'Daan'], 'hoofdscherm: naam komt terug als je hem gebruikt'); await p.context().close();
   });
   // het scherm blijft aan tijdens een potje, en mag weer uit als het klaar is
   for (const [a, klaar] of [['klaverjas', 1], ['boerenbridge', 1], ['yahtzee', 1], ['scorebord', 1], ['darten', 0]]) if (!alleen || a === alleen) for (const s of klaar ? ['bezig', 'klaar'] : ['bezig']) werk.push(async () => {

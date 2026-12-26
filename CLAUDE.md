@@ -9,7 +9,7 @@ Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps
 
 ## Techniek
 - Elke app is één los HTML-bestand met eigen CSS en JS. Geen frameworks, geen libraries, geen build-stap.
-- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`, de lijst loempia in keuren), `keuren-v1` (met `-terug`), `stretch-v1`, en `boerenbridge-v1`, `yahtzee-v1`, `scorebord-v1` en `darten-v1` (alle vier met `-invoer` en `-terug`). Kloppen opgeslagen gegevens niet, dan bewaart de app het origineel onder dezelfde sleutel met `-kapot`.
+- Werking, opslagsleutels en de vorm van de opgeslagen data blijven gelijk, anders raakt Jasper scores en vinkjes kwijt. De sleutels zijn `klaverjas-v1` (met `-invoer` en `-terug`), `loempia-v1` (met `-terug`, de lijst loempia in keuren), `keuren-v1` (met `-terug`), `stretch-v1`, en `boerenbridge-v1`, `yahtzee-v1`, `scorebord-v1` en `darten-v1` (alle vier met `-invoer` en `-terug`). Eerdere potjes staan in `klaverjas-v1-oud`, `boerenbridge-v1-oud`, `darten-v1-oud` en `scorebord-v1-oud` (yahtzee bewaart ze in `yahtzee-v1` zelf), en de namen die je kunt kiezen in `spelers-v1`. Kloppen opgeslagen gegevens niet, dan bewaart de app het origineel onder dezelfde sleutel met `-kapot`.
 - Opslaan gaat via `haal()`, `lees()` en `bewaar()`, zoals in `sjabloon/`: in localStorage, met `window.name` als reserve.
 - Stukken tussen `/* gedeeld: naam */` en `/* einde gedeeld */` zijn in elke app letterlijk gelijk. Verander ze overal tegelijk.
 - Alles werkt offline op een iPhone 15 (393×852), in licht en donker.

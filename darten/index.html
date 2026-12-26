@@ -164,6 +164,33 @@ html:has(#menu[open]){overflow:hidden}
 #spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
 #spelregels b{font-weight:600}
 /* einde gedeeld */
+/* gedeeld: potjes */
+/* de eerdere potjes, onder een nieuw potje en onder een potje dat klaar is */
+#oud{margin-top:32px}
+#oud h2{margin:0}
+#oud table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 0}
+#oud th,#oud td{width:auto;padding:10px 0;border-bottom:1px solid var(--lijn);font-size:18px;font-weight:400;line-height:1.4;color:inherit;text-align:right}
+#oud thead th{font-size:15px;color:var(--mut)}
+#oud tbody th{font-weight:600}
+#oud tbody tr:active{background:none}
+#oud th:first-child{width:34%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oud .noot{margin-top:8px}
+#oud h2~h2{margin-top:24px}
+#potjes{list-style:none;margin:8px 0 0;padding:0}
+#potjes li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#potjes small{display:block;font-size:15px;color:var(--mut)}
+#wis{width:100%;margin-top:16px}
+/* einde gedeeld */
+/* gedeeld: stoppen */
+/* de vraag in het menu als je opnieuw begint terwijl er nog een potje loopt */
+#vraag{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+#vraag p{grid-column:1/-1}
+/* einde gedeeld */
+/* gedeeld: kiezer */
+/* bekende namen, om aan te tikken bij een nieuw potje */
+#bekend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#bekend button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* einde gedeeld */
 </style>
 </head>
 <body>
@@ -184,6 +211,7 @@ html:has(#menu[open]){overflow:hidden}
   <section id="opzet">
     <h2>Spelers</h2>
     <p class="klein mut">In de volgorde waarin jullie gooien. Alleen oefenen kan ook.</p>
+    <div id="bekend" role="group" aria-label="Bekende namen"></div>
     <div id="spelers"></div>
     <button type="button" id="erbij">Speler erbij</button>
     <div class="inst"><label for="van">Aftellen vanaf</label><span class="kies"><select id="van"><option>170</option><option>301</option><option>501</option><option>701</option></select></span></div>
@@ -209,12 +237,24 @@ html:has(#menu[open]){overflow:hidden}
     <h2>Per beurt</h2>
     <table><thead><tr><th>Speler</th><th aria-label="Gemiddeld">Gem.</th><th>Hoogste</th><th>Legs</th></tr></thead><tbody id="rows"></tbody></table>
   </section>
+  <section id="oud">
+    <h2 id="oudkop">Alle potjes</h2>
+    <table id="stats"><thead><tr><th>Naam</th><th>Potjes</th><th>Winst</th><th>Gem.</th><th>Beste</th></tr></thead><tbody id="statrows"></tbody></table>
+    <p class="klein mut noot">Gem. en Beste zijn punten per beurt.</p>
+    <h2>Laatste potjes</h2>
+    <ul id="potjes"></ul>
+    <button type="button" id="wis">Eerdere potjes wissen</button>
+  </section>
 </main>
 <dialog id="menu" aria-labelledby="mh">
   <div class="rand" aria-hidden="true"></div>
   <div class="mkop"><h2 id="mh">Darten</h2><button type="button" id="mdicht">Sluiten</button></div>
   <div class="knoppen">
     <button type="button" id="reset">Nieuw potje</button>
+    <div id="vraag" role="group" aria-labelledby="vt" hidden>
+      <p class="klein mut" id="vt">Dit potje loopt nog. Bewaar je het, dan telt de stand van nu.</p>
+      <button type="button" id="houd">Bewaren</button><button type="button" id="gooi">Weggooien</button>
+    </div>
     <button type="button" id="deel">Deel deze app</button>
   </div>
 </dialog>
@@ -251,17 +291,55 @@ const lees=(k,begin,goed)=>{
 };
 /* einde gedeeld */
 
+/* gedeeld: potjes */
+// De eerdere potjes: hoe iedereen het deed, en de laatste tien. lijst: alle potjes, het oudste eerst, elk met d (de datum)
+// en n (de namen). tabel: de potjes die meetellen in de tabel. tel(p,i): wat speler i in dat potje deed, met w (gewonnen),
+// s en k (het gemiddelde is s gedeeld door k) en b (de beste). rij(r): de cellen na de naam. regel(p): de tekst bij een potje.
+// Wie geen naam heeft (Speler 1) staat niet in de tabel, want dat kan elke keer iemand anders zijn.
+const DATUM=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+const vandaag=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const uitslag=(p,laag)=>p.n.map((n,i)=>[n,p.t[i]]).sort((a,b)=>laag?a[1]-b[1]:b[1]-a[1]).map(([n,t])=>`${n} ${fmt(t)}`).join(', ');
+function eerder({lijst,tabel,tel,rij,regel}){
+  const M=new Map();
+  tabel.forEach(p=>p.n.forEach((n,i)=>{
+    if(/^Speler \d$/.test(n))return;
+    const id=n.toLowerCase(),r=M.get(id)||{p:0,w:0,s:0,k:0,b:-Infinity},x=tel(p,i);
+    M.set(id,{n,p:r.p+1,w:r.w+(x.w?1:0),s:r.s+x.s,k:r.k+x.k,b:Math.max(r.b,x.b)});
+  }));
+  const R=[...M.values()].map(r=>({...r,g:r.k?r.s/r.k:null})).sort((a,b)=>b.w-a.w||(b.g??-1e9)-(a.g??-1e9));
+  $('oudkop').hidden=$('stats').hidden=!R.length;
+  $('statrows').innerHTML=R.map(r=>`<tr><th scope="row">${esc(r.n)}</th>${rij(r).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+  $('potjes').innerHTML=lijst.slice(-10).reverse().map(p=>{
+    const[a,b]=regel(p);return`<li><small>${new Date(p.d+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}, ${esc(a)}</small>${esc(b)}</li>`}).join('');
+}
+/* einde gedeeld */
+/* gedeeld: namen */
+// De namen die je kunt kiezen bij een nieuw potje, voor alle spellen samen. De laatst gebruikte staat vooraan.
+// Bestaat de lijst nog niet, dan komt hij uit de potjes die er al zijn.
+const NK='spelers-v1',zelfde=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const uniek=L=>L.filter((n,i)=>typeof n==='string'&&n.trim()&&!/^Speler \d$/.test(n.trim())&&L.findIndex(x=>typeof x==='string'&&zelfde(x,n))===i).map(n=>n.trim()).slice(0,30);
+function namen(){
+  const L=x=>Array.isArray(x)?x:[],j=haal(NK);if(j&&Array.isArray(j.namen))return uniek(j.namen);
+  return uniek(['yahtzee','boerenbridge','darten','scorebord'].flatMap(a=>{const s=haal(a+'-v1')||{};return[...L(s.spelers),...[...L(s.oud)].reverse().flatMap(p=>L(p&&p.n))]}));
+}
+/* einde gedeeld */
+
 // ---------- Gegevens ----------
 // S: het spel. beurten: wat er deze leg per beurt gegooid is, om en om vanaf speler begin.
-//    legs: de gespeelde legs, elk met begin en beurten. invoer: de cijfers die nu op het blok zijn getikt, als tekst.
+//    d: de dag van de laatste beurt. legs: de gespeelde legs, elk met begin en beurten. invoer: de cijfers die nu op het blok zijn getikt, als tekst.
 const MAX=6;
 let S=lees(KEY,{spelers:['',''],bezig:false,van:501,dubbel:true,begin:0,beurten:[],legs:[]},
   j=>past({spelers:[''],bezig:false,van:0,dubbel:false,begin:0,beurten:[0],legs:[{begin:0,beurten:[0]}]},j)&&j.spelers.length>0&&j.van>0
     &&[j,...j.legs].every(l=>l.begin>=0&&l.begin<j.spelers.length));
 let invoer=haal(KD);if(typeof invoer!=='string')invoer='';
 let hist=haal(KU);if(!Array.isArray(hist))hist=[];
+// oud: de eerdere potjes, onder een eigen sleutel, elk met d (datum), n (namen), v (vanaf), en per speler l (gewonnen legs),
+//    s (alle punten), k (het aantal beurten) en b (de hoogste beurt)
+const KO=KEY+'-oud';
+let oud=lees(KO,{potjes:[]},j=>past({potjes:[{d:DATUM,n:[''],v:0,l:[0],s:[0],k:[0],b:[0]}]},j)
+  &&j.potjes.every(p=>[p.l,p.s,p.k,p.b].every(x=>x.length===p.n.length))).potjes;
 const store=()=>{bewaar(KEY,S);bewaar(KD,invoer)};
-const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();bewaar(KU,hist)};
+const snap=()=>{hist.push(JSON.stringify({...S,n:oud.length}));if(hist.length>40)hist.shift();bewaar(KU,hist)};
 const naam=i=>(S.spelers[i]||'').trim()||`Speler ${i+1}`;
 
 // LET OP: het hoofdscherm (index.html, GETAL.darten) heeft een letterlijke kopie van kapot() en speel().
@@ -306,6 +384,7 @@ function render(){
   $('reset').hidden=!spel||klaar;$('bord').classList.toggle('uit',klaar);$('kterug').hidden=!hist.length;
   $('undo').textContent=spel&&S.beurten.length?'Vorige beurt terug':'Ongedaan maken';
   $('rl').textContent=spel?`Leg ${S.legs.length+1}, vanaf ${S.van}`:'';
+  toonOud();
   if(!spel){spelersLijst(1);$('van').value=String(S.van);$('dubbel').value=S.dubbel?'ja':'nee';return}
   const i=klaar?st.w:st.beurt,over=st.over[i],keer=S.beurten.filter((_,j)=>(S.begin+j)%n===i).length;
   $('wie').textContent=klaar?`${naam(i)} ${n>1?'wint':'is uit'}`:naam(i);
@@ -339,13 +418,28 @@ function form(over){
 }
 const alle=()=>[...S.legs,{begin:S.begin,beurten:S.beurten}];
 const gewonnen=i=>alle().filter(l=>speel(S,l).w===i).length;
-function cijfers(){
+// per speler: alle punten samen, het aantal beurten, de hoogste beurt en de gewonnen legs
+function telling(){
   const n=S.spelers.length,som=Array(n).fill(0),keer=Array(n).fill(0),top=Array(n).fill(0);
   for(const l of alle()){
     const over=Array(n).fill(S.van);
     l.beurten.forEach((g,j)=>{const i=(l.begin+j)%n,p=kapot(S,over[i],g)?0:g;over[i]-=p;som[i]+=p;keer[i]++;top[i]=Math.max(top[i],p)});
   }
-  $('rows').innerHTML=S.spelers.map((_,i)=>`<tr><td>${esc(naam(i))}</td><td><b>${keer[i]?(som[i]/keer[i]).toFixed(1).replace('.',','):'\u2013'}</b></td><td>${keer[i]?top[i]:'\u2013'}</td><td>${gewonnen(i)}</td></tr>`).join('');
+  return{s:som,k:keer,b:top,l:S.spelers.map((_,i)=>gewonnen(i))};
+}
+const decimaal=x=>x.toFixed(1).replace('.',',');
+function cijfers(){
+  const{s,k,b,l}=telling();
+  $('rows').innerHTML=S.spelers.map((_,i)=>`<tr><td>${esc(naam(i))}</td><td><b>${k[i]?decimaal(s[i]/k[i]):'\u2013'}</b></td><td>${k[i]?b[i]:'\u2013'}</td><td>${l[i]}</td></tr>`).join('');
+}
+// Wie de meeste legs wint, wint het potje. Bij gelijk wint niemand.
+const potje=()=>({d:DATUM(S.d)?S.d:vandaag(),n:S.spelers.map((_,i)=>naam(i)),v:S.van,...telling()});
+function toonOud(){
+  $('oud').hidden=!oud.length||S.bezig;if($('oud').hidden)return;
+  eerder({lijst:oud,tabel:oud,
+    tel:(p,i)=>({w:p.n.length>1&&p.l[i]>0&&p.l.every((x,j)=>j===i||x<p.l[i]),s:p.s[i],k:p.k[i],b:p.b[i]}),
+    rij:r=>[r.p,r.w,r.g===null?'\u2013':decimaal(r.g),r.b],
+    regel:p=>[`vanaf ${p.v}`,p.n.length>1?`Legs: ${uitslag({n:p.n,t:p.l})}`:`${p.n[0]}: ${p.l[0]} ${p.l[0]===1?'leg':'legs'}, gemiddeld ${p.k[0]?decimaal(p.s[0]/p.k[0]):0}`]});
 }
 
 function spelersLijst(min){
@@ -356,11 +450,11 @@ function spelersLijst(min){
     if(document.activeElement!==inp)inp.value=S.spelers[i];
     w.disabled=n<=min;w.setAttribute('aria-label',`${naam(i)} weghalen`);
   });
-  $('erbij').disabled=n>=MAX;
+  $('erbij').disabled=n>=MAX;kiezer();
 }
 
 // ---------- Bediening ----------
-const zet=()=>{store();render()};
+const zet=()=>{store();render()},aantal=zet;
 $('blok').innerHTML=[1,2,3,4,5,6,7,8,9].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')
   +'<button type="button" class="woord" data-c="wis">Wis</button><button type="button" data-c="0">0</button><button type="button" class="woord" data-c="over">Rest</button>';
 $('blok').querySelector('[data-c=over]').setAttribute('aria-label','Rest: ik ben uit');
@@ -372,10 +466,10 @@ $('blok').addEventListener('click',e=>{
   else invoer=String(+(invoer+c)).slice(0,3);
   zet();
 });
-$('save').addEventListener('click',()=>{snap();S.beurten.push(+invoer);invoer='';zet();window.scrollTo(0,0)});
+$('save').addEventListener('click',()=>{snap();S.d=vandaag();S.beurten.push(+invoer);invoer='';zet();window.scrollTo(0,0)});
 // de volgende leg begint een ander
 $('verder').addEventListener('click',()=>{snap();S.legs.push({begin:S.begin,beurten:S.beurten});S.begin=(S.begin+1)%S.spelers.length;S.beurten=[];invoer='';zet();window.scrollTo(0,0)});
-$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());invoer='';bewaar(KU,hist);zet();window.scrollTo(0,0)});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;const{n,...s}=JSON.parse(hist.pop());S=s;oudTerug(n);invoer='';bewaar(KU,hist);zet();window.scrollTo(0,0)});
 
 document.addEventListener('input',e=>{const i=e.target.dataset.n;if(i===undefined)return;S.spelers[+i]=e.target.value;zet()});
 document.addEventListener('keydown',e=>{
@@ -386,8 +480,12 @@ $('erbij').addEventListener('click',()=>{S.spelers.push('');zet();$('spelers').l
 $('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.spelers.splice(+b.dataset.weg,1);zet()});
 $('van').addEventListener('change',e=>{S.van=+e.target.value;zet()});
 $('dubbel').addEventListener('change',e=>{S.dubbel=e.target.value==='ja';zet()});
-$('start').addEventListener('click',()=>{Object.assign(S,{bezig:true,begin:0,beurten:[],legs:[]});hist=[];bewaar(KU,hist);invoer='';zet();window.scrollTo(0,0)});
-function nieuwPotje(){snap();Object.assign(S,{bezig:false,begin:0,beurten:[],legs:[]});invoer='';zet();window.scrollTo(0,0)}
+$('start').addEventListener('click',()=>{onthoud();Object.assign(S,{bezig:true,begin:0,beurten:[],legs:[]});hist=[];bewaar(KU,hist);invoer='';zet();window.scrollTo(0,0)});
+const gespeeld=()=>S.beurten.length+S.legs.length>0;
+function nieuwPotje(houd){
+  snap();if(houd&&gespeeld())zetOud([...oud,potje()]);onthoud();
+  Object.assign(S,{bezig:false,begin:0,beurten:[],legs:[]});invoer='';zet();window.scrollTo(0,0);
+}
 /* gedeeld: menu */
 const menu=$('menu');
 $('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
@@ -405,8 +503,36 @@ $('deel').addEventListener('click',()=>{
   else zeg('Delen kan hier niet');
 });
 /* einde gedeeld */
-zeker('reset',()=>{menu.close();nieuwPotje()});
-$('again').addEventListener('click',nieuwPotje);
+/* gedeeld: stoppen */
+// Nieuw potje. Een potje dat klaar is, gaat vanzelf naar de eerdere potjes. Loopt het nog, dan vraagt het menu of je het
+// bewaart. Ongedaan maken haalt het ook weer uit de eerdere potjes: elke stap terug weet hoeveel dat er waren.
+const zetOud=L=>{oud=L;bewaar(KO,{potjes:oud})};
+const oudTerug=n=>{if(n<oud.length)zetOud(oud.slice(0,n))};
+$('reset').addEventListener('click',()=>{if(loopt()&&gespeeld())$('vraag').hidden=!$('vraag').hidden;else{menu.close();nieuwPotje(true)}});
+$('houd').addEventListener('click',()=>{menu.close();nieuwPotje(true)});
+$('gooi').addEventListener('click',()=>{menu.close();nieuwPotje(false)});
+$('again').addEventListener('click',()=>nieuwPotje(true));
+menu.addEventListener('close',()=>{$('vraag').hidden=true});
+zeker('wis',()=>{zetOud([]);hist=[];bewaar(KU,hist);render()});
+/* einde gedeeld */
+/* gedeeld: kiezer */
+// Bekende namen als knoppen boven de spelers. Een tik zet de naam in het eerste lege vak, of in een nieuw vak. Nog een tik
+// haalt hem weer weg. De knoppen blijven op hun plek staan, zodat je er snel een paar achter elkaar aantikt.
+const onthoud=()=>bewaar(NK,{namen:uniek([...S.spelers,...namen()])});
+const plekVan=n=>S.spelers.findIndex(x=>zelfde(x,n));
+function kiezer(){
+  const b=$('bekend'),L=namen().slice(0,10),id=JSON.stringify(L),vol=S.spelers.length>=MAX&&S.spelers.every(x=>x.trim());
+  b.hidden=!L.length;if(b.dataset.id!==id){b.dataset.id=id;b.innerHTML=L.map(n=>`<button type="button">${esc(n)}</button>`).join('')}
+  [...b.children].forEach((el,i)=>{const erin=plekVan(L[i])>=0;el.setAttribute('aria-pressed',erin);el.disabled=vol&&!erin});
+}
+$('bekend').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=plekVan(b.textContent),leeg=S.spelers.findIndex(x=>!x.trim());
+  if(i>=0){const w=$('spelers').querySelector(`[data-weg="${i}"]`);if(!w.disabled){w.click();return}S.spelers[i]=''}
+  else if(leeg>=0)S.spelers[leeg]=b.textContent;else S.spelers.push(b.textContent);
+  aantal();
+});
+/* einde gedeeld */
 const loopt=()=>S.bezig;
 /* gedeeld: wakker */
 // Het scherm blijft aan zolang loopt() waar is, want tussen twee beurten raakt niemand de telefoon aan. Na een half uur

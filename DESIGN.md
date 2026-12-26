@@ -152,6 +152,12 @@ Stretch gebruikt tijdens het oefenen het hele scherm als vlak (zie Per app):
 
 **Klaar.** Is een potje klaar, dan staat bovenaan het vlak groot (44 px, 600) wie er wint: "Anne wint", "Chris en Daan winnen". Daaronder de stand, en op de achtergrond de knop Nieuw potje. Het heet overal "potje", nooit "spel".
 
+**Halverwege stoppen.** Tik je in het menu op Nieuw potje terwijl er nog een loopt, dan komt eronder de vraag met twee knoppen naast elkaar: Bewaren en Weggooien. Bij Yahtzee tellen halve potjes niet mee, dus daar is het een tweede tik ("Zeker? Tik nog eens"). Ongedaan maken haalt het potje ook weer uit de eerdere potjes.
+
+**Eerdere potjes.** Onder een nieuw potje en onder een potje dat klaar is staan "Alle potjes" (per naam: Potjes, Winst, Gem., Beste) en "Laatste potjes" (de laatste tien, met datum en eindstand). Rustig zwart-wit, met lijnen ertussen: dit lees je van dichtbij. Spelers zonder naam staan niet in de tabel, want Speler 1 kan elke keer iemand anders zijn. Bij klaverjas en boerenbridge gaat Gem. over hele potjes, bij darten zijn Gem. en Beste per beurt. Op het scorebord staan alleen Potjes en Winst, want daar speel je elke keer iets anders. De datum is de dag van de laatste ronde.
+
+**Namen kiezen.** Boven de spelers van een nieuw potje staan de laatste tien namen als knoppen, voor alle spellen samen. Een tik zet de naam in het eerste lege vak, nog een tik haalt hem weg. De knoppen blijven op hun plek, zodat je er snel een paar achter elkaar aantikt. Klaverjas heeft dit niet, want daar vul je teams in.
+
 **Scherm aan.** Zolang een potje loopt, gaat het scherm niet uit. Is het klaar, of raakt een half uur niemand de telefoon aan, dan mag dat weer wel.
 
 Scrolt het grote getal uit beeld, dan schuift er bovenin een smalle balk in met dat getal (24 px), in `--app` met `--op-app`. Zo is het belangrijkste getal altijd zichtbaar.
@@ -203,7 +209,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- Rechts naast de titel staat dezelfde menuknop als in de apps. In het menu staan "Deel mijn apps" en de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan. De kop van dit menu heeft geen appkleur, want het hoofdscherm heeft er geen.
+- Rechts naast de titel staat dezelfde menuknop als in de apps. In het menu staan "Deel mijn apps", de namen die je bij een nieuw potje kunt aantikken (met een knop om er een weg te halen) en de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan. De kop van dit menu heeft geen appkleur, want het hoofdscherm heeft er geen.
 - Wie de link in een browser opent, ziet onderaan de knop "Zet op je beginscherm", die naar die uitleg gaat. Vanaf het beginscherm staat die knop er niet.
 - Vanaf het beginscherm past alles op één iPhone 15 (393 × 759), ook met alle standen ingevuld. Komt er een app bij, dan scrolt het weer.
 - De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Beoordelen. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
