@@ -4,7 +4,7 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
 
 - `index.html`: het hoofdscherm, met per app een baan in zijn eigen kleur en het belangrijkste getal van die app.
 - `apps.js`: welke apps er op het hoofdscherm staan, in welke volgorde, onder welke kop en in welke kleur.
-- `klaverjas/`, `keuren/`, `stretch/`, `boerenbridge/`, `scorebord/`, `darten/`: de apps. Elke app is één HTML-bestand met eigen CSS en JS.
+- `klaverjas/`, `keuren/`, `stretch/`, `boerenbridge/`, `yahtzee/`, `scorebord/`, `darten/`: de apps. Elke app is één HTML-bestand met eigen CSS en JS.
 - `loempia/`: stuurt alleen nog door naar Keuren, waar loempia nu een lijst is.
 - `sjabloon/`: het begin van een nieuwe app.
 - `sw.js`: bewaart de bestanden van alle apps, zodat alles offline werkt.

@@ -278,6 +278,21 @@ const GETAL={
     const label=klaar?'Winnaar':'Koploper',tal=fmt(top).replace('-','\u2212');
     return{kort:[`${label} ${w}`,tal],ctx:klaar?'Klaar':`Ronde ${S.rondes.length+1}`,label,groot:[tal,w],spraak:`${label} ${w} met ${tal}`};
   }},
+  yahtzee:{leeg:'Nog niet gespeeld',lees(){
+    // LET OP: BONUS, AANTAL, boven(), totaal(), gevuld() en beurt() zijn letterlijk overgenomen uit yahtzee/index.html. Houd ze gelijk.
+    const BONUS={yahtzee:[63,35],yatzy:[63,50],maxi:[84,100]},AANTAL={yahtzee:13,yatzy:15,maxi:20};
+    const boven=k=>[1,2,3,4,5,6].reduce((t,v)=>t+(k['b'+v]||0),0);
+    const totaal=(S,i)=>{const k=S.kaart[i],[g,p]=BONUS[S.soort];return Object.keys(k).reduce((t,c)=>t+(c==='x'?100*k.x:k[c]),0)+(boven(k)>=g?p:0)};
+    const gevuld=(S,i)=>Object.keys(S.kaart[i]).filter(c=>c!=='x').length;
+    const beurt=S=>{const n=S.spelers.length,A=S.spelers.map((_,j)=>(S.begin+j)%n),m=Math.min(...A.map(i=>gevuld(S,i)));return m>=AANTAL[S.soort]?-1:A.find(i=>gevuld(S,i)===m)};
+    const S=haal('yahtzee-v1');
+    if(!(S&&S.bezig&&S.spelers.some((_,i)=>gevuld(S,i))))return null;
+    const T=S.spelers.map((_,i)=>totaal(S,i)),top=Math.max(...T),klaar=beurt(S)<0;
+    if(!isFinite(top))throw new Error('kapotte stand');
+    const w=reeks(T.flatMap((t,i)=>t===top?[(S.spelers[i]||'').trim()||`Speler ${i+1}`]:[]));
+    const label=klaar?'Winnaar':'Koploper',ronde=Math.min(...S.spelers.map((_,i)=>gevuld(S,i)))+1;
+    return{kort:[`${label} ${w}`,fmt(top)],ctx:klaar?'Klaar':`Ronde ${ronde} van ${AANTAL[S.soort]}`,label,groot:[fmt(top),w],spraak:`${label} ${w} met ${fmt(top)}`};
+  }},
   darten:{leeg:'Nog niet gegooid',lees(){
     // LET OP: kapot() en speel() zijn letterlijk overgenomen uit darten/index.html. Houd ze gelijk.
     const kapot=(S,over,g)=>g>over||(S.dubbel&&over-g===1);
@@ -317,6 +332,7 @@ const TEKEN={
   stretch:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="4.6" r="2.7"/><path class="lijn" d="M3 21l7-5 6-6.5M10 16l4.5 5M16 9.5l-2.6-6"/></svg>',
   boerenbridge:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 6 3.5 9.2 3.5 13.6a4.2 4.2 0 0 0 7.3 2.9L9 22h6l-1.8-5.5a4.2 4.2 0 0 0 7.3-2.9C20.5 9.2 14.5 6 12 2z"/></svg>',
   scorebord:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6V21H9zM2 10h6v11H2zM16 13.5h6V21h-6z"/></svg>',
+  yahtzee:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2h11A4.5 4.5 0 0 1 22 6.5v11a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 2 17.5v-11A4.5 4.5 0 0 1 6.5 2zM5.2 7.2a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM14.8 7.2a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM5.2 16.8a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM14.8 16.8a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"/></svg>',
   darten:'<svg class="teken" viewBox="0 0 24 24" aria-hidden="true"><circle class="lijn" cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="4.4"/></svg>'};
 // Elke baan krijgt de kleur uit apps.js: kleur in licht, donker in donker (zonder donker: dezelfde kleur).
 const baan=a=>{
@@ -374,11 +390,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)vul()});
 addEventListener('storage',vul);
 // Op de iPhone wordt een baan alleen donkerder bij aantikken als de pagina naar aanraking luistert.
 document.addEventListener('touchstart',()=>{},{passive:true});
-// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
 // Uitleg over het beginscherm. Op Android staan de stappen voor Samsung bovenaan.
 document.documentElement.classList.toggle('android',/android/i.test(navigator.userAgent));
 $('hulp').addEventListener('click',()=>{$('uitleg').showModal();$('uitleg').scrollTop=0});
 $('dicht').addEventListener('click',()=>$('uitleg').close());
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
 $('deel').addEventListener('click',()=>{
   const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel mijn apps'},3000)};
   if(navigator.share)navigator.share({title:'Mijn apps',url}).catch(()=>{});

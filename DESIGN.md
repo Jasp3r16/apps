@@ -62,6 +62,7 @@ Elke app heeft één eigen kleur `--app`, met een tekstkleur `--op-app`. In donk
 | Keuren (zonnegeel, in donker amber) | #ffd23f | zwart, 14,5:1 | #ffb81f | zwart, 12,1:1 |
 | Stretch (lavendelblauw) | #9db4ff | zwart, 10,4:1 | #4a5cf0 | wit, 5,1:1 |
 | Boerenbridge (appelgroen) | #5fd68b | zwart, 11,5:1 | #0b8043 | wit, 5,0:1 |
+| Yahtzee (violet) | #c79bff | zwart, 9,6:1 | #8232cf | wit, 6,4:1 |
 | Scorebord (turquoise) | #4fd0e8 | zwart, 11,5:1 | #007d96 | wit, 4,8:1 |
 | Darten (oranje) | #ff8f3d | zwart, 9,3:1 | #c04a00 | wit, 5,0:1 |
 | Sjabloon (betongrijs, alleen een voorbeeld) | #cdc8bd | zwart, 12,6:1 | #57534d | wit, 7,6:1 |
@@ -213,6 +214,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 | Keuren | "3 gescoord" | "Beste loempia", of de lijst die je het laatst open had | het cijfer van de koploper, met de naam erachter | |
 | Stretch | | "Deze week" | het aantal keer deze week, ochtend en avond samen, met "keer" erachter | de week als bolletjes. Gedaan als je die dag minstens één routine deed |
 | Boerenbridge | "Ronde 5 van 15", of "Klaar" | "Koploper", of "Winnaar" | de hoogste stand, met de naam erachter | |
+| Yahtzee | "Ronde 5 van 13", of "Klaar" | "Koploper", of "Winnaar" | de hoogste stand, met de naam erachter | |
 | Scorebord | "Ronde 5", of "Klaar" | "Koploper", of "Winnaar" | de beste stand, met de naam erachter | |
 | Darten | "Leg 2" | "Jasper gooit", of "Jasper is uit in" | wat die nog over heeft, met "over", of het aantal beurten | |
 
@@ -261,6 +263,10 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
   - De punten zijn instelbaar, ook tijdens een potje: alle rondes tellen dan opnieuw.
   - Helemaal onderaan staan de spelregels in zes punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
+- **Yahtzee** (op tafel): op het violette vlak staat de stand van alle spelers, met wie er gooit omgekeerd, net als bij darten. Tot twee spelers op 66 px, daarboven op 44 px.
+  - Daaronder de hele scorekaart: een rij per vakje, een kolom per speler. De namen blijven bij het scrollen bovenaan staan. Een open vakje van wie er gooit heeft een rand, een ingevuld vakje niet.
+  - De vaste balk onderaan heeft de stenen. Zijn ze alle 5 (of 6) ingetikt, dan staat in elk open vakje wat het oplevert. Tik je zonder stenen op een vakje, dan toont dezelfde balk de punten die daar kunnen.
+  - Onder de tussenstand "Boven" staat hoeveel je voor of achter ligt op de bonus.
 - **Scorebord** (op tafel): dezelfde opbouw als boerenbridge. Een stand van vijf tekens of meer gaat een maat kleiner (44 px, bij meer dan vier spelers 24 px). De cijfertoetsen van de iPhone hebben geen min, daarom staat naast elk veld een knop +/−.
 - **Darten** (naast het bord): op het oranje vlak staat wie er gooit, met wat die nog over heeft op 152 px. Dat getal springt en rolt niet, want elke beurt is het van een ander. Daaronder hoe je uit kunt gooien en alle spelers, met wie gooit omgekeerd.
   - Je voert de beurt in op een eigen cijferblok van 56 px, zonder toetsenbord. "Rest" vult in één tik in wat er nog stond.

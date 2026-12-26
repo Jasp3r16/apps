@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yahtzee</title>
+<!-- De kleur van deze app: hier, en alleen hier. Eerst licht, dan donker, als #rrggbb. Zet dezelfde twee kleuren in apps.js.
+     Het vlak, de hoofdknop en de statusbalk krijgen deze kleur; zwart of wit erop wordt uitgerekend (zie het script hieronder).
+     Violet met zwarte tekst, in donker dieper violet met witte tekst. -->
+<meta name="theme-color" content="#c79bff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#8232cf" media="(prefers-color-scheme: dark)">
+<script>
+// --app en --op-app komen uit de twee regels hierboven, zodat vlak, hoofdknop en statusbalk altijd dezelfde kleur hebben.
+// De tekst erop wordt zwart of wit, wat het meeste contrast geeft: dezelfde regel als de baan op het hoofdscherm.
+{
+  const kleur = s => document.querySelector(`meta[name=theme-color][media*=${s}]`).content;
+  const op = h => {
+    const l = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const L = .2126 * l[0] + .7152 * l[1] + .0722 * l[2];
+    return 1.05 / (L + .05) > (L + .05) / .05 ? '#fff' : '#000';
+  };
+  const k = kleur('light'), d = kleur('dark');
+  document.documentElement.style.cssText += `--app:light-dark(${k},${d});--op-app:light-dark(${op(k)},${op(d)})`;
+}
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Yahtzee">
+<link rel="apple-touch-icon" href="../icons/yahtzee.png">
+<link rel="icon" href="../icons/yahtzee.png">
+<style>
+/* ---------- Thema: letter, kleuren en basis. Zie DESIGN.md en laat dit blok in elke app gelijk. ---------- */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;
+  src:url(../fonts/instrument-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);
+  --ink:light-dark(#000,#fff);
+  --mut:light-dark(#545454,#a0a0a0);
+  --lijn:light-dark(#dedede,#2e2e2e);
+  --veld:light-dark(#f0f0f0,#1c1c1e);
+  --nat:#1a56b0;
+  --snel:160ms;--rustig:520ms;--veer:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* anders maakt de iPhone tekst groter bij draaien */
+body{background:var(--bg);color:var(--ink);font:400 18px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}
+h1,h2{font-size:24px;font-weight:600;line-height:1.15}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 16px;cursor:pointer;touch-action:manipulation;
+  transition:transform var(--snel) var(--veer),background-color 240ms var(--veer),color 240ms var(--veer)}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{color:var(--mut);cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hoofd{width:100%;min-height:56px;background:var(--app);color:var(--op-app);font-weight:600}
+.hoofd:disabled{background:var(--veld);color:var(--mut)}
+.klein{font-size:15px}
+.mut{color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.kop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.kop a{flex:none;display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.kop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opslag{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--veld);font-size:15px}
+/* Groot getal: iets smaller gezet, zodat het groter kan. Met de klasse rol schuiven de cijfers naar hun nieuwe waarde:
+   alleen voor scores. Een timer is gewone tekst en springt. */
+.getal{font-weight:650;font-stretch:85%;letter-spacing:-.02em;line-height:1}
+.rol{display:flex}
+.rol .c{display:block;height:1em;overflow:hidden}
+.rol .sep{overflow:visible}
+.rol .band{display:block;transform:translateY(calc(var(--d,0) * -1em));transition:transform var(--rustig) var(--veer)}
+.rol .band>span{display:block;height:1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Yahtzee ---------- */
+/* --app en --op-app komen uit de theme-color-regels bovenaan. */
+input{font:inherit;color:inherit;border:0;background:transparent;margin:0}
+main{padding-top:0}
+/* Vaste strook in de kleur van het vlak: vanaf iOS 26 haalt de iPhone de kleur achter de klok uit een vast element aan de
+   bovenrand (hoger dan 10 px, bijna de hele breedte). Zonder strook komt er een wit of zwart waas over de kopregel. */
+.rand{position:fixed;top:0;left:0;right:0;z-index:4;height:12px;background:var(--app)}
+/* border-image schildert de kleur door tot de rand van het scherm, hoe breed ook. Dat verschuift niets: de inhoud staat op
+   vaste afstanden, zodat alles op zijn plek blijft als je de telefoon draait. Gebruik hier dus geen vw voor marges. */
+.vlak{margin:0 -20px;padding:max(12px,env(safe-area-inset-top)) 20px 16px;border-image:linear-gradient(var(--app) 0 0) fill 0/0/0 100vw;
+  background:var(--app);color:var(--op-app)}
+#titel{font-size:44px;font-weight:600;line-height:1.15;margin:12px 0 4px}
+/* de stand: tot twee spelers op 66 px, tot vier naast elkaar op 44 px, daarboven drie naast elkaar */
+#bord{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px 12px;margin-top:4px}
+#bord input{display:block;width:100%;height:44px;padding:0 8px;margin:0 0 4px;border-radius:12px;text-overflow:ellipsis}
+#bord input:focus{outline:3px solid currentColor;outline-offset:-3px}
+/* wie er gooit: omgekeerd, net als bij darten */
+#bord .beurt input{background:var(--op-app);color:var(--app);font-weight:600}
+.sc{font-size:44px;padding-left:8px}
+.ruim .sc{font-size:66px}
+
+/* de kaart: een rij per vakje, een kolom per speler */
+#kaart{margin-top:8px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+#kaart th:first-child{width:128px}
+.vol th:first-child{width:104px}
+#kaart thead th{position:sticky;top:12px;z-index:3;height:40px;padding:0 2px;background:var(--bg);font-size:15px;font-weight:400;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid var(--lijn)}
+#kaart thead th.beurt{background:var(--ink);color:var(--bg);font-weight:600;border-radius:12px 12px 0 0}
+tbody th{text-align:left;font-weight:400;line-height:1.15;padding:0 4px 0 0;border-bottom:1px solid var(--lijn)}
+.vol tbody th{font-size:15px}
+#kaart td{height:46px;padding:1px 2px;text-align:center;border-bottom:1px solid var(--lijn)}
+#kaart td.beurt{background:var(--veld)}
+#kaart td button{display:block;width:100%;height:44px;min-height:44px;padding:0;background:none;font-weight:600}
+/* een open vakje van wie er gooit heeft een rand, een ingevuld vakje niet */
+#kaart td.beurt button.open:not(:disabled){background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#kaart td button.open:disabled{color:var(--mut)}
+#kaart td button.nul{font-weight:400}
+#kaart td button.kies{background:var(--ink)!important;color:var(--bg)}
+.tel td,.tel th{font-weight:600}
+.tel small{display:block;font-size:15px;font-weight:400;line-height:1.1;color:var(--mut)}
+#kaart+p,#hint{margin-top:8px}
+
+/* vaste balk onderaan: de stenen, of de punten voor het vakje dat je koos */
+#balk{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--lijn);
+  padding:8px max(20px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.typen #balk{display:none}
+#balk>div{max-width:600px;margin:0 auto}
+.boven{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.boven>span{flex:1}
+.boven button{flex:none}
+.worp{display:flex;gap:4px;align-items:center}
+.worp svg,#stenen svg{display:block;width:30px;height:30px}
+#stenen svg{width:36px;height:36px}
+svg .s{fill:none;stroke:currentColor;stroke-width:1.8}
+svg .o{fill:currentColor}
+#stenen{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:4px}
+#stenen button{height:56px;padding:0;display:grid;place-items:center}
+#punten{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:4px}
+#punten button{padding:0;font-weight:600}
+#leeg{width:100%;margin-top:8px}
+
+/* nieuw potje */
+#opzet,#end{margin-top:16px}
+.speler{display:flex;gap:8px;margin-top:8px}
+.veld{flex:1;display:flex;align-items:center;height:56px;border-radius:12px;background:var(--veld);cursor:text}
+.veld input{flex:1;width:0;height:100%;padding:0 12px;font-size:24px;font-weight:600;border-radius:12px;outline:0}
+.veld input::placeholder{color:var(--mut);font-weight:400;opacity:1}
+.veld:focus-within{outline:3px solid var(--ink);outline-offset:-3px}
+.weg{width:56px;min-height:56px;padding:0;font-size:24px}
+#erbij{width:100%;margin:8px 0 24px}
+.inst{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--lijn)}
+.kies{position:relative;flex:0 1 auto}
+.inst .kies::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;max-width:100%;font:inherit;color:inherit;border:0;border-radius:12px;background:var(--veld);min-height:48px;padding:0 44px 0 16px;text-overflow:ellipsis;cursor:pointer}
+select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#start{margin-top:16px}
+.knoppen{display:grid;gap:8px;margin-top:16px}
+
+/* einde, eerdere potjes en spelregels */
+#end p{margin:8px 0 16px}
+#oud,footer{margin-top:32px}
+#oud table{margin:8px 0 16px}
+#oud th,#oud td{font-weight:400;text-align:right;padding:10px 0;border-bottom:1px solid var(--lijn)}
+#oud thead th{font-size:15px;color:var(--mut)}
+#oud th:first-child{width:34%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oud tbody th{font-weight:600}
+#potjes,#spelregels{list-style:none;margin:8px 0 0;padding:0}
+#potjes li,#spelregels li{padding:12px 0;border-bottom:1px solid var(--lijn)}
+#potjes small{display:block;font-size:15px;color:var(--mut)}
+#spelregels b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="rand" aria-hidden="true"></div>
+<main>
+  <div class="vlak">
+    <div class="kop"><a href="../">&#8249; Apps</a><span class="klein" id="rl"></span></div>
+    <h1 id="titel">Nieuw potje</h1>
+    <div id="bord"></div>
+  </div>
+  <p id="opslag" role="alert" hidden>Je browser blokkeert opslaan (privémodus of cookies uit). De stand blijft alleen bewaard zolang dit tabblad open is.</p>
+
+  <section id="opzet">
+    <h2>Spelers</h2>
+    <p class="klein mut">Een leeg vak heet gewoon Speler 1, Speler 2 enzovoort.</p>
+    <div id="spelers"></div>
+    <button type="button" id="erbij">Speler erbij</button>
+    <h2>Spel</h2>
+    <div class="inst"><label for="soort">Soort</label><span class="kies"><select id="soort"></select></span></div>
+    <div class="inst"><label for="dwang">Volgorde</label><span class="kies"><select id="dwang"><option value="">Vrij kiezen</option><option value="1">Gedwongen</option></select></span></div>
+    <div class="inst" id="xrij"><label for="extra">Extra Yahtzee</label><span class="kies"><select id="extra"><option value="1">100 bonus</option><option value="">Telt niet</option></select></span></div>
+    <div class="inst"><label for="begin">Wie begint</label><span class="kies"><select id="begin"></select></span></div>
+    <p class="klein mut" id="hint"></p>
+    <button type="button" class="hoofd" id="start">Beginnen</button>
+  </section>
+
+  <section id="end">
+    <h2 id="win"></h2>
+    <p class="klein mut">Klopt er iets niet? Tik op een vakje om het te verbeteren.</p>
+    <button type="button" class="hoofd" id="again">Nieuw potje</button>
+  </section>
+
+  <section id="spel" aria-label="Scorekaart">
+    <table id="kaart"><thead><tr id="kopjes"></tr></thead><tbody id="rows"></tbody></table>
+    <p class="klein mut" id="bonusuitleg"></p>
+  </section>
+
+  <section id="oud">
+    <h2 id="oudkop"></h2>
+    <table id="stats"><thead><tr><th>Naam</th><th>Potjes</th><th>Winst</th><th>Gem.</th><th>Beste</th></tr></thead><tbody id="statrows"></tbody></table>
+    <h2>Laatste potjes</h2>
+    <ul id="potjes"></ul>
+    <div class="knoppen"><button type="button" id="wis">Eerdere potjes wissen</button></div>
+  </section>
+
+  <footer>
+    <h2 id="rk"></h2>
+    <ul id="spelregels"></ul>
+    <div class="knoppen"><button type="button" id="undo">Ongedaan maken</button><button type="button" id="reset">Stoppen en nieuw potje</button><button type="button" id="deel">Deel deze app</button></div>
+  </footer>
+</main>
+<div id="balk"><div>
+  <div class="boven"><span id="tx" aria-live="polite"></span><button type="button" id="bk"></button></div>
+  <div id="stenen"></div>
+  <div id="punten"></div>
+  <button type="button" id="leeg">Vakje leegmaken</button>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='yahtzee-v1',KD=KEY+'-invoer',KU=KEY+'-terug';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('nl-NL').replace('-','\u2212');
+const reeks=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a.join('');
+const rust=matchMedia('(prefers-reduced-motion:reduce)');
+
+// Opslaan op dit toestel. Blokkeert de browser dat (privémodus, cookies uit), dan houdt window.name de stand
+// vast zolang het tabblad open blijft en verschijnt er een melding.
+const W=(()=>{try{const o=JSON.parse(window.name);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
+let opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+const melding=()=>{$('opslag').hidden=opslagOk};
+const haal=k=>{try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in W?W[k]:null};
+const bewaar=(k,v)=>{
+  W[k]=v;try{window.name=JSON.stringify(W)}catch(e){}
+  try{localStorage.setItem(k,JSON.stringify(v))}catch(e){opslagOk=false}
+  melding();
+};
+
+// Rollend getal (zie DESIGN.md): rol(element, '1.240') schuift elk cijfer naar zijn nieuwe waarde. Alleen voor scores.
+// Het element krijgt de klassen getal en rol. role="img" met aria-label zorgt dat VoiceOver de waarde voorleest.
+function rol(el, tekst) {
+  const oud = el.dataset.w;
+  if (oud === tekst) return;
+  el.dataset.w = tekst; el.setAttribute('role', 'img'); el.setAttribute('aria-label', tekst);
+  const vorm = s => s.replace(/\d/g, '0'), nieuw = tekst.replace(/\D/g, '');
+  if (oud === undefined || vorm(oud) !== vorm(tekst)) {
+    const o = (oud || '').replace(/\D/g, ''), sch = nieuw.length - o.length;
+    el.innerHTML = [...tekst].map(ch => /\d/.test(ch)
+      ? `<span class="c" aria-hidden="true"><span class="band">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span></span>`
+      : `<span class="c sep" aria-hidden="true">${ch}</span>`).join('');
+    const bands = [...el.querySelectorAll('.band')];
+    bands.forEach((b, i) => { b.style.transition = 'none'; b.style.setProperty('--d', oud === undefined ? nieuw[i] : (o[i - sch] ?? 0)) });
+    el.offsetWidth; // eerst de beginstand tekenen, dan pas laten rollen
+    bands.forEach(b => { b.style.transition = '' });
+  }
+  el.querySelectorAll('.band').forEach((b, i) => b.style.setProperty('--d', nieuw[i]));
+}
+
+// ---------- De soorten ----------
+// Per vakje: k (de sleutel in de opgeslagen kaart, niet veranderen), de naam, f (de punten voor een worp) en u (de uitleg).
+// f krijgt d (de stenen) en c (hoeveel stenen er van elk aantal ogen zijn, c[1] tot en met c[6]).
+const OGEN=[1,2,3,4,5,6],som=d=>d.reduce((a,b)=>a+b,0);
+const hoog=(c,n)=>Math.max(0,...OGEN.filter(v=>c[v]>=n));
+// de beste combinatie van a gelijke en b andere gelijke, zoals 3 en 2 bij full house; 0 als die er niet is
+const samen=(c,a,b)=>Math.max(0,...OGEN.flatMap(v=>OGEN.filter(w=>w!==v&&c[v]>=a&&c[w]>=b).map(w=>v*a+w*b)));
+const paren=(c,n)=>{const p=OGEN.filter(v=>c[v]>=2).slice(-n);return p.length===n?2*som(p):0};
+const straat=(c,van,tot)=>OGEN.every(v=>v<van||v>tot||c[v]);
+const vak=(k,naam,f,u)=>({k,naam,f,u});
+const BOVEN=['Enen','Tweeën','Drieën','Vieren','Vijven','Zessen'].map((n,i)=>vak('b'+(i+1),n,(d,c)=>(i+1)*c[i+1]));
+const gelijk=n=>vak('g'+n,n+' gelijke',(d,c)=>n*hoog(c,n),`Alleen de ${n} gelijke stenen tellen.`);
+const KANS=vak('ka','Chance',som,'Alle stenen bij elkaar, wat je ook gooit.');
+const PAREN=[vak('p1','1 paar',(d,c)=>paren(c,1),'De twee gelijke stenen bij elkaar.'),
+  vak('p2','2 paar',(d,c)=>paren(c,2),'Twee verschillende paren bij elkaar.')];
+const FH=vak('fh','Full House',(d,c)=>samen(c,3,2),'3 gelijke en 2 andere gelijke. Die stenen bij elkaar.');
+const KS=vak('ks','Kleine straat',(d,c)=>straat(c,1,5)?15:0,'1, 2, 3, 4, 5: 15 punten.');
+const GS=vak('gs','Grote straat',(d,c)=>straat(c,2,6)?20:0,'2, 3, 4, 5, 6: 20 punten.');
+const SOORT={
+  yahtzee:{naam:'Yahtzee',stenen:5,onder:[
+    vak('g3','3 gelijke',(d,c)=>hoog(c,3)?som(d):0,'Alle 5 stenen bij elkaar.'),
+    vak('g4','4 gelijke',(d,c)=>hoog(c,4)?som(d):0,'Alle 5 stenen bij elkaar.'),
+    vak('fh','Full House',(d,c)=>samen(c,3,2)?25:0,'3 gelijke en 2 andere gelijke: 25 punten.'),
+    vak('ks','Kleine straat',(d,c)=>[1,2,3].some(v=>straat(c,v,v+3))?30:0,'4 stenen op een rij: 30 punten.'),
+    vak('gs','Grote straat',(d,c)=>[1,2].some(v=>straat(c,v,v+4))?40:0,'5 stenen op een rij: 40 punten.'),
+    vak('yz','Yahtzee',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.'),KANS]},
+  yatzy:{naam:'Yatzy',stenen:5,onder:[...PAREN,gelijk(3),gelijk(4),KS,GS,FH,KANS,
+    vak('yz','Yatzy',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.')]},
+  maxi:{naam:'Maxi Yatzy',stenen:6,onder:[...PAREN,vak('p3','3 paar',(d,c)=>paren(c,3),'Drie verschillende paren bij elkaar.'),
+    gelijk(3),gelijk(4),gelijk(5),KS,GS,vak('vs','Hele straat',(d,c)=>straat(c,1,6)?21:0,'1 tot en met 6: 21 punten.'),FH,
+    vak('vi','Villa',(d,c)=>samen(c,3,3),'Twee keer 3 gelijke. Alle stenen bij elkaar.'),
+    vak('to','Toren',(d,c)=>samen(c,4,2),'4 gelijke en 2 andere gelijke. Alle stenen bij elkaar.'),KANS,
+    vak('yz','Maxi Yatzy',(d,c)=>hoog(c,6)?100:0,'6 gelijke: 100 punten.')]},
+};
+const vakken=S=>[...BOVEN,...SOORT[S.soort].onder];
+const tel=d=>{const c=Array(7).fill(0);d.forEach(v=>c[v]++);return c};
+
+// ---------- Gegevens ----------
+// S: het potje. kaart: per speler de ingevulde vakjes ({b1:3, fh:25}), met x voor het aantal extra Yahtzees.
+//   begin: wie er begon. dwang: van boven naar beneden invullen. extra: een extra Yahtzee geeft 100 bonus en is een joker.
+//   oud: afgelopen potjes, met d (datum), s (soort), g (gedwongen), n (namen) en t (eindstanden).
+// D: st, de ingetikte stenen; sel, het vakje [speler, sleutel] waar je de punten van kiest.
+const MAX=6;
+let S=Object.assign({spelers:['',''],bezig:false,soort:'yahtzee',dwang:false,extra:true,begin:0,kaart:[],oud:[]},haal(KEY));
+let D=Object.assign({st:[],sel:null},haal(KD));
+let hist=haal(KU);if(!Array.isArray(hist))hist=[];
+if(!SOORT[S.soort])S.soort='yahtzee';
+const store=()=>{bewaar(KEY,S);bewaar(KD,D)};
+// De eerdere potjes gaan niet mee in elke stap terug, alleen hoeveel het er waren.
+const snap=()=>{hist.push(JSON.stringify({S:{...S,oud:undefined},D,n:S.oud.length}));if(hist.length>40)hist.shift();bewaar(KU,hist)};
+const naam=i=>(S.spelers[i]||'').trim()||`Speler ${i+1}`;
+// LET OP: het hoofdscherm (index.html, GETAL.yahtzee) heeft een letterlijke kopie van BONUS, AANTAL, totaal(), gevuld() en beurt().
+// Verander je hier iets aan, doe dat daar ook.
+const BONUS={yahtzee:[63,35],yatzy:[63,50],maxi:[84,100]},AANTAL={yahtzee:13,yatzy:15,maxi:20};
+const boven=k=>[1,2,3,4,5,6].reduce((t,v)=>t+(k['b'+v]||0),0);
+const totaal=(S,i)=>{const k=S.kaart[i],[g,p]=BONUS[S.soort];return Object.keys(k).reduce((t,c)=>t+(c==='x'?100*k.x:k[c]),0)+(boven(k)>=g?p:0)};
+const gevuld=(S,i)=>Object.keys(S.kaart[i]).filter(c=>c!=='x').length;
+// aan de beurt is wie de minste vakjes heeft ingevuld, geteld vanaf wie er begon; -1 als alles vol is
+const beurt=S=>{const n=S.spelers.length,A=S.spelers.map((_,j)=>(S.begin+j)%n),m=Math.min(...A.map(i=>gevuld(S,i)));return m>=AANTAL[S.soort]?-1:A.find(i=>gevuld(S,i)===m)};
+
+// Welke vakjes mag speler i met deze stenen invullen, en voor hoeveel? Zonder (genoeg) stenen: alleen welke vakjes open zijn.
+// Joker (Yahtzee): gooi je er nog een terwijl het vakje Yahtzee al vol is, dan moet hij boven in het eigen vakje. Is dat al
+// vol, dan onder, waar Full House en de straten dan gewoon hun volle punten geven. Is onder ook vol: een 0 boven.
+function keuze(i,d){
+  const k=S.kaart[i],V=vakken(S);let open=V.filter(v=>k[v.k]===undefined);
+  if(S.dwang)open=open.slice(0,1);
+  if(!d||d.length<SOORT[S.soort].stenen)return{open};
+  const c=tel(d),nog=S.soort==='yahtzee'&&S.extra&&k.yz!==undefined&&hoog(c,5);
+  if(nog&&!S.dwang){
+    const eigen=open.filter(v=>v.k==='b'+nog),onder=open.filter(v=>v.k[0]!=='b');
+    open=eigen.length?eigen:onder.length?onder:open;
+  }
+  const JOKER={fh:25,ks:30,gs:40};
+  return{open,x:nog&&k.yz>0?1:0,p:Object.fromEntries(open.map(v=>[v.k,nog&&JOKER[v.k]||v.f(d,c)]))};
+}
+// alle punten die een vakje kan opleveren, uitgerekend uit alle mogelijke worpen
+const mogelijk={};
+function opties(k){
+  if(k==='x')return[0,1,2,3,4,5,6];
+  const id=S.soort+k;if(mogelijk[id])return mogelijk[id];
+  const v=vakken(S).find(v=>v.k===k),uit=new Set(k==='ka'?[]:[0]);
+  (function loop(d,van){if(d.length===SOORT[S.soort].stenen){uit.add(v.f(d,tel(d)));return}for(let o=van;o<7;o++)loop([...d,o],o)})([],1);
+  return mogelijk[id]=[...uit].sort((a,b)=>a-b);
+}
+
+// ---------- Tekenen ----------
+const steen=n=>{const P={1:[[12,12]],2:[[7.5,7.5],[16.5,16.5]],3:[[7,7],[12,12],[17,17]],4:[[8,8],[16,8],[8,16],[16,16]],5:[[7,7],[17,7],[12,12],[7,17],[17,17]],6:[[8,6.5],[8,12],[8,17.5],[16,6.5],[16,12],[16,17.5]]}[n]||[];
+  return`<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="s" x="1.5" y="1.5" width="21" height="21" rx="5"/>${P.map(([x,y])=>`<circle class="o" cx="${x}" cy="${y}" r="2"/>`).join('')}</svg>`};
+$('stenen').innerHTML=OGEN.map(n=>`<button type="button" data-o="${n}" aria-label="Steen met ${n}">${steen(n)}</button>`).join('');
+$('soort').innerHTML=Object.keys(SOORT).map(k=>`<option value="${k}">${SOORT[k].naam}</option>`).join('');
+const heet=(s,g)=>(g?'Gedwongen ':'')+SOORT[s].naam;
+
+function render(){
+  const spel=S.bezig,b=spel?beurt(S):-1,klaar=spel&&b<0;
+  if(D.sel&&!spel)D.sel=null;
+  $('titel').hidden=$('opzet').hidden=spel;$('bord').hidden=$('spel').hidden=$('reset').hidden=!spel;
+  $('end').hidden=!klaar;$('balk').hidden=!spel||(klaar&&!D.sel);$('undo').disabled=!hist.length;
+  const n=spel?Math.min(...S.spelers.map((_,i)=>gevuld(S,i))):0;
+  $('rl').textContent=!spel?'':klaar?`${heet(S.soort,S.dwang)}, klaar`:`${heet(S.soort,S.dwang)}, ${n+1} van ${AANTAL[S.soort]}`;
+  if(spel){stand(b);kaart(b);if(!$('balk').hidden)balk(b)}else opzet();
+  eerder(klaar);regels();
+  document.querySelector('main').style.paddingBottom=$('balk').hidden?'':$('balk').offsetHeight+24+'px';
+}
+
+function stand(b){
+  const n=S.spelers.length,el=$('bord');
+  if(el.childElementCount!==n)el.innerHTML=S.spelers.map((_,i)=>`<div><input data-n="${i}" maxlength="20" autocomplete="off" enterkeyhint="done"><div class="sc getal rol"></div></div>`).join('');
+  el.style.setProperty('--k',n>4?3:Math.max(n,2));el.classList.toggle('ruim',n<3);
+  const T=S.spelers.map((_,i)=>totaal(S,i)),top=Math.max(...T);
+  [...el.children].forEach((e,i)=>{
+    const inp=e.querySelector('input'),sc=e.querySelector('.sc');
+    e.classList.toggle('beurt',i===b);if(document.activeElement!==inp)inp.value=naam(i);
+    inp.setAttribute('aria-label',`Naam speler ${i+1}${i===b?', aan de beurt':''}`);
+    rol(sc,fmt(T[i]));sc.setAttribute('aria-label',`${naam(i)}: ${fmt(T[i])}`);
+  });
+  const w=T.flatMap((t,i)=>t===top?[naam(i)]:[]);
+  if(b<0)$('win').textContent=n===1?`Klaar met ${fmt(top)} punten`:`${reeks(w)} ${w.length>1?'winnen':'wint'} met ${fmt(top)}`;
+}
+
+function kaart(b){
+  const n=S.spelers.length,W=b>=0?keuze(b,D.st):{open:[]},P=S.spelers.map((_,i)=>i),[grens,bonus]=BONUS[S.soort];
+  $('kaart').classList.toggle('vol',n>3);
+  const kl=i=>i===b?' class="beurt"':'';
+  // vanaf vijf spelers zijn de kolommen smal: dan de eerste drie letters, de hele naam staat op het vlak
+  $('kopjes').innerHTML='<th><span hidden>Vakje</span></th>'+P.map(i=>`<th scope="col"${kl(i)} aria-label="${esc(naam(i))}">${esc(n>4&&S.spelers[i].trim()?naam(i).slice(0,3):n>4?i+1:naam(i))}</th>`).join('');
+  const cel=(i,v)=>{
+    const w=S.kaart[i][v.k],open=w===undefined,mag=!open||(i===b?W.open.includes(v):!S.dwang||keuze(i).open.includes(v));
+    const kan=open&&i===b&&W.p&&mag?W.p[v.k]:undefined,sel=D.sel&&D.sel[0]===i&&D.sel[1]===v.k;
+    const cls=[open?'open':'',(open?kan:w)===0?'nul':'',sel?'kies':''].filter(Boolean).join(' ');
+    return`<td${kl(i)}><button type="button" class="${cls}" data-c="${i} ${v.k}"${mag?'':' disabled'} aria-label="${esc(naam(i))}, ${v.naam}: ${open?(kan===undefined?'leeg':`${kan} punten invullen`):w}">${open?kan??'':w}</button></td>`;
+  };
+  const rij=v=>`<tr><th scope="row">${v.naam}</th>${P.map(i=>cel(i,v)).join('')}</tr>`;
+  // tussenstand boven, met hoeveel je voor of achter ligt op drie (maxi: vier) van elk
+  const bon=P.map(i=>{
+    const k=S.kaart[i],t=boven(k),per=S.soort==='maxi'?4:3,O=OGEN.filter(v=>k['b'+v]!==undefined),d=t-per*som(O);
+    const kleintje=t>=grens?`+${bonus}`:O.length===6?'geen':!O.length?'':d>0?`+${d}`:d<0?`\u2212${-d}`:'gelijk';
+    return`<td${kl(i)}>${t}<small>${kleintje}</small></td>`;
+  }).join('');
+  const x=S.soort==='yahtzee'&&S.extra?`<tr><th scope="row">Extra Yahtzee</th>${P.map(i=>{
+    const w=S.kaart[i].x||0,sel=D.sel&&D.sel[0]===i&&D.sel[1]==='x',erbij=i===b&&W.x;
+    return`<td${kl(i)}><button type="button" class="${sel?'kies':''}" data-c="${i} x"${S.kaart[i].yz||w?'':' disabled'} aria-label="${esc(naam(i))}, extra Yahtzee: ${w*100}">${erbij?'+100':w?w*100:''}</button></td>`}).join('')}</tr>`:'';
+  $('rows').innerHTML=BOVEN.map(rij).join('')+`<tr class="tel"><th scope="row">Boven</th>${bon}</tr>`+SOORT[S.soort].onder.map(rij).join('')+x
+    +`<tr class="tel"><th scope="row">Totaal</th>${P.map(i=>`<td${kl(i)}>${fmt(totaal(S,i))}</td>`).join('')}</tr>`;
+  $('bonusuitleg').textContent=`Vanaf ${grens} punten boven krijg je ${bonus} bonus. Onder de tussenstand zie je of je op schema ligt.`;
+}
+
+function balk(b){
+  const st=D.st,N=SOORT[S.soort].stenen,vol=st.length===N;
+  $('stenen').hidden=!!D.sel;$('punten').hidden=!D.sel;$('leeg').hidden=true;
+  if(D.sel){
+    const[i,k]=D.sel,nu=k==='x'?S.kaart[i].x||0:S.kaart[i][k];
+    $('tx').textContent=`${naam(i)}, ${k==='x'?'extra Yahtzee':vakken(S).find(v=>v.k===k).naam}`;
+    $('bk').textContent='Annuleren';$('bk').disabled=false;
+    $('punten').innerHTML=opties(k).map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===nu}">${k==='x'?p*100:p}</button>`).join('');
+    $('leeg').hidden=k==='x'||nu===undefined;
+    return;
+  }
+  const W=vol?keuze(b,st):null;
+  $('tx').innerHTML=st.length&&!vol?`<span class="worp" role="img" aria-label="Stenen: ${st.join(', ')}">${st.map(steen).join('')}</span>`
+    :vol?W.x?'Nog een Yahtzee! Tik op een vakje.':'Tik op een vakje.':`${esc(naam(b))} gooit. <span class="mut">Tik de stenen in, of een vakje.</span>`;
+  $('bk').textContent=st.length?'Wissen':'Terug';$('bk').disabled=!st.length&&!hist.length;
+  $('bk').setAttribute('aria-label',st.length?'Stenen wissen':'Laatste score ongedaan maken');
+  $('stenen').innerHTML=vol?[...st].map((o,j)=>`<button type="button" data-weg="${j}" aria-label="Steen met ${o} weghalen">${steen(o)}</button>`).join('')
+    :OGEN.map(n=>`<button type="button" data-o="${n}" aria-label="Steen met ${n}">${steen(n)}</button>`).join('');
+}
+
+function opzet(){
+  const n=S.spelers.length,b=$('spelers');
+  if(b.childElementCount!==n)b.innerHTML=S.spelers.map((_,i)=>`<div class="speler"><label class="veld"><input data-n="${i}" aria-label="Naam speler ${i+1}" placeholder="Speler ${i+1}" maxlength="20" autocomplete="off" enterkeyhint="next"></label><button type="button" class="weg" data-weg="${i}">\u00d7</button></div>`).join('');
+  [...b.children].forEach((el,i)=>{
+    const inp=el.querySelector('input'),w=el.querySelector('.weg');
+    if(document.activeElement!==inp)inp.value=S.spelers[i];
+    w.disabled=n<2;w.setAttribute('aria-label',`${naam(i)} weghalen`);
+  });
+  $('erbij').disabled=n>=MAX;
+  $('soort').value=S.soort;$('dwang').value=S.dwang?'1':'';$('extra').value=S.extra?'1':'';$('xrij').hidden=S.soort!=='yahtzee';
+  $('begin').innerHTML=S.spelers.map((_,i)=>`<option value="${i}">${esc(naam(i))}</option>`).join('');$('begin').value=S.begin;
+  $('hint').textContent={yahtzee:'Het bekende spel met 5 stenen en 13 vakjes.',yatzy:'De Scandinavische versie: 5 stenen en 15 vakjes, ook met paren.',maxi:'Yatzy met 6 stenen en 20 vakjes. Duurt langer.'}[S.soort]
+    +(S.dwang?' Je vult de vakjes van boven naar beneden in.':' Je kiest zelf welk vakje je invult.');
+}
+
+// ---------- Eerdere potjes ----------
+const potje=()=>{const d=new Date();return{d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,s:S.soort,g:S.dwang,n:S.spelers.map((_,i)=>naam(i)),t:S.spelers.map((_,i)=>totaal(S,i))}};
+function eerder(klaar){
+  // een potje dat net klaar is telt al mee, en komt in de lijst zodra je een nieuw potje begint
+  const L=klaar?[...S.oud,potje()]:S.oud,zelfde=L.filter(p=>p.s===S.soort&&!!p.g===!!S.dwang),M=new Map();
+  $('oud').hidden=(S.bezig&&!klaar)||!L.length;if($('oud').hidden)return;
+  zelfde.forEach(p=>p.n.forEach((n,i)=>{
+    const id=n.toLowerCase(),r=M.get(id)||{n,k:0,w:0,s:0,b:0};
+    r.k++;r.s+=p.t[i];r.b=Math.max(r.b,p.t[i]);if(p.n.length>1&&p.t[i]===Math.max(...p.t))r.w++;M.set(id,r);
+  }));
+  $('oudkop').textContent=`Alle potjes ${heet(S.soort,S.dwang)}`;$('oudkop').hidden=$('stats').hidden=!zelfde.length;
+  $('statrows').innerHTML=[...M.values()].sort((a,b)=>b.w-a.w||b.s/b.k-a.s/a.k).map(r=>`<tr><th scope="row">${esc(r.n)}</th><td>${r.k}</td><td>${r.w}</td><td>${fmt(Math.round(r.s/r.k))}</td><td>${fmt(r.b)}</td></tr>`).join('');
+  $('potjes').innerHTML=L.slice(-10).reverse().map(p=>`<li><small>${new Date(p.d+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}, ${heet(p.s,p.g)}</small>${p.n.map((n,i)=>[n,p.t[i]]).sort((a,b)=>b[1]-a[1]).map(([n,t])=>`${esc(n)} ${fmt(t)}`).join(', ')}</li>`).join('');
+  $('wis').hidden=!S.oud.length;
+}
+
+function regels(){
+  const s=SOORT[S.soort],[g,p]=BONUS[S.soort],id=S.soort+S.dwang+S.extra;if($('rk').dataset.id===id)return;
+  $('rk').dataset.id=id;$('rk').textContent=`Spelregels ${heet(S.soort,S.dwang)}`;
+  $('spelregels').innerHTML=[
+    `<b>Gooien.</b> Je mag drie keer gooien met ${s.stenen} stenen. Na elke worp kies je welke je laat liggen.`,
+    S.dwang?'<b>Invullen.</b> Je vult de vakjes van boven naar beneden in, één per beurt. Lukt het niet, dan is het een 0.'
+      :'<b>Invullen.</b> Na elke beurt vul je één open vakje in. Past er niets, dan zet je ergens een 0.',
+    `<b>Enen tot en met zessen.</b> Tel alleen de stenen met dat aantal ogen. Vanaf ${g} punten boven krijg je ${p} bonus.`,
+    ...s.onder.map(v=>`<b>${v.naam}.</b> ${v.u}`),
+    ...(S.soort==='yahtzee'&&S.extra?['<b>Extra Yahtzee.</b> Staat er al 50 bij Yahtzee, dan geeft elke volgende 100 bonus. Je vult hem ook in: eerst boven bij dat aantal ogen. Is dat vol, dan kies je een vakje onder, en daar geven Full House en de straten hun volle punten.']:[]),
+    ...(S.soort==='maxi'?['<b>Worpen bewaren.</b> Vaak mag je worpen die je overhoudt later gebruiken. Dat houdt deze app niet bij.']:[]),
+  ].map(x=>`<li>${x}</li>`).join('');
+}
+
+// ---------- Bediening ----------
+const zet=()=>{store();render()};
+const naarBoven=()=>window.scrollTo({top:0,behavior:rust.matches?'auto':'smooth'});
+function schrijf(i,k,w,x){
+  snap();const r=S.kaart[i];
+  if(w===undefined)delete r[k];else r[k]=w;
+  if(x)r.x=(r.x||0)+x;if(!r.x)delete r.x;
+  D={st:[],sel:null};zet();if(beurt(S)<0)naarBoven();
+}
+$('rows').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]');if(!c||c.disabled)return;
+  const[a,k]=c.dataset.c.split(' '),i=+a,b=beurt(S);
+  if(i===b&&k!=='x'&&S.kaart[i][k]===undefined&&D.st.length===SOORT[S.soort].stenen){const W=keuze(i,D.st);schrijf(i,k,W.p[k],W.x);return}
+  D.sel=D.sel&&D.sel[0]===i&&D.sel[1]===k?null:[i,k];zet();
+  // het gekozen vakje moet boven de balk uitkomen
+  const el=$('rows').querySelector(`[data-c="${a} ${k}"]`).getBoundingClientRect(),over=el.bottom+8-(innerHeight-($('balk').hidden?0:$('balk').offsetHeight));
+  if(over>0)window.scrollBy({top:over,behavior:rust.matches?'auto':'smooth'});
+});
+$('stenen').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.weg!==undefined)D.st.splice(+b.dataset.weg,1);else D.st.push(+b.dataset.o);
+  zet();
+});
+$('punten').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)schrijf(...D.sel,+b.dataset.p)});
+$('leeg').addEventListener('click',()=>schrijf(...D.sel,undefined));
+$('bk').addEventListener('click',()=>{if(D.sel)D.sel=null;else if(D.st.length)D.st=[];else{terug();return}zet()});
+function terug(){
+  if(!hist.length)return;
+  const h=JSON.parse(hist.pop()),oud=S.oud.slice(0,h.n);S={...h.S,oud};D={st:[],sel:null};bewaar(KU,hist);zet();
+}
+$('undo').addEventListener('click',()=>{terug();naarBoven()});
+
+document.addEventListener('input',e=>{const n=e.target.dataset.n;if(n===undefined)return;S.spelers[+n]=e.target.value;zet()});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const v=S.bezig?null:$('spelers').querySelector(`input[data-n="${+e.target.dataset.n+1}"]`);v?v.focus():e.target.blur();
+});
+// toetsenbord open: de balk onderaan gaat weg
+document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')document.body.classList.add('typen')});
+document.addEventListener('focusout',e=>{
+  if(e.target.dataset?.n!==undefined&&S.bezig)e.target.value=naam(+e.target.dataset.n);
+  setTimeout(()=>{if(document.activeElement?.tagName!=='INPUT')document.body.classList.remove('typen')},100);
+});
+
+$('erbij').addEventListener('click',()=>{S.spelers.push('');zet();$('spelers').lastElementChild.querySelector('input').focus()});
+$('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;const i=+b.dataset.weg;S.spelers.splice(i,1);if(S.begin>i)S.begin--;S.begin%=S.spelers.length;zet()});
+$('soort').addEventListener('change',e=>{S.soort=e.target.value;zet()});
+$('dwang').addEventListener('change',e=>{S.dwang=!!e.target.value;zet()});
+$('extra').addEventListener('change',e=>{S.extra=!!e.target.value;zet()});
+$('begin').addEventListener('change',e=>{S.begin=+e.target.value;zet()});
+$('start').addEventListener('click',()=>{S.bezig=true;S.kaart=S.spelers.map(()=>({}));D={st:[],sel:null};zet();window.scrollTo(0,0)});
+// Een potje dat klaar is gaat naar de eerdere potjes, en de volgende speler mag dan beginnen.
+function nieuwPotje(){
+  snap();if(beurt(S)<0){S.oud=[...S.oud,potje()];S.begin=(S.begin+1)%S.spelers.length}
+  S.bezig=false;S.kaart=[];D={st:[],sel:null};zet();window.scrollTo(0,0);
+}
+$('again').addEventListener('click',nieuwPotje);
+// deze knoppen vragen eerst om een tweede tik
+const zeker=(id,doe)=>{let t=0;const b=$(id),tekst=b.textContent;b.addEventListener('click',()=>{
+  const uit=()=>{clearTimeout(t);t=0;b.textContent=tekst};if(t){uit();doe();return}b.textContent='Zeker? Tik nog eens';t=setTimeout(uit,3000)})};
+zeker('reset',nieuwPotje);
+zeker('wis',()=>{S.oud=[];hist=[];bewaar(KU,hist);zet()});
+addEventListener('resize',()=>render());
+
+melding();
+render();
+// Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
+$('deel').addEventListener('click',()=>{
+  const b=$('deel'),url=new URL('./',location.href).href,zeg=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Deel deze app'},3000)};
+  if(navigator.share)navigator.share({title:'Yahtzee',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>zeg('Link gekopieerd')).catch(()=>zeg('Kopiëren lukte niet'));
+  else zeg('Delen kan hier niet');
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
