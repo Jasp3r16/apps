@@ -283,6 +283,20 @@ async function schermen(browser, U) {
     const p = await open(STAND.home.bezig); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen li').count(), 4, 'hoofdscherm: namen uit bestaande potjes'); await p.click('[aria-label="Bram weghalen"]');
     await p.goto(U + 'darten/'); await p.click('#menuknop'); await p.click('#reset'); await p.click('#gooi'); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen span').allTextContents(), ['Anne', 'Bram', 'Chris', 'Daan'], 'hoofdscherm: naam komt terug als je hem gebruikt'); await p.context().close();
   });
+  // yahtzee: de regels van alle drie de soorten zijn te lezen, ook tijdens een potje, en de voorbeelden kloppen (met de hand nagerekend)
+  if (!alleen || alleen === 'yahtzee') werk.push(async () => {
+    const HIER = { yahtzee: [5, { '3 gelijke': 19, '4 gelijke': 13, 'Full House': 25, 'Kleine straat': 30, 'Grote straat': 40, Yahtzee: 50, Chance: 20 }], yatzy: [5, { '1 paar': 10, '2 paar': 18, '3 gelijke': 12, '4 gelijke': 8, 'Kleine straat': 15, 'Grote straat': 20, 'Full House': 16, Chance: 20, Yatzy: 50 }],
+      maxi: [6, { '1 paar': 10, '2 paar': 18, '3 paar': 26, '3 gelijke': 12, '4 gelijke': 8, '5 gelijke': 15, 'Kleine straat': 15, 'Grote straat': 20, 'Hele straat': 21, 'Full House': 16, Villa: 18, Toren: 30, Chance: 22, 'Maxi Yatzy': 100 }] };
+    const p = await open(STAND.yahtzee.bezig); await p.goto(U + 'yahtzee/'); await p.click('#menuknop'); is(await p.textContent('#rs [aria-pressed=true]'), 'Yahtzee', 'yahtzee, regels: begint niet bij dit potje'); const voor = await p.evaluate(() => localStorage['yahtzee-v1']);
+    for (const s in HIER) {
+      await p.click(`[data-r=${s}]`); const L = await p.$$eval('#spelregels .v', L => L.map(l => [l.querySelector('b').textContent, l.querySelectorAll('svg').length, +(l.lastElementChild.textContent.match(/(\d+) punten|hier (\d+)/) || []).slice(1).find(Boolean)]));
+      is(Object.fromEntries(L.map(l => [l[0], l[2]])), HIER[s][1], `yahtzee, regels ${s}: punten in de voorbeelden`); ok(L.every(l => l[1] === HIER[s][0]), `yahtzee, regels ${s}: aantal stenen`);
+      ok(await p.evaluate(() => { const m = document.getElementById('menu'); return m.scrollWidth <= m.clientWidth && [...document.querySelectorAll('#rs button')].every(b => b.scrollWidth <= b.clientWidth && b.offsetHeight < 60) }), `yahtzee, regels ${s}: past niet in de breedte`);
+    }
+    is(await p.evaluate(() => localStorage['yahtzee-v1']), voor, 'yahtzee, regels: lezen verandert het potje'); await p.click('#mdicht'); await p.click('#menuknop'); is(await p.textContent('#rs [aria-pressed=true]'), 'Yahtzee', 'yahtzee, regels: opnieuw openen');
+    const q = await open({}); await q.goto(U + 'yahtzee/'); await q.selectOption('#soort', 'maxi'); await q.click('#verschil'); is(await q.textContent('#rs [aria-pressed=true]'), 'Maxi Yatzy', 'yahtzee, regels: gekozen soort'); ok(await q.evaluate(() => { const r = document.getElementById('rk').getBoundingClientRect(); return r.top >= 60 && r.top < 200 }), 'yahtzee, regels: kop niet in beeld');
+    is([...p.mis, ...q.mis], [], 'yahtzee, regels: meldingen'); await p.context().close(); await q.context().close();
+  });
   // ---------- 6. Reservekopie ----------
   if (!alleen || alleen === 'home') {
     const opslag = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => !k.startsWith('kopie-v1')).sort().map(k => [k, localStorage[k]])));

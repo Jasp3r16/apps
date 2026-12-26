@@ -286,6 +286,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Daaronder de hele scorekaart: een rij per vakje, een kolom per speler. De namen blijven bij het scrollen bovenaan staan. Een open vakje van wie er gooit heeft een rand, een ingevuld vakje niet.
   - De vaste balk onderaan heeft de stenen. Zijn ze alle 5 (of 6) ingetikt, dan staat in elk open vakje wat het oplevert. Tik je zonder stenen op een vakje, dan toont dezelfde balk de punten die daar kunnen.
   - Onder de tussenstand "Boven" staat hoeveel je voor of achter ligt op de bonus.
+  - Boven de spelregels in het menu staan drie knoppen: Yahtzee, Yatzy en Maxi Yatzy. Zo lees je ze alle drie, ook tijdens een potje. Eerst een paar zinnen over wat er anders is, daarna elk vakje met een voorbeeldworp in stenen van 22 px. Stenen die niet meetellen zijn grijs. Bij een nieuw potje opent de knop "Uitleg" dit stuk meteen.
 - **Scorebord** (op tafel): dezelfde opbouw als boerenbridge. Een stand van vijf tekens of meer gaat een maat kleiner (44 px, bij meer dan vier spelers 24 px). De cijfertoetsen van de iPhone hebben geen min, daarom staat naast elk veld een knop +/−.
 - **Darten** (naast het bord): op het oranje vlak staat wie er gooit, met wat die nog over heeft op 152 px. Dat getal springt en rolt niet, want elke beurt is het van een ander. Daaronder hoe je uit kunt gooien en alle spelers, met wie gooit omgekeerd.
   - Je voert de beurt in op een eigen cijferblok van 56 px, zonder toetsenbord. "Rest" vult in één tik in wat er nog stond.

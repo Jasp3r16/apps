@@ -210,6 +210,18 @@ html:has(#menu[open]){overflow:hidden}
 .versie button:active{transform:none}
 .versie button:focus-visible{outline-color:var(--bg);outline-offset:-8px}
 /* einde gedeeld */
+/* de spelregels: eerst kiezen van welke soort, dan per vakje een voorbeeldworp achter de naam */
+#rk{scroll-margin-top:calc(env(safe-area-inset-top) + 72px)}
+#rs{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin:12px 0 16px}
+#rs button{padding:0 8px}
+#spelregels .v{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+#spelregels .v>span:last-child{flex:1 0 100%}
+.vb,.vb i{display:flex;gap:3px}
+.vb i{color:var(--mut)}
+.vb svg{display:block;width:22px;height:22px}
+#kort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+#kort #hint{margin:0}
+#verschil{flex:none}
 /* niet over de stenen en de punten heen: pas als die weg zijn */
 body:has(#balk:not([hidden])) .versie{display:none}
 </style>
@@ -235,7 +247,7 @@ body:has(#balk:not([hidden])) .versie{display:none}
     <div class="inst"><label for="dwang">Volgorde</label><span class="kies"><select id="dwang"><option value="">Vrij kiezen</option><option value="1">Gedwongen</option></select></span></div>
     <div class="inst" id="xrij"><label for="extra">Extra Yahtzee</label><span class="kies"><select id="extra"><option value="1">100 bonus</option><option value="">Telt niet</option></select></span></div>
     <div class="inst"><label for="begin">Wie begint</label><span class="kies"><select id="begin"></select></span></div>
-    <p class="klein mut" id="hint"></p>
+    <div id="kort"><p class="klein mut" id="hint"></p><button type="button" id="verschil" aria-haspopup="dialog" aria-label="Uitleg van de soorten">Uitleg</button></div>
     <button type="button" class="hoofd" id="start">Beginnen</button>
   </section>
 
@@ -266,7 +278,9 @@ body:has(#balk:not([hidden])) .versie{display:none}
     <button type="button" id="reset">Nieuw potje</button>
     <button type="button" id="deel">Deel deze app</button>
   </div>
-  <h2 id="rk"></h2>
+  <h2 id="rk">Spelregels</h2>
+  <div id="rs" role="group" aria-labelledby="rk"></div>
+  <p id="rv"></p>
   <ul id="spelregels"></ul>
 </dialog>
 <div id="balk"><div>
@@ -337,7 +351,8 @@ function rol(el, tekst) {
 /* einde gedeeld */
 
 // ---------- De soorten ----------
-// Per vakje: k (de sleutel in de opgeslagen kaart, niet veranderen), de naam, f (de punten voor een worp) en u (de uitleg).
+// Per vakje: k (de sleutel in de opgeslagen kaart, niet veranderen), de naam, f (de punten voor een worp), u (de uitleg) en
+// b (een voorbeeldworp voor bij de uitleg: voor de | de stenen die tellen, erachter de rest; met 5 stenen valt de laatste weg).
 // f krijgt d (de stenen) en c (hoeveel stenen er van elk aantal ogen zijn, c[1] tot en met c[6]).
 const OGEN=[1,2,3,4,5,6],som=d=>d.reduce((a,b)=>a+b,0);
 const hoog=(c,n)=>Math.max(0,...OGEN.filter(v=>c[v]>=n));
@@ -345,30 +360,30 @@ const hoog=(c,n)=>Math.max(0,...OGEN.filter(v=>c[v]>=n));
 const samen=(c,a,b)=>Math.max(0,...OGEN.flatMap(v=>OGEN.filter(w=>w!==v&&c[v]>=a&&c[w]>=b).map(w=>v*a+w*b)));
 const paren=(c,n)=>{const p=OGEN.filter(v=>c[v]>=2).slice(-n);return p.length===n?2*som(p):0};
 const straat=(c,van,tot)=>OGEN.every(v=>v<van||v>tot||c[v]);
-const vak=(k,naam,f,u)=>({k,naam,f,u});
+const vak=(k,naam,f,u,b)=>({k,naam,f,u,b});
 const BOVEN=['Enen','Tweeën','Drieën','Vieren','Vijven','Zessen'].map((n,i)=>vak('b'+(i+1),n,(d,c)=>(i+1)*c[i+1]));
-const gelijk=n=>vak('g'+n,n+' gelijke',(d,c)=>n*hoog(c,n),`Alleen de ${n} gelijke stenen tellen.`);
-const KANS=vak('ka','Chance',som,'Alle stenen bij elkaar, wat je ook gooit.');
-const PAREN=[vak('p1','1 paar',(d,c)=>paren(c,1),'De twee gelijke stenen bij elkaar.'),
-  vak('p2','2 paar',(d,c)=>paren(c,2),'Twee verschillende paren bij elkaar.')];
-const FH=vak('fh','Full House',(d,c)=>samen(c,3,2),'3 gelijke en 2 andere gelijke. Die stenen bij elkaar.');
-const KS=vak('ks','Kleine straat',(d,c)=>straat(c,1,5)?15:0,'1, 2, 3, 4, 5: 15 punten.');
-const GS=vak('gs','Grote straat',(d,c)=>straat(c,2,6)?20:0,'2, 3, 4, 5, 6: 20 punten.');
+const gelijk=(n,b)=>vak('g'+n,n+' gelijke',(d,c)=>n*hoog(c,n),`Alleen de ${n} gelijke stenen tellen.`,b);
+const KANS=vak('ka','Chance',som,'Altijd alle stenen bij elkaar.','134662');
+const PAREN=[vak('p1','1 paar',(d,c)=>paren(c,1),'De twee gelijke stenen bij elkaar.','55|1364'),
+  vak('p2','2 paar',(d,c)=>paren(c,2),'Twee verschillende paren samen.','3366|14')];
+const FH=vak('fh','Full House',(d,c)=>samen(c,3,2),'3 gelijke en 2 andere gelijke. Die stenen bij elkaar.','22255|1');
+const KS=vak('ks','Kleine straat',(d,c)=>straat(c,1,5)?15:0,'1, 2, 3, 4, 5: 15 punten.','12345|3');
+const GS=vak('gs','Grote straat',(d,c)=>straat(c,2,6)?20:0,'2, 3, 4, 5, 6: 20 punten.','23456|2');
 const SOORT={
   yahtzee:{naam:'Yahtzee',stenen:5,onder:[
-    vak('g3','3 gelijke',(d,c)=>hoog(c,3)?som(d):0,'Alle 5 stenen bij elkaar.'),
-    vak('g4','4 gelijke',(d,c)=>hoog(c,4)?som(d):0,'Alle 5 stenen bij elkaar.'),
-    vak('fh','Full House',(d,c)=>samen(c,3,2)?25:0,'3 gelijke en 2 andere gelijke: 25 punten.'),
-    vak('ks','Kleine straat',(d,c)=>[1,2,3].some(v=>straat(c,v,v+3))?30:0,'4 stenen op een rij: 30 punten.'),
-    vak('gs','Grote straat',(d,c)=>[1,2].some(v=>straat(c,v,v+4))?40:0,'5 stenen op een rij: 40 punten.'),
-    vak('yz','Yahtzee',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.'),KANS]},
-  yatzy:{naam:'Yatzy',stenen:5,onder:[...PAREN,gelijk(3),gelijk(4),KS,GS,FH,KANS,
-    vak('yz','Yatzy',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.')]},
-  maxi:{naam:'Maxi Yatzy',stenen:6,onder:[...PAREN,vak('p3','3 paar',(d,c)=>paren(c,3),'Drie verschillende paren bij elkaar.'),
-    gelijk(3),gelijk(4),gelijk(5),KS,GS,vak('vs','Hele straat',(d,c)=>straat(c,1,6)?21:0,'1 tot en met 6: 21 punten.'),FH,
-    vak('vi','Villa',(d,c)=>samen(c,3,3),'Twee keer 3 gelijke. Alle stenen bij elkaar.'),
-    vak('to','Toren',(d,c)=>samen(c,4,2),'4 gelijke en 2 andere gelijke. Alle stenen bij elkaar.'),KANS,
-    vak('yz','Maxi Yatzy',(d,c)=>hoog(c,6)?100:0,'6 gelijke: 100 punten.')]},
+    vak('g3','3 gelijke',(d,c)=>hoog(c,3)?som(d):0,'Alle 5 stenen bij elkaar.','44425'),
+    vak('g4','4 gelijke',(d,c)=>hoog(c,4)?som(d):0,'Alle 5 stenen bij elkaar.','22225'),
+    vak('fh','Full House',(d,c)=>samen(c,3,2)?25:0,'3 gelijke en 2 andere gelijke: 25 punten.','33366'),
+    vak('ks','Kleine straat',(d,c)=>[1,2,3].some(v=>straat(c,v,v+3))?30:0,'4 stenen op een rij: 30 punten.','1234|6'),
+    vak('gs','Grote straat',(d,c)=>[1,2].some(v=>straat(c,v,v+4))?40:0,'5 stenen op een rij: 40 punten.','23456'),
+    vak('yz','Yahtzee',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.','55555'),KANS]},
+  yatzy:{naam:'Yatzy',stenen:5,onder:[...PAREN,gelijk(3,'444|256'),gelijk(4,'2222|56'),KS,GS,FH,KANS,
+    vak('yz','Yatzy',(d,c)=>hoog(c,5)?50:0,'5 gelijke: 50 punten.','55555')]},
+  maxi:{naam:'Maxi Yatzy',stenen:6,onder:[...PAREN,vak('p3','3 paar',(d,c)=>paren(c,3),'Drie verschillende paren samen.','225566'),
+    gelijk(3,'444|256'),gelijk(4,'2222|56'),gelijk(5,'33333|6'),KS,GS,vak('vs','Hele straat',(d,c)=>straat(c,1,6)?21:0,'1 tot en met 6: 21 punten.','123456'),FH,
+    vak('vi','Villa',(d,c)=>samen(c,3,3),'Twee keer 3 gelijke. Alle stenen bij elkaar.','444222'),
+    vak('to','Toren',(d,c)=>samen(c,4,2),'4 gelijke en 2 andere gelijke. Alle stenen bij elkaar.','666633'),KANS,
+    vak('yz','Maxi Yatzy',(d,c)=>hoog(c,6)?100:0,'6 gelijke: 100 punten.','555555')]},
 };
 const vakken=S=>[...BOVEN,...SOORT[S.soort].onder];
 const tel=d=>{const c=Array(7).fill(0);d.forEach(v=>c[v]++);return c};
@@ -566,19 +581,34 @@ function toonOud(klaar){
     regel:p=>[heet(p.s,p.g),uitslag(p)]});
 }
 
+// Wat er per soort anders is; de vakjes zelf hebben hun uitleg bij SOORT.
+const VERSCHIL={
+  yahtzee:'Het bekende spel, met 5 stenen en 13 vakjes. Full House en de straten geven een vast aantal punten.',
+  yatzy:'De Scandinavische versie, met 5 stenen en 15 vakjes. Anders dan bij Yahtzee geven 1\u00a0paar en 2\u00a0paar ook punten. Bij gelijke stenen en Full House tel je alleen de stenen die meedoen, en een straat moet precies 1\u00a0tot en met\u00a05 of 2\u00a0tot en met\u00a06 zijn.',
+  maxi:'Yatzy met een zesde steen en 20 vakjes, dus een potje duurt langer. Erbij komen 3\u00a0paar, 5\u00a0gelijke, de hele straat, de villa en de toren. De hoogste worp is 6\u00a0gelijke, voor 100 punten.',
+};
+let rs=null; // de soort waar je de regels van leest; null is die van dit potje
 function regels(){
-  const s=SOORT[S.soort],[g,p]=BONUS[S.soort],id=S.soort+S.dwang+S.extra;if($('rk').dataset.id===id)return;
-  $('rk').dataset.id=id;$('rk').textContent=`Spelregels ${heet(S.soort,S.dwang)}`;
+  const q=rs||S.soort,s=SOORT[q],[g,p]=BONUS[q],id=q+S.dwang+S.extra;if($('rs').dataset.id===id)return;
+  $('rs').dataset.id=id;$('rs').innerHTML=Object.keys(SOORT).map(k=>`<button type="button" data-r="${k}" aria-pressed="${k===q}">${SOORT[k].naam}</button>`).join('');
+  $('rv').textContent=VERSCHIL[q];
+  const vb=v=>{ // een vakje met zijn voorbeeldworp; staan de punten nog niet in de uitleg, dan komen ze erbij
+    const[a,r='']=v.b.split('|'),A=[...a].slice(0,s.stenen).map(Number),B=[...r].slice(0,s.stenen-A.length).map(Number),d=[...A,...B];
+    return`<b>${v.naam}</b><span class="vb" role="img" aria-label="Bijvoorbeeld ${d.join(' ')}">${A.map(steen).join('')}${B.length?`<i>${B.map(steen).join('')}</i>`:''}</span><span>${v.u.includes('punten')?v.u:`${v.u.slice(0,-1)}, hier ${v.f(d,tel(d))}.`}</span>`;
+  };
   $('spelregels').innerHTML=[
     `<b>Gooien.</b> Je mag drie keer gooien met ${s.stenen} stenen. Na elke worp kies je welke je laat liggen.`,
-    S.dwang?'<b>Invullen.</b> Je vult de vakjes van boven naar beneden in, één per beurt. Lukt het niet, dan is het een 0.'
-      :'<b>Invullen.</b> Na elke beurt vul je één open vakje in. Past er niets, dan zet je ergens een 0.',
+    S.dwang?'<b>Invullen.</b> Je speelt gedwongen: je vult de vakjes van boven naar beneden in, één per beurt. Lukt het niet, dan is het een 0.'
+      :'<b>Invullen.</b> Na elke beurt vul je één open vakje in. Past er niets, dan zet je ergens een 0. Speel je gedwongen, dan vul je ze van boven naar beneden in.',
     `<b>Enen tot en met zessen.</b> Tel alleen de stenen met dat aantal ogen. Vanaf ${g} punten boven krijg je ${p} bonus.`,
-    ...s.onder.map(v=>`<b>${v.naam}.</b> ${v.u}`),
-    ...(S.soort==='yahtzee'&&S.extra?['<b>Extra Yahtzee.</b> Staat er al 50 bij Yahtzee, dan geeft elke volgende 100 bonus. Je vult hem ook in: eerst boven bij dat aantal ogen. Is dat vol, dan kies je een vakje onder, en daar geven Full House en de straten hun volle punten.']:[]),
-    ...(S.soort==='maxi'?['<b>Worpen bewaren.</b> Vaak mag je worpen die je overhoudt later gebruiken. Dat houdt deze app niet bij.']:[]),
-  ].map(x=>`<li>${x}</li>`).join('');
+    ...s.onder.map(vb),
+    ...(q==='yahtzee'&&S.extra?['<b>Extra Yahtzee.</b> Staat er al 50 bij Yahtzee, dan geeft elke volgende 100 bonus.'+(S.dwang?'':' Je vult hem ook in: eerst boven bij dat aantal ogen. Is dat vol, dan kies je een vakje onder, en daar geven Full House en de straten hun volle punten.')]:[]),
+    ...(q==='maxi'?['<b>Worpen bewaren.</b> Vaak mag je worpen die je overhoudt later gebruiken. Dat houdt deze app niet bij.']:[]),
+  ].map(x=>`<li${x.includes('class="vb"')?' class="v"':''}>${x}</li>`).join('');
 }
+$('rs').addEventListener('click',e=>{const k=e.target.closest('[data-r]');if(!k)return;rs=k.dataset.r;regels();$('rs').querySelector('[aria-pressed=true]').focus()});
+$('menu').addEventListener('close',()=>{rs=null;regels()});
+$('verschil').addEventListener('click',()=>{menu.showModal();$('rk').scrollIntoView()});
 
 // ---------- Bediening ----------
 const zet=()=>{store();render()},aantal=zet;
