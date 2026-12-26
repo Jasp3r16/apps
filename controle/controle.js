@@ -112,6 +112,13 @@ const STAND = {
 STAND.home = { leeg: {}, bezig: Object.assign({}, ...APPS.map(a => STAND[a].bezig)), klaar: Object.assign({}, ...APPS.map(a => STAND[a].klaar || STAND[a].bezig)) };
 const MATEN = ['15px', '18px', '24px', '44px', '66px', '152px'];
 
+// Een kleine server. erbij: { 'darten/index.html': tekst } plakt iets achter een bestand, alsof er een nieuwe versie online staat.
+const TYPE = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const serveer = (erbij = {}) => http.createServer((q, s) => {
+  let f = path.join(MAP, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
+  fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[f.split('.').pop()] || 'text/plain' }); s.end(e ? '' : Buffer.concat([d, Buffer.from(erbij[path.relative(MAP, f).replace(/\\/g, '/')] || '')])) });
+}).listen(0);
+
 async function schermen(browser, U) {
   const open = async (data, o = {}) => {
     const c = await browser.newContext({ viewport: { width: 393, height: 759 }, serviceWorkers: 'block', ...o });
@@ -123,7 +130,7 @@ async function schermen(browser, U) {
   const werk = [];
   for (const a in STAND) if (!alleen || a === alleen) for (const s in STAND[a]) for (const [v, o] of VORM) werk.push(async () => {
     const p = await open(STAND[a][s], o), wat = `${a}, ${s}, ${v}`;
-    await p.goto(U + (a === 'home' ? '' : a + '/')); await p.evaluate(() => document.fonts.ready);
+    await p.goto(U + (a === 'home' ? '' : a + '/')); await p.evaluate(() => document.fonts.ready); ok(await p.evaluate(() => [...document.fonts].some(f => f.status === 'loaded')), `${a}: letter niet geladen`);
     const meet = () => p.evaluate(() => {
       const zicht = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' };
       const top = document.querySelector('dialog[open]') || document, uit = { breed: document.documentElement.scrollWidth - innerWidth, klein: [], maat: [], leeg: [] };
@@ -165,11 +172,50 @@ async function schermen(browser, U) {
   });
   if (!alleen || alleen === 'home') werk.push(async () => {
     const c = await browser.newContext(), p = await c.newPage(); await p.goto(U); // met service worker: na één bezoek werkt alles offline
-    await p.waitForFunction(n => caches.open('apps-v1').then(c => c.keys()).then(k => k.length >= n), 9 + 2 * APPS.length, { timeout: 15000 }).catch(() => ok(false, 'offline: niet alles bewaard'));
+    await p.waitForFunction(n => caches.open('apps-v1').then(c => c.keys()).then(k => k.length >= n), 10 + 2 * APPS.length, { timeout: 15000 }).catch(() => ok(false, 'offline: niet alles bewaard'));
     await p.waitForFunction(() => navigator.serviceWorker.controller); await c.setOffline(true);
     for (const a of ['', ...APPS.map(a => a + '/')]) await p.goto(U + a).then(async () => ok(await p.locator('main').count(), `offline: ${a || 'hoofdscherm'} is leeg`), () => ok(false, `offline: ${a || 'hoofdscherm'} opent niet`));
     await c.close();
   });
+
+  // ---------- 7. Nieuwe versie ----------
+  // Echte service worker, eigen server. Een nieuwe versie is hetzelfde bestand met een regel erachter die window.v zet.
+  const online = async (data, f) => {
+    const erbij = {}, server = serveer(erbij), W = `http://localhost:${server.address().port}/`, c = await browser.newContext({ viewport: { width: 393, height: 759 } }), p = await c.newPage(); p.mis = []; p.on('pageerror', e => p.mis.push(e.message));
+    const nieuw = (f, v) => { erbij[f] = f.endsWith('.js') ? `\n// ${v}` : `<script>window.v=${v}</script>` }, v = () => p.evaluate(() => window.v || 0), balk = p.locator('.versie button');
+    const komt = (wat, aan = true) => balk.waitFor({ state: aan ? 'visible' : 'hidden', timeout: 4000 }).then(() => ok(true), () => ok(false, `versie: ${wat}, balk ${aan ? 'komt niet' : 'blijft staan'}`));
+    const bewaard = (a, v) => p.waitForFunction(([a, v]) => caches.match(a, { ignoreVary: true }).then(r => r.text()).then(t => t.includes(`window.v=${v}`)), [W + a, v], { timeout: 4000 }).then(() => ok(true), () => ok(false, `versie: ${a} niet opgehaald`));
+    const terug = () => p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) }); // alsof je de app weer voor je neemt
+    const stil = async wat => { await p.waitForTimeout(500); ok(!await balk.count(), `versie: ${wat}, balk zonder reden`) };
+    await p.goto(W); await p.evaluate(d => { for (const k in d) localStorage[k] = typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k]) }, data);
+    await p.waitForFunction(n => navigator.serviceWorker.controller && caches.open('apps-v1').then(c => c.keys()).then(k => k.length >= n), 10 + 2 * APPS.length);
+    try { await f({ W, p, nieuw, v, balk, komt, bewaard, terug, stil }) } finally { is(p.mis, [], 'versie: meldingen'); await c.close(); server.close(); server.closeAllConnections() }
+  };
+  if (!alleen || alleen === 'home') {
+    werk.push(() => online({}, async ({ W, p, nieuw, v, balk, komt, bewaard, terug, stil }) => { // het hoofdscherm één keer openen is genoeg voor alles
+      await p.goto(W); await stil('niets veranderd'); await terug(); await stil('niets veranderd, terug in de app');
+      nieuw('index.html', 2); for (const a of APPS) nieuw(a + '/index.html', 2);
+      await p.goto(W); is(await v(), 0, 'versie: eerst de bewaarde'); await komt('hoofdscherm'); for (const a of APPS) await bewaard(a + '/', 2);
+      await balk.click(); await p.waitForFunction(() => window.v === 2); await stil('na verversen');
+      for (const a of APPS) { await p.goto(W + a + '/'); is(await v(), 2, `versie: ${a} na één keer openen`) } await stil('app was al bijgewerkt');
+      await p.goto(W + 'keuren/#loempia'); nieuw('keuren/index.html', 3); await terug(); await komt('keuren met # in het adres');
+      await p.goto(W); await stil('hoofdscherm zelf niet veranderd'); nieuw('apps.js', 3); await terug(); await komt('alleen apps.js');
+      await p.context().setOffline(true); await p.goto(W + 'loempia/'); await p.waitForURL('**/keuren/', { timeout: 5000 }).catch(() => ok(false, 'versie: oude link van loempia offline')); await stil('offline');
+    }));
+    werk.push(() => online({}, async ({ W, p, nieuw, v, komt }) => { // sw.js zelf is ook nieuw
+      nieuw('sw.js', 2); nieuw('index.html', 2); await p.goto(W); await komt('sw.js ook nieuw'); await p.click('.versie button'); await p.waitForFunction(() => window.v === 2).catch(() => ok(false, 'versie: sw.js ook nieuw, verversen geeft de oude'));
+    }));
+  }
+  // verversen midden in een potje: stand en invoer blijven staan
+  const INVUL = { klaverjas: p => p.fill('#pa', '95'), scorebord: p => p.locator('#invoer input, main input').first().fill('12'), darten: async p => { for (const n of '60') await p.getByRole('button', { name: n, exact: true }).click() }, boerenbridge: p => p.locator('main button:text-is("+")').first().click() };
+  for (const [a, s] of [...APPS.map(a => [a, 'bezig']), ['yahtzee', 'klaar']]) if (!alleen || a === alleen) werk.push(() => online(STAND[a][s], async ({ W, p, nieuw, komt, terug, balk }) => {
+    await p.goto(W + a + '/'); if (a === 'stretch') { await p.click('#start'); await p.click('#pauze') } if (INVUL[a]) await INVUL[a](p);
+    const beeld = () => p.evaluate(() => document.querySelector('main:not([hidden])').innerText + [...document.querySelectorAll('main input')].map(i => i.value)), eerst = await beeld(); nieuw(a + '/index.html', 2); await terug();
+    if (a === 'stretch') { await balk.waitFor({ state: 'attached' }); ok(!await balk.isVisible(), 'versie: balk tijdens een oefening'); await p.click('#stop') }
+    if (a === 'yahtzee' && s === 'bezig') { await balk.waitFor({ state: 'attached' }); ok(!await balk.isVisible(), 'versie: balk over de invoer'); return }
+    await komt(a); const nu = a === 'stretch' ? await beeld() : eerst; ok(await p.evaluate(() => { const b = document.querySelector('.versie button').getBoundingClientRect(); scrollTo(0, 1e6); return document.querySelector('main:not([hidden])').getBoundingClientRect().bottom <= b.top + 1 }), `versie: ${a}, balk over het eind van de pagina`);
+    await balk.click(); await p.waitForFunction(() => window.v === 2); await p.waitForTimeout(300); is(await beeld(), nu, `versie: ${a}, stand of invoer na verversen`);
+  }));
 
   // Vanaf het beginscherm past het hoofdscherm op één iPhone 15, ook met alles ingevuld. In een browser staat er een knop onder.
   if (!alleen || alleen === 'home') for (const s in STAND.home) werk.push(async () => {
@@ -289,11 +335,7 @@ async function schermen(browser, U) {
 (async () => {
   const start = Date.now();
   kopieen(); if (!alleen) rekenen();
-  const TYPE = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
-  const server = http.createServer((q, s) => {
-    let f = path.join(MAP, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
-    fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[f.split('.').pop()] || 'text/plain' }); s.end(d) });
-  }).listen(0);
+  const server = serveer();
   const { chromium } = require('playwright'), browser = await chromium.launch(process.env.KANAAL ? { channel: process.env.KANAAL } : {});
   await schermen(browser, `http://localhost:${server.address().port}/`);
   await browser.close(); server.close();

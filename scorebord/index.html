@@ -207,6 +207,14 @@ html:has(#menu[open]){overflow:hidden}
 #bekend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #bekend button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* einde gedeeld */
+/* gedeeld: versie */
+/* balk als er een nieuwe versie klaarstaat */
+.versie:not(:empty){height:56px}
+.versie button{position:fixed;left:0;right:0;bottom:0;z-index:4;width:100%;min-height:calc(56px + env(safe-area-inset-bottom));padding:0 20px env(safe-area-inset-bottom);
+  border-radius:0;background:var(--ink);color:var(--bg);font-weight:600}
+.versie button:active{transform:none}
+.versie button:focus-visible{outline-color:var(--bg);outline-offset:-8px}
+/* einde gedeeld */
 </style>
 </head>
 <body>
@@ -616,6 +624,21 @@ async function wakker(){
 document.addEventListener('visibilitychange',wakker);
 document.addEventListener('click',wakker);
 wakker();
+/* einde gedeeld */
+/* gedeeld: versie */
+// sw.js zoekt op de achtergrond of er een nieuwere versie is dan je nu ziet: bij het openen, en als je later terugkomt.
+// Zo ja, dan komt er onderaan een balk. Verversen wist niets, want alles wat je invult is dan al bewaard.
+if('serviceWorker' in navigator){
+  const W=navigator.serviceWorker,plek=document.body.appendChild(document.createElement('div'));let mijn=null;
+  plek.className='versie';plek.setAttribute('role','status');
+  const vraag=()=>{if(!document.hidden&&W.controller)W.controller.postMessage({mijn})};
+  W.addEventListener('message',e=>{
+    mijn=e.data.versie||mijn;if(!e.data.nieuw||plek.firstChild)return;
+    const b=document.createElement('button');b.type='button';b.textContent='Nieuwe versie. Tik om te verversen';
+    b.addEventListener('click',()=>location.reload());plek.append(b);
+  });
+  W.addEventListener('controllerchange',vraag);addEventListener('pageshow',vraag);document.addEventListener('visibilitychange',vraag);
+}
 /* einde gedeeld */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 }

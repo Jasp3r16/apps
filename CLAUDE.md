@@ -13,7 +13,7 @@ Een hoofdscherm (`index.html`, met de lijst van apps in `apps.js`) en losse apps
 - Opslaan gaat via `haal()`, `lees()` en `bewaar()`, zoals in `sjabloon/`: in localStorage, met `window.name` als reserve.
 - Stukken tussen `/* gedeeld: naam */` en `/* einde gedeeld */` zijn in elke app letterlijk gelijk. Verander ze overal tegelijk.
 - Alles werkt offline op een iPhone 15 (393×852), in licht en donker.
-- `sw.js` bewaart de bestanden van alle apps. Pas het alleen aan met akkoord. Een nieuwe versie zie je pas als je de app voor de tweede keer opent.
+- `sw.js` bewaart de bestanden van alle apps. Pas het alleen aan met akkoord. Bij het openen van het hoofdscherm haalt het alle apps op. Is de pagina die openstaat zelf veranderd, dan komt er onderaan een balk om te verversen.
 
 ## Waar de apps gebruikt worden
 - Klaverjas: op tafel tijdens het spelen. Stand en invoer moet je in één oogopslag kunnen lezen.

@@ -7,7 +7,7 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
 - `klaverjas/`, `keuren/`, `stretch/`, `boerenbridge/`, `yahtzee/`, `scorebord/`, `darten/`: de apps. Elke app is één HTML-bestand met eigen CSS en JS.
 - `loempia/`: stuurt alleen nog door naar Keuren, waar loempia nu een lijst is.
 - `sjabloon/`: het begin van een nieuwe app.
-- `sw.js`: bewaart de bestanden van alle apps, zodat alles offline werkt.
+- `sw.js`: bewaart de bestanden van alle apps, zodat alles offline werkt, en haalt nieuwe versies op. Je hoeft er bij een wijziging niets aan te doen: het vergelijkt de inhoud van de bestanden zelf.
 - `DESIGN.md`: de regels voor de vormgeving.
 - `controle/`: een controlescript voor wie aan de apps sleutelt. De apps gebruiken het zelf niet.
 

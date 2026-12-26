@@ -189,6 +189,16 @@ body:has(#bezig.klaarzet:not([hidden])){background:#000}
 #kkop{font-size:44px;margin-top:24px}
 #ktekst{margin-top:8px}
 .midden{margin:auto 0;padding:24px 0}
+/* gedeeld: versie */
+/* balk als er een nieuwe versie klaarstaat */
+.versie:not(:empty){height:56px}
+.versie button{position:fixed;left:0;right:0;bottom:0;z-index:4;width:100%;min-height:calc(56px + env(safe-area-inset-bottom));padding:0 20px env(safe-area-inset-bottom);
+  border-radius:0;background:var(--ink);color:var(--bg);font-weight:600}
+.versie button:active{transform:none}
+.versie button:focus-visible{outline-color:var(--bg);outline-offset:-8px}
+/* einde gedeeld */
+/* niet tijdens een routine: pas op het beginscherm van de app */
+body:has(#begin[hidden]) .versie{display:none}
 </style>
 </head>
 <body>
@@ -615,6 +625,21 @@ addEventListener('pagehide', () => { if (loopt) { S.sessie = { r: R, n, rest: Ma
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !$('bezig').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('pauze').click() } });
 
 begin();
+/* gedeeld: versie */
+// sw.js zoekt op de achtergrond of er een nieuwere versie is dan je nu ziet: bij het openen, en als je later terugkomt.
+// Zo ja, dan komt er onderaan een balk. Verversen wist niets, want alles wat je invult is dan al bewaard.
+if('serviceWorker' in navigator){
+  const W=navigator.serviceWorker,plek=document.body.appendChild(document.createElement('div'));let mijn=null;
+  plek.className='versie';plek.setAttribute('role','status');
+  const vraag=()=>{if(!document.hidden&&W.controller)W.controller.postMessage({mijn})};
+  W.addEventListener('message',e=>{
+    mijn=e.data.versie||mijn;if(!e.data.nieuw||plek.firstChild)return;
+    const b=document.createElement('button');b.type='button';b.textContent='Nieuwe versie. Tik om te verversen';
+    b.addEventListener('click',()=>location.reload());plek.append(b);
+  });
+  W.addEventListener('controllerchange',vraag);addEventListener('pageshow',vraag);document.addEventListener('visibilitychange',vraag);
+}
+/* einde gedeeld */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 }
 </script>
