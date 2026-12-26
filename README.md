@@ -17,7 +17,7 @@ Een hoofdscherm met losse apps. Ze draaien op GitHub Pages, je opent ze vanaf he
 2. Pas in `biljart/index.html` vier dingen aan:
    - **De kleur.** Die staat in de twee `theme-color`-regels bovenaan, eerst licht en dan donker, als `#rrggbb` (bijvoorbeeld `#7fe3b0` en `#1f7a52`). Dat is de enige plek in de app. Het vlak, de hoofdknop en de statusbalk nemen de kleur over, en het script eronder kiest zwart of wit voor de tekst erop. Het betongrijs van het sjabloon is alleen een voorbeeld. Reken na of de tekst erop minstens 4,5:1 haalt, in licht en in donker, en zet de kleur in de tabel in DESIGN.md (bij Kleur).
    - **De naam.** In `<title>`, in `apple-mobile-web-app-title` (de naam onder het pictogram op de iPhone) rechts in de kopregel en in de kop van het menu.
-   - **De opslagsleutel.** `KEY`, bijvoorbeeld `'biljart-v1'`. Verander hem niet meer zodra je de app gebruikt, anders ben je je gegevens kwijt.
+   - **De opslagsleutel.** `KEY`: de naam van de map met `-v1` erachter, bijvoorbeeld `'biljart-v1'`. Dan gaat de app ook vanzelf mee in de reservekopie. Verander hem niet meer zodra je de app gebruikt, anders ben je je gegevens kwijt.
    - **De inhoud.** Vervang de teller door je app. Pas ook `lees()` aan: het tweede deel is waar je mee begint, het derde kijkt na of de opgeslagen gegevens kloppen. Kloppen ze niet, dan begint de app leeg en blijft het origineel staan onder dezelfde sleutel met `-kapot` erachter. Het belangrijkste getal blijft op het vlak. Invoer en uitleg komen eronder op de achtergrond (zie DESIGN.md, Opbouw van een scherm).
 3. Zet een regel in `apps.js`, met dezelfde twee kleuren als in de app:
 
@@ -38,7 +38,7 @@ Ook niet verplicht: een teken voor de baan op het hoofdscherm (bij `TEKEN` in `i
 
 Zonder getal toont de baan van de app alleen zijn naam. Wil je dat de baan ook het belangrijkste getal van de app toont (bij een smalle rij is dat `kort`), zet de app dan in `index.html` bij `GETAL`, onder de naam van zijn map. Daar staat ook wat de functie `lees()` moet teruggeven.
 
-- Het hoofdscherm leest de opgeslagen gegevens alleen, met `haal()`. Het schrijft er nooit in.
+- Het hoofdscherm leest de opgeslagen gegevens alleen, met `haal()`. Het schrijft er alleen in als je een naam weghaalt of een reservekopie terugzet.
 - Gebruik dezelfde rekenregels als de app, en zet bij beide een opmerking dat ze gelijk moeten blijven (zoals bij klaverjas).
 - Kunnen de gegevens niet gelezen worden, dan toont de baan de rustige regel uit `leeg`, bijvoorbeeld "Nog niet gespeeld".
 

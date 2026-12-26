@@ -74,6 +74,15 @@ h1{font-size:44px;font-weight:700;font-stretch:90%;letter-spacing:-.02em;margin-
 .knoppen{display:grid;gap:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top #menuknop{margin-bottom:16px}
+/* reservekopie */
+#ksec{margin-top:32px}
+#ksec .knoppen{margin-top:12px}
+#kopieer{font-weight:600}
+#kvraag{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+#kvraag p{grid-column:1/-1}
+#kmeld{margin-top:16px}
+#kmeld:empty{display:none}
+#kterug{width:100%;margin-top:8px}
 /* de namen die je bij een nieuw potje kunt aantikken */
 #nsec{margin-top:32px}
 #namen{list-style:none;margin:8px 0 0;padding:0}
@@ -173,6 +182,15 @@ html:has(#menu[open]){overflow:hidden}
   <div class="knoppen">
     <button type="button" id="deel">Deel mijn apps</button>
   </div>
+  <section id="ksec" hidden>
+    <h2>Reservekopie</h2>
+    <p class="mut">Je standen staan alleen op dit toestel. Zet af en toe een kopie in Bestanden of in een chat met jezelf. Zo neem je ze ook mee naar een nieuwe telefoon.</p>
+    <div class="knoppen"><button type="button" id="kopieer">Kopie maken</button><button type="button" id="kies">Kopie terugzetten</button></div>
+    <input type="file" id="bestand" accept=".json,.txt,application/json,text/plain" aria-label="Kopie kiezen" hidden>
+    <div id="kvraag" role="group" aria-labelledby="kt" hidden><p id="kt"></p><button type="button" id="kja">Terugzetten</button><button type="button" id="knee">Annuleren</button></div>
+    <p id="kmeld" role="status"></p>
+    <button type="button" id="kterug" hidden></button>
+  </section>
   <section id="nsec" hidden>
     <h2>Namen</h2>
     <p class="mut">Deze kun je aantikken bij een nieuw potje. Haal je er een weg, dan blijven de potjes gewoon staan.</p>
@@ -213,7 +231,7 @@ const nl=x=>x.toFixed(1).replace('.',',');
 const reeks=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a[a.length-1]:a.join('');
 
 // Lezen zoals de apps (zie sjabloon): eerst localStorage, dan window.name, de reserve als opslaan geblokkeerd is.
-// Het hoofdscherm leest alleen. De enige uitzondering is de lijst met namen, waar je er een uit kunt halen.
+// Het hoofdscherm leest alleen, met twee uitzonderingen: een naam uit de lijst halen, en een reservekopie terugzetten.
 // window.name wordt elke keer opnieuw gelezen, want een app kan hem net hebben bijgewerkt.
 function haal(k){
   try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}
@@ -429,7 +447,7 @@ function vul(){
     if(info.dataset.h!==html){info.dataset.h=html;info.innerHTML=html}
     el.setAttribute('aria-label',spraak);
   });
-  toonNamen();
+  toonNamen();toonKopie();
 }
 
 /* gedeeld: namen */
@@ -448,6 +466,74 @@ function toonNamen(){
 }
 $('namen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bewaar(NK,{namen:namen().filter((_,i)=>i!==+b.dataset.i)});toonNamen()});
 
+// ---------- Reservekopie ----------
+// Het bestand: {soort:'mijn-apps', versie:1, datum, gegevens:{sleutel: waarde}}. Per app gaan de stand, de eerdere potjes en
+// de invoer mee. De stappen van Ongedaan maken niet: die horen bij de oude stand, en gaan dus weg als je een kopie terugzet.
+// Een nieuwe app doet vanzelf mee als zijn sleutel de naam van zijn map is met -v1 erachter.
+// KK: d (dag van de laatste kopie) en t (tijdstip van het laatste terugzetten; aan t zien de apps dat ze opnieuw moeten lezen).
+// KV: wat er stond voor het terugzetten, zodat je dat een week lang ongedaan kunt maken. Daarna ruimt de app het op.
+const KK='kopie-v1',KV='kopie-v1-vorige',stammen=a=>a==='keuren'?['keuren-v1','loempia-v1']:[a+'-v1'];
+const GROEPEN=[...APPS.filter(a=>a.map).map(a=>[String(a.naam||a.map),stammen(a.map).flatMap(k=>[k,k+'-oud',k+'-invoer']),stammen(a.map).map(k=>k+'-terug')]),['de namen',[NK],[]]];
+const opslagOk=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})();
+const dag=d=>new Date(d).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+const inhoud=()=>Object.fromEntries(GROEPEN.flatMap(g=>g[1]).map(k=>[k,haal(k)]).filter(x=>x[1]!==null));
+let kopie=null; // de gekozen kopie, tot je op Terugzetten tikt
+
+function toonKopie(meld){
+  const k=haal(KK)||{},v=haal(KV);
+  if(v&&!(Date.now()-v.t<6048e5))try{localStorage.removeItem(KV)}catch(e){}
+  $('ksec').hidden=!opslagOk;$('kopieer').disabled=!Object.keys(inhoud()).length;$('kvraag').hidden=!kopie;
+  $('kmeld').textContent=kopie?'':meld||(k.d?`Laatste kopie: ${dag(k.d)}.`:$('kopieer').disabled?'':'Je hebt nog geen kopie gemaakt.');
+  $('kterug').hidden=!!kopie||!haal(KV);$('kterug').textContent=v&&v.om?'Toch weer terugzetten':'Terugzetten ongedaan maken';
+}
+$('kopieer').addEventListener('click',async()=>{
+  kopie=null;
+  const nu=new Date(),tekst=JSON.stringify({soort:'mijn-apps',versie:1,datum:nu.toISOString(),gegevens:inhoud()});
+  const naam=`mijn-apps-${nu.getFullYear()}-${String(nu.getMonth()+1).padStart(2,'0')}-${String(nu.getDate()).padStart(2,'0')}`;
+  const klaar=()=>{bewaar(KK,{...haal(KK),d:nu.toISOString()});toonKopie('Kopie gemaakt.')};
+  // niet elke browser deelt elk soort bestand: eerst json, dan gewone tekst, en anders downloaden
+  const F=[['json','application/json'],['txt','text/plain']].map(([e,type])=>new File([tekst],`${naam}.${e}`,{type})),f=navigator.share&&F.find(f=>navigator.canShare?.({files:[f]}));
+  if(f)try{await navigator.share({files:[f]});klaar();return}catch(e){if(e.name==='AbortError'){toonKopie();return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(F[0]);a.download=F[0].name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);klaar();
+});
+$('kies').addEventListener('click',()=>$('bestand').click());
+$('bestand').addEventListener('change',async()=>{
+  const b=$('bestand').files[0];if(!b)return;
+  let j=null;try{if(b.size<5e6)j=JSON.parse(await b.text())}catch(e){}
+  $('bestand').value='';kopie=null;
+  // alleen sleutels die we kennen, en alleen als de vorm klopt; de app zelf kijkt bij het openen nog preciezer
+  const ding=v=>!!v&&typeof v==='object'&&!Array.isArray(v),g=ding(j)&&j.soort==='mijn-apps'&&ding(j.gegevens)?j.gegevens:null;
+  const goed=k=>Object.hasOwn(g,k)&&(k.endsWith('-invoer')?g[k]!==null:ding(g[k])&&(!k.endsWith('-oud')||Array.isArray(g[k].potjes)));
+  const L=g&&j.versie===1?GROEPEN.map(([n,K,T])=>[n,K,T,K.filter(goed)]).filter(x=>x[3].length):[];
+  if(!L.length){toonKopie(g&&j.versie>1?'Deze kopie komt uit een nieuwere versie. Open de app nog een keer en probeer het opnieuw.':'Dit is geen kopie van Mijn apps. Er is niets veranderd.');return}
+  kopie={weg:L.flatMap(x=>[...x[1],...x[2]]),nieuw:Object.fromEntries(L.flatMap(x=>x[3]).map(k=>[k,JSON.stringify(g[k])]))};
+  $('kt').textContent=`Kopie${isNaN(Date.parse(j.datum))?'':` van ${dag(j.datum)}`} met ${reeks(L.map(x=>x[0]))}. Die komt in de plaats van wat daar nu staat.${L.length<GROEPEN.length?' De rest blijft zoals het is.':''}`;
+  toonKopie();
+});
+// Zet nieuw neer (sleutel: tekst) en haalt eerst weg leeg. Wat er stond gaat naar KV. Past het niet, dan blijft alles zoals het was.
+function vervang(nieuw,weg,om){
+  const was={};for(const k of weg){const v=localStorage.getItem(k);if(v!==null)was[k]=v}
+  try{
+    localStorage.setItem(KV,JSON.stringify({t:Date.now(),om,nieuw:was,weg}));
+    weg.forEach(k=>localStorage.removeItem(k));for(const k in nieuw)localStorage.setItem(k,nieuw[k]);
+  }catch(e){
+    localStorage.removeItem(KV);weg.forEach(k=>localStorage.removeItem(k));for(const k in was)localStorage.setItem(k,was[k]);return false;
+  }
+  window.name='';bewaar(KK,{...haal(KK),t:Date.now()});return true;
+}
+$('kja').addEventListener('click',()=>{
+  const{nieuw,weg}=kopie;kopie=null;const ok=vervang(nieuw,weg,false);vul();
+  toonKopie(ok?'Teruggezet. Klopt er iets niet, dan kun je het een week lang ongedaan maken.':'Er is te weinig ruimte op dit toestel. Er is niets veranderd.');
+});
+$('knee').addEventListener('click',()=>{kopie=null;toonKopie()});
+$('kterug').addEventListener('click',()=>{
+  const v=haal(KV);if(!v)return;const ok=vervang(v.nieuw,v.weg,!v.om);vul();
+  toonKopie(!ok?'Er is te weinig ruimte op dit toestel. Er is niets veranderd.':v.om?'De kopie staat er weer.':'Alles staat weer zoals voor het terugzetten.');
+});
+// vraag de telefoon om de gegevens niet zelf op te ruimen; alleen vanaf het beginscherm, want sommige browsers tonen dan een vraag
+const los=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(los)navigator.storage?.persist?.().catch(()=>{});
+
 vul();
 addEventListener('pageshow',vul);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)vul()});
@@ -462,7 +548,7 @@ $('menuknop').addEventListener('click',()=>{menu.showModal();menu.scrollTop=0});
 $('mdicht').addEventListener('click',()=>menu.close());
 /* einde gedeeld */
 // Wie de link in een browser opent, krijgt onderaan een knop naar die uitleg. Vanaf het beginscherm is hij niet nodig.
-$('zet').hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('zet').hidden=los;
 $('zet').addEventListener('click',()=>{menu.showModal();$('uh').scrollIntoView()});
 // Deel de link, bijvoorbeeld in WhatsApp. Alleen de link: wat je hebt ingevuld blijft op dit toestel.
 $('deel').addEventListener('click',()=>{

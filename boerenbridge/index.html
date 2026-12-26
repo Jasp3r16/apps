@@ -333,6 +333,10 @@ const lees=(k,begin,goed)=>{
   try{const v=localStorage.getItem(k);if(v!==null&&v!=='null')localStorage.setItem(k+'-kapot',v)}catch(e){}
   return{...begin};
 };
+// Is er op het hoofdscherm een kopie teruggezet en veeg je terug naar een app die nog openstond, dan leest die opnieuw.
+// Anders zou hij de oude stand er weer overheen schrijven.
+const kopieVan=()=>(haal('kopie-v1')||{}).t,kopieWas=kopieVan();
+addEventListener('pageshow',e=>{if(e.persisted&&kopieVan()!==kopieWas)location.reload()});
 /* einde gedeeld */
 
 /* gedeeld: rol */

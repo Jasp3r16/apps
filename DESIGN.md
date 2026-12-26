@@ -209,7 +209,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 ## Hoofdscherm
 
 - De datum staat in 15 px `--mut`, met daaronder "Mijn apps" in 44 px.
-- Rechts naast de titel staat dezelfde menuknop als in de apps. In het menu staan "Deel mijn apps", de namen die je bij een nieuw potje kunt aantikken (met een knop om er een weg te halen) en de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan. De kop van dit menu heeft geen appkleur, want het hoofdscherm heeft er geen.
+- Rechts naast de titel staat dezelfde menuknop als in de apps. In het menu staan "Deel mijn apps", de reservekopie, de namen die je bij een nieuw potje kunt aantikken (met een knop om er een weg te halen) en de uitleg om de apps op je beginscherm te zetten, voor iPhone en Samsung. Op Android staat Samsung bovenaan. De kop van dit menu heeft geen appkleur, want het hoofdscherm heeft er geen.
 - Wie de link in een browser opent, ziet onderaan de knop "Zet op je beginscherm", die naar die uitleg gaat. Vanaf het beginscherm staat die knop er niet.
 - Vanaf het beginscherm past alles op één iPhone 15 (393 × 759), ook met alle standen ingevuld. Komt er een app bij, dan scrolt het weer.
 - De apps staan per soort onder een kop van 15 px `--mut`: Bewegen, Spellen, Beoordelen. De soort en de volgorde staan in `apps.js`. Boven een kop is 16 px ruimte, eronder 4 px.
@@ -238,7 +238,9 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
 - Een lange naam wordt afgekapt met puntjes, een getal nooit.
 - Zijn er nog geen gegevens, of zijn ze kapot, dan staat er op de plek van het getal een rustige regel van 18 px: "Nog niet gespeeld", "Nog niets gescoord" of "Nog niet gestretcht". Heeft stretch wel oudere vinkjes maar deze week nog geen, dan staat er "0 keer" met lege bolletjes.
 - De getallen rollen niet, want bij het openen beweegt niets. Kom je terug uit een app, dan staat het nieuwe getal er meteen, ook als de iPhone de pagina uit het geheugen haalt.
-- Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Het schrijft er nooit in. De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
+- Het hoofdscherm leest de opgeslagen gegevens van de apps alleen. Er zijn twee uitzonderingen, allebei in het menu en alleen als je erop tikt: een naam weghalen en een reservekopie terugzetten.
+- **Reservekopie.** "Kopie maken" opent het deelmenu met één bestand. "Kopie terugzetten" laat eerst zien van welke dag de kopie is en welke apps erin zitten. Pas na de tweede tik (Terugzetten of Annuleren, naast elkaar) verandert er iets, en alleen in de apps die in de kopie zitten. Daarna kun je het een week lang ongedaan maken. De regel eronder zegt wanneer de laatste kopie was.
+- De stand van klaverjas rekent het uit met een letterlijke kopie van de rekenregels van de app.
 - Er zijn geen lege plekken. Een nieuwe app komt erbij als regel in `apps.js`, en krijgt dan vanzelf een baan in zijn eigen kleur. Een getal erbij is niet verplicht (zie README.md).
 - De getallen van 66 px hebben cijfers van 50 px (0,127 b).
 

@@ -150,7 +150,7 @@ async function schermen(browser, U) {
 
   // ---------- 4. Kapotte gegevens ----------
   // Elk veld een keer vervangen door iets dat er niet hoort. De app moet altijd starten, en het origineel bewaren als hij leeg begint.
-  const RAAR = [null, 'x', [], {}, 7, [null], ['x']], KAPOT = APPS.map(a => [a, ...Object.entries(STAND[a].bezig)[0]]).concat(Object.keys(EERDER).map(a => [a, a + '-v1-oud', EERDER[a]]), [['darten', 'spelers-v1', NAMEN['spelers-v1']], ['home', 'spelers-v1', NAMEN['spelers-v1']]]);
+  const RAAR = [null, 'x', [], {}, 7, [null], ['x'], '<img src=x onerror="window.raak=1">'], KAPOT = APPS.map(a => [a, ...Object.entries(STAND[a].bezig)[0]]).concat(Object.keys(EERDER).map(a => [a, a + '-v1-oud', EERDER[a]]), [['darten', 'spelers-v1', NAMEN['spelers-v1']], ['home', 'spelers-v1', NAMEN['spelers-v1']]]);
   for (const [a, k, basis] of KAPOT) if (!alleen || a === alleen) werk.push(async () => {
     const p = await open({}); await p.goto(U + (a === 'home' ? '' : a + '/'));
     const gevallen = [['geen json', '{"a":'], ['een getal', '5'], ['een lijst', '[1]']];
@@ -158,8 +158,8 @@ async function schermen(browser, U) {
     loop(basis, []);
     for (const [wat, tekst] of gevallen) {
       p.mis.length = 0; await p.evaluate(([k, t]) => { localStorage.clear(); window.name = ''; localStorage[k] = t }, [k, tekst]); await p.reload({ waitUntil: 'domcontentloaded' });
-      const r = await p.evaluate(([k, t]) => ({ zicht: document.querySelector('main').innerText.trim().length > 20, zelfde: localStorage[k] === t || localStorage[k + '-kapot'] === t }), [k, tekst]);
-      ok(!p.mis.length && r.zicht, `${k} met kapot veld ${wat}: ${p.mis[0] || 'leeg scherm'}`); if (k !== 'spelers-v1') ok(r.zelfde, `${k} met kapot veld ${wat}: origineel is weg`);
+      const r = await p.evaluate(([k, t]) => ({ raak: window.raak, zicht: document.querySelector('main').innerText.trim().length > 20, zelfde: localStorage[k] === t || localStorage[k + '-kapot'] === t }), [k, tekst]);
+      ok(!p.mis.length && r.zicht, `${k} met kapot veld ${wat}: ${p.mis[0] || 'leeg scherm'}`); ok(!r.raak, `${k}: tekst in ${wat} wordt uitgevoerd`); if (k !== 'spelers-v1') ok(r.zelfde, `${k} met kapot veld ${wat}: origineel is weg`);
     }
     await p.context().close();
   });
@@ -237,6 +237,46 @@ async function schermen(browser, U) {
     const p = await open(STAND.home.bezig); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen li').count(), 4, 'hoofdscherm: namen uit bestaande potjes'); await p.click('[aria-label="Bram weghalen"]');
     await p.goto(U + 'darten/'); await p.click('#menuknop'); await p.click('#reset'); await p.click('#gooi'); await p.goto(U); await p.click('#menuknop'); is(await p.locator('#namen span').allTextContents(), ['Anne', 'Bram', 'Chris', 'Daan'], 'hoofdscherm: naam komt terug als je hem gebruikt'); await p.context().close();
   });
+  // ---------- 6. Reservekopie ----------
+  if (!alleen || alleen === 'home') {
+    const opslag = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => !k.startsWith('kopie-v1')).sort().map(k => [k, localStorage[k]])));
+    const kies = (p, tekst) => p.setInputFiles('#bestand', { name: 'k.json', mimeType: 'application/json', buffer: Buffer.from(tekst) }), meld = p => p.textContent('#kmeld');
+    const DEEL = f => { navigator.canShare = o => f.soort !== 'txt' || o.files[0].type === 'text/plain'; navigator.share = async o => { if (f.soort === 'stop') throw new DOMException('', 'AbortError'); window.deeld = { naam: o.files[0].name, tekst: await o.files[0].text() } } };
+    const VOL = { ...STAND.home.klaar, ...NAMEN, 'darten-v1-oud': EERDER.darten, 'keuren-v1': { nu: 'loempia', eigen: [], scores: {} }, 'darten-v1-invoer': '12' }, TERUG = { 'klaverjas-v1-terug': [JSON.stringify(kj(3))] };
+    werk.push(async () => {
+      const p = await open({ ...VOL, ...TERUG }); await p.addInitScript(DEEL, {}); await p.goto(U); const eerst = await opslag(p); await p.click('#menuknop'); ok((await meld(p)).includes('nog geen kopie'), 'kopie: meldt niet dat er nog geen is');
+      await p.click('#kopieer'); await p.waitForFunction(() => window.deeld); const { naam, tekst } = await p.evaluate(() => window.deeld); ok(/^mijn-apps-\d{4}-\d\d-\d\d\.json$/.test(naam), 'kopie: naam ' + naam);
+      is(Object.keys(JSON.parse(tekst).gegevens).sort(), Object.keys(VOL).sort(), 'kopie: welke sleutels'); await p.reload(); await p.click('#menuknop'); ok((await meld(p)).startsWith('Laatste kopie: '), 'kopie: datum van de laatste');
+      // op een leeg toestel terugzetten geeft precies hetzelfde, op de stappen van Ongedaan maken na
+      const q = await open({}); await q.goto(U); await q.click('#menuknop'); ok(await q.locator('#kopieer').isDisabled(), 'kopie: leeg toestel kan een kopie maken'); await kies(q, tekst); ok(!Object.keys(await opslag(q)).length, 'kopie: zet al terug zonder tweede tik');
+      ok((await q.textContent('#kt')).includes('Klaverjas'), 'kopie: zegt niet wat erin zit'); await q.click('#kja'); const zonder = { ...eerst }; delete zonder['klaverjas-v1-terug']; is(await opslag(q), zonder, 'kopie: teruggezet'); is(await q.locator('.app .getal').allTextContents(), await p.locator('.app .getal').allTextContents(), 'kopie: standen op het hoofdscherm');
+      for (const a of APPS) { await q.goto(U + a + '/'); ok(!await q.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('-kapot'))), `kopie: ${a} keurt de gegevens af`) }
+      await q.goto(U); await q.click('#menuknop'); const nu = await opslag(q); await q.click('#kterug'); is(await opslag(q), {}, 'kopie: ongedaan'); await q.click('#kterug'); is(await opslag(q), nu, 'kopie: toch weer');
+      // een kopie met één app raakt de rest niet aan, en Ongedaan maken van die app gaat weg maar komt ook weer terug
+      const een = JSON.stringify({ soort: 'mijn-apps', versie: 1, datum: '2026-12-20T12:00:00Z', gegevens: { 'klaverjas-v1': kj(2), 'yahtzee-v1': [], 'iets-anders': { a: 1 } } });
+      await kies(p, een); is(await p.textContent('#kt'), 'Kopie van 20 december 2026 met Klaverjas. Die komt in de plaats van wat daar nu staat. De rest blijft zoals het is.', 'kopie: tekst'); await p.click('#knee'); is(await opslag(p), eerst, 'kopie: annuleren');
+      await kies(p, een); await p.click('#kja'); const w = { ...eerst, 'klaverjas-v1': JSON.stringify(kj(2)) }; delete w['klaverjas-v1-terug']; delete w['klaverjas-v1-oud']; is(await opslag(p), w, 'kopie: alleen klaverjas'); await p.click('#kterug'); is(await opslag(p), eerst, 'kopie: alleen klaverjas ongedaan');
+      // te weinig ruimte: alles blijft staan
+      await p.evaluate(() => { const zet = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (k === 'klaverjas-v1' && !n++) throw new DOMException('', 'QuotaExceededError'); return zet.call(this, k, v) } }); await kies(p, een); await p.click('#kja'); is(await opslag(p), eerst, 'kopie: te weinig ruimte'); ok((await meld(p)).includes('te weinig ruimte'), 'kopie: melding te weinig ruimte');
+      for (const [wat, x] of [['geen json', 'hallo'], ['lijst', '[]'], ['leeg', '{}'], ['ander soort', '{"soort":"x","versie":1,"gegevens":{"klaverjas-v1":{}}}'], ['alleen onbekend', '{"soort":"mijn-apps","versie":1,"gegevens":{"x":{},"__proto__":{"a":1}}}'], ['geen gegevens', '{"soort":"mijn-apps","versie":1,"gegevens":null}'], ['nieuwere versie', '{"soort":"mijn-apps","versie":2,"gegevens":{"klaverjas-v1":{}}}']]) {
+        await kies(p, x); await p.waitForFunction(() => /geen kopie van|nieuwere versie/.test(document.getElementById('kmeld').textContent)).catch(() => ok(false, `kopie: geen melding bij ${wat}`)); ok(!await p.locator('#kvraag').isVisible(), `kopie: ${wat} kan teruggezet worden`); await p.evaluate(() => { document.getElementById('kmeld').textContent = '' });
+      }
+      is(await opslag(p), eerst, 'kopie: vreemde bestanden'); is([...p.mis, ...q.mis], [], 'kopie: meldingen'); await p.context().close(); await q.context().close();
+    });
+    werk.push(async () => { // een kopie van een ander met een script in de namen: gewone tekst, ook op het hoofdscherm
+      const gif = JSON.parse(JSON.stringify(VOL).replace(/"(Anne|Bram|Wij|Zij|Gouden Rol|Lin)"/g, JSON.stringify('<img src=x onerror="window.raak=1">')), (k, v) => v), p = await open({}); await p.goto(U); await p.click('#menuknop'); await kies(p, JSON.stringify({ soort: 'mijn-apps', versie: 1, datum: '<b>', gegevens: gif })); await p.click('#kja');
+      for (const a of ['', ...APPS.map(a => a + '/')]) { await p.goto(U + a); await p.waitForTimeout(50); ok(!await p.evaluate(() => window.raak || document.querySelector('main img, #menu img')), `kopie: script in een naam werkt bij ${a || 'het hoofdscherm'}`) }
+      is(p.mis, [], 'kopie: script, meldingen'); await p.context().close();
+    });
+    werk.push(async () => { // delen gestopt, alleen tekst toegestaan, en een browser zonder delen
+      for (const f of ['stop', 'txt', 'geen']) { const p = await open(VOL); if (f !== 'geen') await p.addInitScript(DEEL, { soort: f }); await p.goto(U); await p.click('#menuknop'); const d = f === 'geen' ? p.waitForEvent('download') : null; await p.click('#kopieer'); if (d) ok((await d).suggestedFilename().endsWith('.json'), 'kopie: downloaden'); await p.waitForTimeout(100);
+        if (f === 'txt') ok((await p.evaluate(() => window.deeld.naam)).endsWith('.txt'), 'kopie: als tekst'); is(await p.evaluate(() => !!localStorage['kopie-v1']), f !== 'stop', `kopie: onthouden bij ${f}`); await p.context().close() }
+    });
+    werk.push(async () => { // terugvegen naar een app die nog openstond: opnieuw lezen, maar alleen als er een kopie is teruggezet
+      const p = await open(STAND.scorebord.bezig); await p.goto(U + 'scorebord/'); const veeg = () => p.evaluate(() => { window.zelfde = 1; dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) }).then(() => p.waitForTimeout(400)).then(() => p.evaluate(() => !!window.zelfde));
+      ok(await veeg(), 'kopie: app leest opnieuw zonder reden'); await p.evaluate(() => { localStorage['kopie-v1'] = '{"t":1}' }); ok(!await veeg(), 'kopie: app leest niet opnieuw na terugzetten'); await p.context().close();
+    });
+  }
   // het scherm blijft aan tijdens een potje, en mag weer uit als het klaar is
   for (const [a, klaar] of [['klaverjas', 1], ['boerenbridge', 1], ['yahtzee', 1], ['scorebord', 1], ['darten', 0]]) if (!alleen || a === alleen) for (const s of klaar ? ['bezig', 'klaar'] : ['bezig']) werk.push(async () => {
     const p = await open(STAND[a][s]); await p.addInitScript(() => { window.aan = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.aan++; const s = { released: false, release: async () => { if (!s.released) { s.released = true; window.aan-- } } }; return s } } }) });
