@@ -28,7 +28,7 @@ function kopieen() {
   }
   // rekenregels die letterlijk op het hoofdscherm staan
   const plat = s => s.replace(/\s+/g, ' ').trim(), home = plat(PAGINA.home);
-  const REGELS = { klaverjas: ['function calc', 'const other=', 'const meer='], boerenbridge: ['const punten=', 'const totalen='], scorebord: ['const totalen=', 'const beste=', 'const isKlaar='],
+  const REGELS = { klaverjas: ['function calc', 'const other=', 'const meer='], boerenbridge: ['const laatste=', 'const punten=', 'const totalen='], scorebord: ['const totalen=', 'const beste=', 'const isKlaar='],
     darten: ['const kapot=', 'function speel'], yahtzee: ['const BONUS=', 'const boven=', 'const totaal=', 'const gevuld=', 'const beurt='] };
   for (const a in REGELS) for (const r of REGELS[a]) {
     const regels = PAGINA[a].split('\n'), i = regels.findIndex(x => x.startsWith(r));
@@ -48,8 +48,19 @@ function rekenen() {
   kj({ pa: 70, pb: 92, ra: 50 }, 120, 92, 'gehaald door roem'); kj({ pa: 162, pb: 0, pit: true, ra: 20 }, 282, 0, 'pit'); kj({ go: 'b', pa: 100, pb: 62 }, 162, 0, 'zij nat');
   kj({ pa: 100, pb: 62, verz: 'a', ra: 20, rb: 50 }, 0, 232, 'verzaakt');
   // Boerenbridge
-  const B = new Function(stuk('boerenbridge', 'const punten=', '\n') + ';return punten')(), V = { goed: 10, slag: 3, fout: 3 };
+  const B = new Function(stuk('boerenbridge', 'const laatste=', '\n') + stuk('boerenbridge', 'const punten=', '\n') + ';return punten')(), V = { goed: 10, slag: 3, fout: 3 };
   const bb = (bod, slag, w, wat, verz) => is(B(V, { bod: [bod], slag: [slag], verz }, 0), w, 'boerenbridge ' + wat);
+  const bt = (T, k, bod, slag, w, wat, verz, j = 0) => is(B({ max: 5, vorm: 'opneer', ...T }, { k, bod: [bod], slag: [slag], verz }, 0, j), w, 'boerenbridge ' + wat);
+  const TL = new Function(stuk('boerenbridge', 'const TELLING=', '\n};') + '\n};return TELLING')(), Z = TL.zonder, K0 = TL.skull; is([TL.gewoon.goed, TL.gewoon.slag, TL.gewoon.fout, TL.gewoon.nul], [10, 3, 3, 0], 'boerenbridge gewoon is de oude telling');
+  bt(Z, 5, 2, 2, 12, 'zonder straf, gehaald'); bt(Z, 5, 0, 0, 10, 'zonder straf, nul'); bt(Z, 5, 3, 0, 0, 'zonder straf, mis'); bt(Z, 5, 2, 2, -10, 'zonder straf, verzaakt', 0);
+  bt(K0, 5, 2, 2, 40, 'skull king, gehaald'); bt(K0, 5, 2, 4, -20, 'skull king, mis'); bt(K0, 5, 0, 0, 50, 'skull king, nul'); bt(K0, 5, 0, 1, -50, 'skull king, nul mis'); bt(K0, 5, 0, 3, -50, 'skull king, nul drie mis'); bt(K0, 1, 0, 0, 10, 'skull king, nul met een kaart');
+  bt(K0, 5, 0, 0, -10, 'skull king, nul verzaakt', 0); bt(K0, 5, 0, 1, -60, 'skull king, nul mis en verzaakt', 0); bt(K0, 5, 2, 2, -10, 'skull king, verzaakt', 0);
+  for (const [vorm, n] of [['opneer', 9], ['neerop', 9], ['op', 5], ['neer', 5]]) for (let j = 0; j < n; j++) bt({ ...V, dubbel: true, vorm }, 3, 2, 2, j === n - 1 ? 32 : 16, `dubbel, ${vorm}, ronde ${j + 1}`, undefined, j);
+  bt({ ...V, dubbel: true }, 1, 0, 1, -26, 'dubbel, ook de straf', 0, 8);
+  // potjes van voor de keuze van een telling (zonder nul en dubbel) houden precies dezelfde stand
+  const OUD = (S, r, i) => r.verz !== i && r.bod[i] === r.slag[i] ? S.goed + S.slag * r.slag[i] : (r.verz === i ? -10 : 0) - S.fout * Math.abs(r.bod[i] - r.slag[i]); let anders = 0;
+  for (const goed of [0, 5, 10, 20]) for (const slag of [0, 1, 3, 10]) for (const fout of [0, 1, 3, 10]) for (let b = 0; b < 6; b++) for (let s = 0; s < 6; s++) for (const verz of [undefined, 0, 1]) for (const j of [0, 8]) { const S = { goed, slag, fout, max: 5, vorm: 'opneer' }, r = { k: 5, bod: [b], slag: [s], verz }; if (B(S, r, 0, j) !== OUD(S, r, 0)) anders++ }
+  is(anders, 0, 'boerenbridge: oude potjes tellen anders');
   bb(2, 2, 16, 'gehaald'); bb(0, 0, 10, 'nul'); bb(2, 3, -3, 'eentje te veel'); bb(3, 0, -9, 'drie te weinig'); bb(2, 2, -10, 'verzaakt', 0); bb(2, 3, -13, 'verzaakt en mis', 0);
   // Darten
   const D = new Function(stuk('darten', 'const kapot=', '\n\n// ---------- Uitgooien') + stuk('darten', 'const VAK=', '\n// ---------- Tekenen') + ';return{speel,uitgooi,SOM}')();
@@ -97,11 +108,12 @@ const EERDER = {
   scorebord: oud({ r: 9, l: false }, [['2026-10-31', N.slice(0, 3), [312, 280, 401]], ['2026-12-01', N, [31, 28, 41, 60, 71, 80, 29, 90], { l: true }]]),
   darten: { potjes: [{ d: '2026-12-05', n: N.slice(0, 2), v: 501, l: [3, 1], s: [2004, 1710], k: [41, 40], b: [140, 180] }, { d: '2026-12-06', n: ['Anne'], v: 301, l: [2], s: [602], k: [14], b: [100] }] },
 };
+const SKULL = { goed: 0, slag: 20, fout: 10, nul: 10, dubbel: true };
 const NAMEN = { 'spelers-v1': { namen: N } };
 // per app: de stand, en wat er dan ergens op het scherm moet staan (gelijk aan de versie van december 2026)
 const STAND = {
   klaverjas: { leeg: {}, bezig: { 'klaverjas-v1': kj(9) }, klaar: { 'klaverjas-v1': kj(16), 'klaverjas-v1-oud': EERDER.klaverjas }, eerder: { ...NAMEN, 'klaverjas-v1-oud': EERDER.klaverjas } },
-  boerenbridge: { leeg: {}, bezig: { 'boerenbridge-v1': bb(4) }, klaar: { 'boerenbridge-v1': bb(9), 'boerenbridge-v1-oud': EERDER.boerenbridge }, acht: { 'boerenbridge-v1': bb(4, N) }, eerder: { ...NAMEN, 'boerenbridge-v1-oud': EERDER.boerenbridge } },
+  boerenbridge: { leeg: {}, bezig: { 'boerenbridge-v1': bb(4) }, klaar: { 'boerenbridge-v1': bb(9), 'boerenbridge-v1-oud': EERDER.boerenbridge }, acht: { 'boerenbridge-v1': bb(4, N) }, skull: { 'boerenbridge-v1': { ...bb(9), ...SKULL }, 'boerenbridge-v1-oud': EERDER.boerenbridge }, skullacht: { 'boerenbridge-v1': { ...bb(8, N), ...SKULL } }, eigen: { ...NAMEN, 'boerenbridge-v1': { ...bb(0), bezig: false, goed: 5 } }, eerder: { ...NAMEN, 'boerenbridge-v1-oud': EERDER.boerenbridge } },
   yahtzee: { leeg: {}, bezig: { 'yahtzee-v1': ya(0) }, klaar: { 'yahtzee-v1': ya(1) }, zes: { 'yahtzee-v1': ya(0, N.slice(0, 6), 'maxi') }, eerder: { ...NAMEN, 'yahtzee-v1': { ...ya(1), bezig: false, kaart: [] } } },
   darten: { leeg: {}, bezig: { 'darten-v1': da([60, 45, 100, 26]) }, klaar: { 'darten-v1': da([180, 45, 180, 26, 141], [{ begin: 1, beurten: [60, 60] }]) }, eerder: { ...NAMEN, 'darten-v1-oud': EERDER.darten } },
   scorebord: { leeg: {}, bezig: { 'scorebord-v1': sb([[90, 20, 30, 40], [5, 5, 5, 5]]) }, klaar: { 'scorebord-v1': sb([[90, 20, 30], [15, 5, 5]], { tot: 100 }), 'scorebord-v1-oud': EERDER.scorebord }, lang: { 'scorebord-v1': sb([[1250, 990, -1250, 40, 12500, 3]]) }, eerder: { ...NAMEN, 'scorebord-v1-oud': EERDER.scorebord } },
@@ -314,6 +326,30 @@ async function schermen(browser, U) {
     is([r.mis, r.orden], [0, 24], 'boerenbridge: husselen, zelfde namen en alle volgordes'); ok(r.eerst.every(x => x > 90 && x < 210), 'boerenbridge: husselen is niet eerlijk ' + r.eerst); await q.waitForFunction(() => document.getElementById('hussel').textContent === 'Husselen', null, { timeout: 3000 }).catch(() => ok(false, 'boerenbridge: knop blijft op Gehusseld'));
     is([...p.mis, ...q.mis], [], 'boerenbridge, husselen: meldingen'); await p.context().close(); await q.context().close();
   });
+  // boerenbridge: een telling kiezen, de uitleg ervan, en het hoofdscherm dat hetzelfde telt
+  if (!alleen || alleen === 'boerenbridge') werk.push(async () => {
+    const p = await open({ 'boerenbridge-v1-oud': EERDER.boerenbridge }); await p.goto(U + 'boerenbridge/'); const S = () => p.evaluate(() => JSON.parse(localStorage['boerenbridge-v1'])), T = s => p.$$eval(s, L => L.map(e => e.textContent)), pt = s => [s.goed, s.slag, s.fout, s.nul || 0];
+    is(await p.inputValue('#tel'), 'gewoon', 'telling: begint niet op Gewoon'); ok(!await p.isVisible('#goed'), 'telling: losse punten bij Gewoon'); ok(await p.evaluate(() => document.getElementById('tel').getBoundingClientRect().top < document.getElementById('start').getBoundingClientRect().top), 'telling: staat onder Beginnen');
+    const gewoon = await tabel(p); ok(gewoon.length > 0, 'telling: oude potjes staan niet bij Gewoon');
+    for (let i = 0; i < 4; i++) await p.fill(`#spelers [data-n="${i}"]`, N[i]); await p.selectOption('#max', '3'); await p.selectOption('#vorm', 'op');
+    await p.selectOption('#tel', 'zonder'); is(pt(await S()), [10, 1, 0, 0], 'telling: zonder straf'); await p.selectOption('#tel', 'eigen'); ok(await p.isVisible('#goed'), 'telling: zelf instellen toont de punten niet'); is(pt(await S()), [10, 1, 0, 0], 'telling: zelf instellen begint anders'); await p.reload(); is(await p.inputValue('#tel'), 'eigen', 'telling: zelf instellen niet bewaard');
+    await p.selectOption('#tel', 'skull'); await p.selectOption('#tel', 'eigen'); is(pt(await S()), [10, 3, 3, 0], 'telling: van Skull King naar zelf instellen'); await p.selectOption('#tel', 'skull'); is(pt(await S()), [0, 20, 10, 10], 'telling: skull king'); ok(!await p.locator('#statrows tr').count(), 'telling: oude potjes staan bij Skull King');
+    await p.selectOption('#dubbel', '1'); await p.click('#verschil'); const rt = await p.evaluate(() => [document.getElementById('rt').getBoundingClientRect().top, document.querySelector('#menu .mkop').getBoundingClientRect().bottom]); ok(rt[0] >= rt[1] - 1 && rt[0] < 300, 'telling: de uitleg opent niet bij Punten ' + rt);
+    is(await T('#spelregels .t:has(.tag) b'), ['Skull King.'], 'telling: label bij de verkeerde'); is(await T('#tb tbody tr'), ['2 / 2161240', '2 / 3\u221230\u221210', '0 / 0101050', '0 / 1\u221230\u221250'], 'telling: vergelijking'); await p.click('#mdicht'); await p.click('#start');
+    const ronde = async (bod, slag) => { for (const [f, L] of [[0, bod], [1, slag]]) { for (let i = 0; i < 4; i++) { const r = p.locator(`#invoer [data-i="${i}"]`); if (!f) await r.locator('[data-d="-1"]').click(); const d = L[i] - (f ? bod[i] : 0); for (let k = 0; k < Math.abs(d); k++) await r.locator(`[data-d="${d < 0 ? -1 : 1}"]`).click() } await p.click('#save') } };
+    ok(!(await p.textContent('#wat')).includes('dubbel'), 'telling: eerste ronde telt niet dubbel'); await ronde([0, 0, 0, 0], [1, 0, 0, 0]); is(await stand(p), ['\u221210', '10', '10', '10'], 'telling: stand na een ronde'); ok(!(await p.textContent('#wat')).includes('dubbel'), 'telling: tweede ronde telt niet dubbel'); await ronde([0, 0, 0, 0], [2, 0, 0, 0]); is(await stand(p), ['\u221230', '30', '30', '30'], 'telling: stand na twee rondes'); ok((await p.textContent('#wat')).startsWith('Telt dubbel'), 'telling: laatste ronde zegt niet dat hij dubbel telt');
+    await p.goto(U); ok((await p.textContent('body')).includes('Koploper Bram, Chris en Daan'), 'telling: koploper op het hoofdscherm'); await p.goto(U + 'boerenbridge/');
+    await ronde([1, 0, 0, 0], [0, 3, 0, 0]); is(await stand(p), ['\u221250', '\u221230', '90', '90'], 'telling: eindstand skull king met dubbel'); is(await p.textContent('#rows tr:first-child td small'), '\u00d72', 'telling: dubbel in het overzicht');
+    is(await tabel(p), ['Chris 1 1 90 90', 'Daan 1 1 90 90', 'Bram 1 0 \u221230 \u221230', 'Anne 1 0 \u221250 \u221250'], 'telling: tabel van Skull King'); is(await p.textContent('#oudkop'), 'Alle potjes Skull King', 'telling: kop'); ok((await T('#potjes li small'))[0].includes('Skull King'), 'telling: potje zonder naam van de telling');
+    await p.click('#again'); is((await oudVan(p, 'boerenbridge')).at(-1).s, 'skull', 'telling: bewaard bij het potje'); is([(await S()).dubbel, await p.inputValue('#tel')], [true, 'skull'], 'telling: blijft staan bij een nieuw potje'); await p.selectOption('#tel', 'gewoon'); is(await tabel(p), gewoon, 'telling: Skull King telt mee bij Gewoon');
+    is([...p.mis], [], 'telling: meldingen'); await p.context().close();
+    for (const s of ['skull', 'skullacht']) { const q = await open(STAND.boerenbridge[s]); await q.goto(U + 'boerenbridge/'); const top = Math.max(...(await stand(q)).map(x => +x.replace('\u2212', '-').replace('.', ''))); await q.goto(U); ok((await q.textContent('body')).replace('.', '').includes(String(top)), `telling, ${s}: hoofdscherm toont ${top} niet`); await q.context().close() }
+  });
+  // op 360 breed kapt geen enkel keuzevak zijn tekst af (namen van spelers mogen dat wel)
+  for (const a of APPS) if (!alleen || a === alleen) for (const s in STAND[a]) werk.push(async () => {
+    const p = await open(STAND[a][s], { viewport: { width: 360, height: 640 } }); await p.goto(U + a + '/'); await p.evaluate(() => document.fonts.ready); if (await p.locator('#menuknop').isVisible()) await p.click('#menuknop');
+    is(await p.evaluate(() => [...document.querySelectorAll('select')].filter(e => e.offsetWidth && !['deler', 'verz', 'begin', 'kies'].includes(e.id)).filter(e => { const w = e.offsetWidth; e.style.cssText = 'position:absolute;max-width:none'; const n = e.offsetWidth; e.style.cssText = ''; return n > w + 1 }).map(e => e.id)), [], `${a}, ${s}: afgekapt keuzevak`); await p.context().close();
+  });
   // ---------- 6. Reservekopie ----------
   if (!alleen || alleen === 'home') {
     const opslag = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => !k.startsWith('kopie-v1')).sort().map(k => [k, localStorage[k]])));
@@ -359,7 +395,7 @@ async function schermen(browser, U) {
     const p = await open(STAND[a][s]); await p.addInitScript(() => { window.aan = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.aan++; const s = { released: false, release: async () => { if (!s.released) { s.released = true; window.aan-- } } }; return s } } }) });
     await p.goto(U + a + '/'); await p.click('#menuknop'); await p.click('#mdicht'); is(await p.evaluate(() => window.aan), s === 'bezig' ? 1 : 0, `${a}, ${s}: scherm aan`); await p.context().close();
   });
-  const beurt = async () => { while (werk.length) { const w = werk.shift(); try { await w() } catch (e) { ok(false, e.message.split('\n')[0]) } } };
+  const beurt = async () => { while (werk.length) { const w = werk.shift(); try { await w() } catch (e) { ok(false, e.message.split('\n').slice(0, 3).join(' ') + (/controle\.js:\d+/.exec(e.stack) || [''])[0]) } } };
   await Promise.all(rij(6, beurt));
 }
 

@@ -276,6 +276,11 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Een tweede tik op het gekozen cijfer wist de score, maar niet binnen 500 ms na de vorige tik op dat cijfer. Zo wist een dubbele tik met vette vingers niets.
 - **Boerenbridge** (op tafel): op het appelgroene vlak staat de stand van alle spelers, in de volgorde van de tafel, met het woordlabel "1e" vóór de naam van wie voor staat. Achter de naam staat het te dicht bij de buurman, en achter een getal van vier cijfers past het niet. Tot vier spelers twee naast elkaar op 66 px; met vijf tot acht drie naast elkaar op 44 px, want meer past niet.
   - Een ronde heeft twee stappen: eerst het bod, dan de slagen. De spelers staan in biedvolgorde, met de deler als laatste. De slagen beginnen op het bod, zodat je alleen aanpast wie het mis had.
+  - Bij Punten kies je een telling: Gewoon, Zonder straf, Skull King of Zelf instellen. De losse punten zie je alleen bij Zelf instellen. Tijdens het spelen staat dit in het menu, en daarvoor boven Beginnen, want je spreekt het vooraf af.
+  - De spelregels leggen elke telling uit, met het label "Gekozen" of "Dit potje" erbij, en daaronder een tabel met dezelfde vier rondes in elke telling. Die getallen komen uit de rekenregel zelf.
+  - Telt de laatste ronde dubbel, dan staat dat boven de invoer van die ronde, en in het overzicht "×2" onder het aantal kaarten.
+  - "Alle potjes" gaat over de telling die gekozen is, want gemiddeldes van verschillende tellingen kun je niet vergelijken. De kop noemt de telling als het niet Gewoon is.
+  - Een stand van vijf tekens of meer gaat een maat kleiner, net als bij scorebord.
   - Onder een naam staat een label: "Schudt" met een rand bij de deler, en vol in de appkleur "Zegt eerst" bij het bieden en "Speelt eerst" bij de slagen, bij wie na de deler zit.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
   - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
