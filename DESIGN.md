@@ -281,7 +281,7 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
   - De punten zijn instelbaar, ook tijdens een potje (in het menu): alle rondes tellen dan opnieuw.
   - Na een potje schudt de volgende speler als eerste.
-  - In het menu staan de spelregels in zes punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
+  - In het menu staan de spelregels in zeven punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.
 - **Yahtzee** (op tafel): op het violette vlak staat de stand van alle spelers, met wie er gooit omgekeerd, net als bij darten. Tot twee spelers op 66 px, daarboven op 44 px.
   - Daaronder de hele scorekaart: een rij per vakje, een kolom per speler. De namen blijven bij het scrollen bovenaan staan. Een open vakje van wie er gooit heeft een rand, een ingevuld vakje niet.
   - De vaste balk onderaan heeft de stenen. Zijn ze alle 5 (of 6) ingetikt, dan staat in elk open vakje wat het oplevert. Tik je zonder stenen op een vakje, dan toont dezelfde balk de punten die daar kunnen.
