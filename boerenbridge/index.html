@@ -132,7 +132,7 @@ main{padding-top:0}
 .veld input::placeholder{color:var(--mut);font-weight:400;opacity:1}
 .veld:focus-within{outline:3px solid var(--ink);outline-offset:-3px}
 .weg{width:56px;min-height:56px;padding:0;font-size:24px}
-#erbij{width:100%;margin:8px 0 24px}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 24px}
 .inst{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--lijn)}
 .kies{position:relative;flex:0 1 auto}
 .kies::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
@@ -152,6 +152,11 @@ tr.sel,tbody tr:active{background:var(--veld)}
 tbody tr{cursor:pointer}
 td b{display:block;font-weight:600}
 td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
+/* wie die ronde als eerste zei: hetzelfde volle vlakje als Zegt eerst bij de invoer */
+.eerst,td .eerst{border-radius:6px;background:var(--app);color:var(--op-app);font-weight:600}
+.eerst{padding:0 5px}
+td .eerst{width:max-content;margin-left:-5px}
+.krap td .eerst{margin-left:-2px;padding:0 2px;letter-spacing:-.03em} /* meer dan vier spelers */
 .regels{margin-top:16px}
 
 /* balk bovenin met wie er voor staat, als de stand uit beeld scrolt */
@@ -159,7 +164,7 @@ td small{display:block;font-size:15px;color:var(--mut);white-space:nowrap}
   padding:calc(env(safe-area-inset-top) + 8px) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));
   background:var(--app);color:var(--op-app);transform:translateY(-100%);transition:transform var(--rustig) var(--veer)}
 .vast .mini{transform:none}
-.mini .getal{font-size:24px}
+.mini .getal{flex:none;font-size:24px}
 #mw{flex:0 1 auto;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mr{margin-left:auto;flex:none}
 #entry{scroll-margin-top:calc(env(safe-area-inset-top) + 56px)}
@@ -232,10 +237,10 @@ html:has(#menu[open]){overflow:hidden}
 
   <section id="opzet">
     <h2>Spelers</h2>
-    <p class="klein mut">In de volgorde van de tafel, met de klok mee.</p>
+    <p class="klein mut">In de volgorde van de tafel, met de klok mee. Husselen loot wie waar zit en wie er schudt.</p>
     <div id="bekend" role="group" aria-label="Bekende namen"></div>
     <div id="spelers"></div>
-    <button type="button" id="erbij">Speler erbij</button>
+    <div class="twee"><button type="button" id="erbij">Speler erbij</button><button type="button" id="hussel">Husselen</button></div>
     <div class="inst"><label for="deler">Schudt eerst</label><span class="kies"><select id="deler"></select></span></div>
     <div class="inst"><label for="max">Meeste kaarten</label><span class="kies"><select id="max"></select></span></div>
     <div class="inst"><label for="vorm">Verloop</label><span class="kies"><select id="vorm"><option value="opneer">Op en neer</option><option value="neerop">Neer en op</option><option value="op">Alleen op</option><option value="neer">Alleen neer</option></select></span></div>
@@ -262,7 +267,7 @@ html:has(#menu[open]){overflow:hidden}
 
   <section id="list">
     <h2>Rondes</h2>
-    <p class="klein mut">Links het aantal kaarten. Onder de punten: gezegd / gehaald.</p>
+    <p class="klein mut">Links het aantal kaarten. Onder de punten: gezegd / gehaald, met een <span class="eerst">vlakje</span> bij wie als eerste zei.</p>
     <table><thead><tr id="kopjes"></tr></thead><tbody id="rows"></tbody></table>
   </section>
 
@@ -445,6 +450,7 @@ const kaarten=()=>D.ed>=0?S.rondes[D.ed].k:verloop()[S.rondes.length];
 const som=a=>a.reduce((t,x)=>t+(x??0),0);
 // wie er schudt (de deler) schuift elke ronde door; wie na de deler zit, zegt en speelt als eerste, en de deler zegt als laatste
 const deler=()=>(S.deler+nr())%S.spelers.length;
+const zegt=j=>(S.deler+j+1)%S.spelers.length; // wie er in ronde j als eerste zei
 const volgorde=()=>S.spelers.map((_,j)=>(deler()+1+j)%S.spelers.length);
 const opties=(el,lijst,w)=>{el.innerHTML=lijst.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');el.value=String(w)};
 
@@ -528,9 +534,10 @@ function form(){
 }
 
 function lijst(){
+  $('list').classList.toggle('krap',S.spelers.length>4);
   $('kopjes').innerHTML='<th><span aria-label="Kaarten">#</span></th>'+S.spelers.map((_,i)=>`<th>${esc(naam(i))}</th>`).join('');
   $('rows').innerHTML=S.rondes.map((r,j)=>`<tr data-r="${j}" class="${j===D.ed?'sel':''}"><td><button type="button" aria-label="Ronde ${j+1} aanpassen, ${r.k} ${r.k===1?'kaart':'kaarten'}">${r.k}</button></td>`
-    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i))}</b><small>${r.bod[i]} / ${r.slag[i]}</small>${r.verz===i?`<small aria-label="verzaakt">${S.spelers.length>4?'verz.':'verzaakt'}</small>`:''}</td>`).join('')+'</tr>').reverse().join('');
+    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i))}</b><small${i===zegt(j)?' class="eerst" aria-label="zei als eerste, '+r.bod[i]+' / '+r.slag[i]+'"':''}>${r.bod[i]} / ${r.slag[i]}</small>${r.verz===i?`<small aria-label="verzaakt">${S.spelers.length>4?'verz.':'verzaakt'}</small>`:''}</td>`).join('')+'</tr>').reverse().join('');
 }
 
 function opzet(){
@@ -541,7 +548,7 @@ function opzet(){
     if(document.activeElement!==inp)inp.value=S.spelers[i];
     w.disabled=n<=2;w.setAttribute('aria-label',`${naam(i)} weghalen`);
   });
-  $('erbij').disabled=n>=MAX;kiezer();
+  $('erbij').disabled=n>=MAX;$('hussel').disabled=S.spelers.filter(x=>x.trim()).length<2;kiezer();
   opties($('deler'),S.spelers.map((_,i)=>[i,naam(i)]),S.deler);
   opties($('max'),Array.from({length:hoogste()-2},(_,i)=>[i+3,String(i+3)]),S.max);
   $('vorm').value=S.vorm;$('som').value=S.som?'ja':'nee';
@@ -599,6 +606,14 @@ document.addEventListener('keydown',e=>{
 function aantal(){S.max=Math.min(S.max,hoogste());S.deler=Math.min(S.deler,S.spelers.length-1);zet()}
 $('erbij').addEventListener('click',()=>{S.spelers.push('');aantal();$('spelers').lastElementChild.querySelector('input').focus()});
 $('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.spelers.splice(+b.dataset.weg,1);aantal()});
+// Elke volgorde heeft evenveel kans, dus ook de volgorde die er al stond. Daarom zegt de knop even dat het gebeurd is.
+// Wie er schudt blijft dezelfde plek aan tafel, en is dus ook geloot.
+let gehusseld=0;
+$('hussel').addEventListener('click',()=>{
+  document.activeElement?.blur(); // het vak waar je in typt wordt anders niet bijgewerkt
+  const s=S.spelers;for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}
+  zet();$('hussel').textContent='Gehusseld';clearTimeout(gehusseld);gehusseld=setTimeout(()=>{$('hussel').textContent='Husselen'},1200);
+});
 for(const k of ['deler','max','goed','slag','fout'])$(k).addEventListener('change',e=>{S[k]=+e.target.value;zet()});
 $('vorm').addEventListener('change',e=>{S.vorm=e.target.value;zet()});
 $('som').addEventListener('change',e=>{S.som=e.target.value==='ja';zet()});

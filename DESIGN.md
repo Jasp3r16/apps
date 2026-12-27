@@ -279,6 +279,8 @@ Statusbalk: `apple-mobile-web-app-status-bar-style` staat op `default`. Het hoof
   - Onder een naam staat een label: "Schudt" met een rand bij de deler, en vol in de appkleur "Zegt eerst" bij het bieden en "Speelt eerst" bij de slagen, bij wie na de deler zit.
   - De statusregel zegt wat er nog moet, en welk bod de deler niet mag doen.
   - Bij de slagen kies je onder de spelers wie er verzaakte. Die ronde telt zijn bod niet als gehaald en gaan er 10 punten af. In de lijst staat er "verzaakt" bij, met meer dan vier spelers "verz.".
+  - In het overzicht van de rondes staat "gezegd / gehaald" in een vol vlakje in de appkleur bij wie die ronde als eerste zei, net als het label "Zegt eerst" bij de invoer.
+  - Bij een nieuw potje loot "Husselen" de volgorde van de spelers, en daarmee ook wie er schudt.
   - De punten zijn instelbaar, ook tijdens een potje (in het menu): alle rondes tellen dan opnieuw.
   - Na een potje schudt de volgende speler als eerste.
   - In het menu staan de spelregels in zeven punten, om erbij te pakken bij discussie. De zin over het bod van de schudder volgt de instelling.

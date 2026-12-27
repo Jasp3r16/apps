@@ -297,6 +297,23 @@ async function schermen(browser, U) {
     const q = await open({}); await q.goto(U + 'yahtzee/'); await q.selectOption('#soort', 'maxi'); await q.click('#verschil'); is(await q.textContent('#rs [aria-pressed=true]'), 'Maxi Yatzy', 'yahtzee, regels: gekozen soort'); ok(await q.evaluate(() => { const r = document.getElementById('rk').getBoundingClientRect(); return r.top >= 60 && r.top < 200 }), 'yahtzee, regels: kop niet in beeld');
     is([...p.mis, ...q.mis], [], 'yahtzee, regels: meldingen'); await p.context().close(); await q.context().close();
   });
+  // de smalle balk bovenin: het getal plakt niet tegen de tekst ernaast, ook niet met een lange naam en op 360 breed
+  for (const a of ['boerenbridge', 'scorebord']) if (!alleen || a === alleen) werk.push(async () => {
+    const d = JSON.parse(JSON.stringify(STAND[a].bezig)); d[a + '-v1'].spelers = d[a + '-v1'].spelers.map((n, i) => n + ' van de overkant ' + i); const p = await open(d, { viewport: { width: 360, height: 640 } }); await p.goto(U + a + '/'); await p.evaluate(() => { scrollTo(0, 1e6) }); await p.waitForTimeout(100);
+    const g = await p.evaluate(() => { const b = id => { const r = document.createRange(); r.selectNodeContents(document.getElementById(id)); return r.getBoundingClientRect() }; return [b('mr').left - b('ms').right, 360 - b('mr').right] }); ok(g[0] >= 8 && g[1] >= 16, `${a}: smalle balk, ruimte ${g}`); await p.context().close();
+  });
+  // boerenbridge: in het rondeoverzicht staat wie als eerste zei, en Husselen loot eerlijk
+  if (!alleen || alleen === 'boerenbridge') werk.push(async () => {
+    const p = await open({ 'boerenbridge-v1': { ...STAND.boerenbridge.bezig['boerenbridge-v1'], deler: 2, rondes: [], bezig: true } }); await p.goto(U + 'boerenbridge/'); const zei = [];
+    for (let j = 0; j < 5; j++) { zei.unshift(await p.textContent('#invoer .rij:has(.begint) b')); for (const el of await p.locator('#invoer .stap button:first-child').all()) await el.click(); if (await p.isDisabled('#save')) await p.locator('#invoer .stap button:last-child').last().click();
+      await p.click('#save'); while (await p.isDisabled('#save')) await p.locator('#invoer .stap button:last-child').first().click(); await p.click('#save') }
+    const L = await p.$$eval('#rows tr', L => L.map(r => [...r.children].map((c, i) => c.querySelector('.eerst') ? document.querySelectorAll('#kopjes th')[i].textContent : '').join('')));
+    is(zei, ['Daan', 'Chris', 'Bram', 'Anne', 'Daan'], 'boerenbridge: wie eerst zegt'); is(L, zei, 'boerenbridge: wie eerst zei in het overzicht');
+    const q = await open({}); await q.goto(U + 'boerenbridge/'); ok(await q.isDisabled('#hussel'), 'boerenbridge: husselen zonder namen'); for (let i = 0; i < 4; i++) await q.fill(`[data-n="${i}"]`, N[i]);
+    const r = await q.evaluate(() => { const eerst = {}, orden = new Set(); let mis = 0; for (let i = 0; i < 600; i++) { document.querySelector('[data-n="2"]').focus(); document.getElementById('hussel').click(); const s = JSON.parse(localStorage['boerenbridge-v1']).spelers, z = [...document.querySelectorAll('#spelers input')].map(x => x.value); if (z.join() !== s.join() || [...s].sort().join() !== 'Anne,Bram,Chris,Daan') mis++; eerst[s[0]] = (eerst[s[0]] || 0) + 1; orden.add(s.join()) } return { eerst: Object.values(eerst), orden: orden.size, mis } });
+    is([r.mis, r.orden], [0, 24], 'boerenbridge: husselen, zelfde namen en alle volgordes'); ok(r.eerst.every(x => x > 90 && x < 210), 'boerenbridge: husselen is niet eerlijk ' + r.eerst); await q.waitForFunction(() => document.getElementById('hussel').textContent === 'Husselen', null, { timeout: 3000 }).catch(() => ok(false, 'boerenbridge: knop blijft op Gehusseld'));
+    is([...p.mis, ...q.mis], [], 'boerenbridge, husselen: meldingen'); await p.context().close(); await q.context().close();
+  });
   // ---------- 6. Reservekopie ----------
   if (!alleen || alleen === 'home') {
     const opslag = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => !k.startsWith('kopie-v1')).sort().map(k => [k, localStorage[k]])));
