@@ -104,6 +104,9 @@ main{padding-top:0}
 .sc{font-size:66px}
 .veel .sc,.lang .sc{font-size:44px}
 .veel.lang .sc{font-size:24px}
+/* wie elke ronde een bonus krijgt, onder de stand: zo ziet de hele tafel het */
+.bon{font-size:15px;line-height:1.4}
+#bonussen label{min-width:0;overflow-wrap:anywhere}
 
 /* invoer */
 #entry,#opzet,#end{margin-top:16px}
@@ -255,6 +258,8 @@ html:has(#menu[open]){overflow:hidden}
     <div class="inst"><label for="max">Meeste kaarten</label><span class="kies"><select id="max"></select></span></div>
     <div class="inst"><label for="vorm">Verloop</label><span class="kies"><select id="vorm"><option value="opneer">Op en neer</option><option value="neerop">Neer en op</option><option value="op">Alleen op</option><option value="neer">Alleen neer</option></select></span></div>
     <div class="inst"><label for="som">Bod mag precies uitkomen</label><span class="kies"><select id="som"><option value="nee">Nee</option><option value="ja">Ja</option></select></span></div>
+    <div class="inst"><label for="bonus">Bonus per ronde</label><span class="kies"><select id="bonus"><option value="">Nee</option><option value="1">Ja</option></select></span></div>
+    <div id="bonussen"></div>
     <div id="pinst">
       <div id="inst">
         <h2>Punten</h2>
@@ -290,7 +295,7 @@ html:has(#menu[open]){overflow:hidden}
 
   <section id="list">
     <h2>Rondes</h2>
-    <p class="klein mut">Links het aantal kaarten. Onder de punten: gezegd / gehaald, met een <span class="eerst">vlakje</span> bij wie als eerste zei.</p>
+    <p class="klein mut">Links het aantal kaarten. Onder de punten: gezegd / gehaald, met een <span class="eerst">vlakje</span> bij wie als eerste zei.<span id="bnoot"> De bonus staat er apart onder.</span></p>
     <table><thead><tr id="kopjes"></tr></thead><tbody id="rows"></tbody></table>
   </section>
 
@@ -327,6 +332,7 @@ html:has(#menu[open]){overflow:hidden}
     <li><b>De slag.</b> De hoogste troef wint. Ligt er geen troef, dan wint de hoogste kaart van de kleur waarmee is uitgekomen. De aas is het hoogst.</li>
     <li id="rt"><b>Punten.</b> Je kiest een telling bij Punten. Spreek hem af voor je begint, want met een andere telling zeg je andere dingen.</li>
     <li><b>Laatste ronde dubbel.</b> Zet je dit aan, dan telt in de laatste ronde alles twee keer, ook de strafpunten.</li>
+    <li><b>Bonus per ronde.</b> Bij een nieuw potje kun je iemand elke ronde extra punten geven, bijvoorbeeld wie het spel nog leert. Dat staat bij de stand en in het rondeoverzicht. De bonus telt in de laatste ronde niet dubbel.</li>
   </ol>
   <h2 id="tk">Zelfde ronde, andere punten</h2>
   <p class="klein mut">In een ronde met 5 kaarten. Links wat je zegt / wat je haalt.</p>
@@ -430,25 +436,28 @@ function namen(){
 
 // ---------- Gegevens ----------
 // S: het spel. rondes: per gespeelde ronde het aantal kaarten (k), en per speler het bod en de gehaalde slagen.
+//    bonus: per speler de punten die er elke ronde bij komen (ontbreekt als dat uit staat).
 //    d: de dag waarop de laatste ronde is ingevuld. nul en dubbel: zie punten(). tel is 'eigen' als je de punten zelf instelt.
 // D: wat je nu invult. nu: de lopende ronde. ed en oud: de eerdere ronde die je verbetert (ed is -1 als dat niet zo is).
 //    De lopende ronde blijft bewaard terwijl je een eerdere verbetert.
 const leeg=()=>({fase:'bod',bod:[],slag:[]});
 const VORM={spelers:[''],bezig:false,deler:0,max:0,vorm:'',som:false,goed:0,slag:0,fout:0,rondes:[{k:0,bod:[0],slag:[0]}]},BEURT={fase:'',bod:Array.isArray,slag:Array.isArray};
 let S=lees(KEY,{spelers:['','','',''],bezig:false,deler:0,max:8,vorm:'opneer',som:false,goed:10,slag:3,fout:3,rondes:[]},
-  j=>past(VORM,j)&&j.spelers.length>1&&j.max>0&&j.max<14);
+  j=>past(VORM,j)&&j.spelers.length>1&&j.max>0&&j.max<14&&(!j.bonus||past([0],j.bonus)));
 let D=Object.assign({nu:leeg(),ed:-1,oud:null},haal(KD));
 if(!past({nu:BEURT},D)||(D.oud&&!past(BEURT,D.oud)))D={nu:leeg(),ed:-1,oud:null};
 let hist=haal(KU);if(!Array.isArray(hist))hist=[];
 if(!S.rondes[D.ed]||!D.oud){D.ed=-1;D.oud=null}
 // oud: de eerdere potjes, onder een eigen sleutel, elk met d (datum), n (namen), t (eindstanden), r (gespeelde rondes), v (alle
-// rondes) en s (de telling; ontbreekt bij potjes van voor die keuze)
+// rondes), s (de telling; ontbreekt bij potjes van voor die keuze) en b (de bonus per ronde; alleen als iemand die kreeg)
 const KO=KEY+'-oud';
 let oud=lees(KO,{potjes:[]},j=>past({potjes:[{d:DATUM,n:[''],t:[0],r:0,v:0}]},j)&&j.potjes.every(p=>p.t.length===p.n.length)).potjes;
 const store=()=>{bewaar(KEY,S);bewaar(KD,D)};
 const snap=()=>{hist.push(JSON.stringify({S,D,n:oud.length}));if(hist.length>40)hist.shift();bewaar(KU,hist)};
 
 const MAX=8;
+const BONUS=[0,1,2,3,5,10,15,20];
+const bonus=i=>(S.bonus||[])[i]||0,metBonus=()=>S.spelers.some((_,i)=>bonus(i));
 const naam=i=>(S.spelers[i]||'').trim()||`Speler ${i+1}`;
 // Eén kaart van het spel blijft over om troef te draaien, vandaar 51.
 const hoogste=()=>Math.min(13,Math.floor(51/S.spelers.length));
@@ -464,7 +473,7 @@ function verloop(){
 // Verander je hier iets aan, doe dat daar ook, anders toont het hoofdscherm een andere stand.
 const laatste=S=>(S.vorm==='op'||S.vorm==='neer'?S.max:2*S.max-1)-1;
 const punten=(S,r,i,j)=>{const b=r.bod[i],s=r.slag[i],n=S.nul>0&&!b?S.nul*r.k:0;return(S.dubbel&&j===laatste(S)?2:1)*(b===s&&r.verz!==i?n||S.goed+S.slag*s:(r.verz===i?-10:0)-(b===s?0:n||S.fout*Math.abs(b-s)))};
-const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r,j)=>t+punten(S,r,i,j),0));
+const totalen=S=>S.spelers.map((_,i)=>S.rondes.reduce((t,r,j)=>t+punten(S,r,i,j)+((S.bonus||[])[i]||0),0));
 
 // De tellingen om uit te kiezen. Welke het is volgt uit de punten zelf, zodat een potje van voor deze keuze gewoon klopt.
 const TELLING={
@@ -527,13 +536,14 @@ function render(){
 function stand(klaar){
   const T=totalen(S),top=Math.max(...T),b=$('bord'),n=S.spelers.length;
   if(b.childElementCount!==n){
-    b.innerHTML=S.spelers.map((_,i)=>`<div><div class="tn"><span class="een" hidden>1e</span><input data-n="${i}" aria-label="Naam speler ${i+1}" maxlength="20" autocomplete="off" enterkeyhint="done"></div><div class="sc getal rol"></div></div>`).join('');
+    b.innerHTML=S.spelers.map((_,i)=>`<div><div class="tn"><span class="een" hidden>1e</span><input data-n="${i}" aria-label="Naam speler ${i+1}" maxlength="20" autocomplete="off" enterkeyhint="done"></div><div class="sc getal rol"></div><div class="bon"></div></div>`).join('');
   }
   b.classList.toggle('veel',n>4);b.classList.toggle('lang',T.some(t=>String(t).length>4));
   [...b.children].forEach((el,i)=>{
     const inp=el.querySelector('input'),sc=el.querySelector('.sc');
     if(document.activeElement!==inp)inp.value=naam(i);
     el.querySelector('.een').hidden=!S.rondes.length||T[i]!==top;
+    const bon=el.querySelector('.bon');bon.hidden=!bonus(i);bon.textContent=`+${bonus(i)} per ronde`;
     rol(sc,fmt(T[i]));sc.setAttribute('aria-label',`${naam(i)}: ${fmt(T[i])}`);
   });
   const w=T.flatMap((t,i)=>t===top?[naam(i)]:[]);
@@ -584,10 +594,10 @@ function form(){
 }
 
 function lijst(){
-  $('list').classList.toggle('krap',S.spelers.length>4);
+  $('list').classList.toggle('krap',S.spelers.length>4);$('bnoot').hidden=!metBonus();
   $('kopjes').innerHTML='<th><span aria-label="Kaarten">#</span></th>'+S.spelers.map((_,i)=>`<th>${esc(naam(i))}</th>`).join('');
   $('rows').innerHTML=S.rondes.map((r,j)=>`<tr data-r="${j}" class="${j===D.ed?'sel':''}"><td><button type="button" aria-label="Ronde ${j+1} aanpassen, ${r.k} ${r.k===1?'kaart':'kaarten'}${S.dubbel&&j===laatste(S)?', telt dubbel':''}">${r.k}${S.dubbel&&j===laatste(S)?'<small>\u00d72</small>':''}</button></td>`
-    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i,j))}</b><small${i===zegt(j)?' class="eerst" aria-label="zei als eerste, '+r.bod[i]+' / '+r.slag[i]+'"':''}>${r.bod[i]} / ${r.slag[i]}</small>${r.verz===i?`<small aria-label="verzaakt">${S.spelers.length>4?'verz.':'verzaakt'}</small>`:''}</td>`).join('')+'</tr>').reverse().join('');
+    +S.spelers.map((_,i)=>`<td><b>${fmt(punten(S,r,i,j))}</b><small${i===zegt(j)?' class="eerst" aria-label="zei als eerste, '+r.bod[i]+' / '+r.slag[i]+'"':''}>${r.bod[i]} / ${r.slag[i]}</small>${r.verz===i?`<small aria-label="verzaakt">${S.spelers.length>4?'verz.':'verzaakt'}</small>`:''}${bonus(i)?`<small aria-label="plus ${bonus(i)} bonus">+${bonus(i)}${S.spelers.length>4?'':' bonus'}</small>`:''}</td>`).join('')+'</tr>').reverse().join('');
 }
 
 function opzet(){
@@ -602,19 +612,26 @@ function opzet(){
   opties($('deler'),S.spelers.map((_,i)=>[i,naam(i)]),S.deler);
   opties($('max'),Array.from({length:hoogste()-2},(_,i)=>[i+3,String(i+3)]),S.max);
   $('vorm').value=S.vorm;$('som').value=S.som?'ja':'nee';
+  $('bonus').value=S.bonus?'1':'';const bs=$('bonussen');bs.hidden=!S.bonus;
+  if(bs.childElementCount!==n)bs.innerHTML=S.spelers.map((_,i)=>`<div class="inst"><label for="bonus${i}"></label><span class="kies"><select id="bonus${i}" data-bonus="${i}"></select></span></div>`).join('');
+  [...bs.children].forEach((el,i)=>{el.querySelector('label').textContent=naam(i);opties(el.querySelector('select'),BONUS.map(v=>[v,v?`+${v}`:'Geen']),bonus(i))});
 }
 
 // Een potje dat net klaar is, telt al mee en komt in de lijst zodra je een nieuw potje begint.
-const potje=()=>({d:DATUM(S.d)?S.d:vandaag(),n:S.spelers.map((_,i)=>naam(i)),t:totalen(S),r:S.rondes.length,v:verloop().length,s:telling()});
+const potje=()=>({d:DATUM(S.d)?S.d:vandaag(),n:S.spelers.map((_,i)=>naam(i)),t:totalen(S),r:S.rondes.length,v:verloop().length,s:telling(),...(metBonus()?{b:S.spelers.map((_,i)=>bonus(i))}:{})});
+// wat iemand zelf haalde: de bonus telt mee voor de winst, maar niet voor het gemiddelde en de beste
+const zelf=(p,i)=>p.t[i]-(p.b?.[i]||0)*p.r;
 function toonOud(klaar){
   // de tabel gaat over de telling van nu: gemiddeldes van verschillende tellingen kun je niet vergelijken
   const L=klaar?[...oud,potje()]:oud,heel=p=>p.r>=p.v,tl=telling(),T=L.filter(p=>p.s?p.s===tl:tl!=='zonder'&&tl!=='skull');
   $('oudkop').textContent=`Alle potjes${tl==='gewoon'?'':tl==='eigen'?', zelf ingesteld':' '+heet(tl)}`;
-  $('oud').hidden=!L.length||(S.bezig&&!klaar)||D.ed>=0;$('wis').hidden=!oud.length;$('halfnoot').hidden=T.every(heel);
+  $('oud').hidden=!L.length||(S.bezig&&!klaar)||D.ed>=0;$('wis').hidden=!oud.length;
+  const half=T.some(p=>!heel(p)),bon=T.some(p=>p.b);$('halfnoot').hidden=!half&&!bon;
+  $('halfnoot').textContent=[half?'Gem. gaat over hele potjes.':'',bon?'Gem. en Beste zijn zonder de bonus per ronde.':''].join(' ').trim();
   if(!$('oud').hidden)eerder({lijst:L,tabel:T,
-    tel:(p,i)=>({w:p.t[i]===Math.max(...p.t),s:heel(p)?p.t[i]:0,k:heel(p)?1:0,b:p.t[i]}),
+    tel:(p,i)=>({w:p.t[i]===Math.max(...p.t),s:heel(p)?zelf(p,i):0,k:heel(p)?1:0,b:zelf(p,i)}),
     rij:r=>[r.p,r.w,r.g===null?'\u2013':fmt(Math.round(r.g)),fmt(r.b)],
-    regel:p=>[(p.s&&p.s!=='gewoon'?heet(p.s)+', ':'')+(heel(p)?`${p.r} ${p.r===1?'ronde':'rondes'}`:`${p.r} van ${p.v} rondes`),uitslag(p)]});
+    regel:p=>[(p.s&&p.s!=='gewoon'?heet(p.s)+', ':'')+(heel(p)?`${p.r} ${p.r===1?'ronde':'rondes'}`:`${p.r} van ${p.v} rondes`)+(p.b?p.n.map((n,i)=>p.b[i]?`, ${n} +${p.b[i]} per ronde`:'').join(''):''),uitslag(p)]});
 }
 
 // ---------- Bediening ----------
@@ -655,15 +672,15 @@ document.addEventListener('keydown',e=>{
   const v=S.bezig?null:$('spelers').querySelector(`input[data-n="${+e.target.dataset.n+1}"]`);
   v?v.focus():e.target.blur();
 });
-function aantal(){S.max=Math.min(S.max,hoogste());S.deler=Math.min(S.deler,S.spelers.length-1);zet()}
+function aantal(){if(S.bonus)S.bonus=S.spelers.map((_,i)=>bonus(i));S.max=Math.min(S.max,hoogste());S.deler=Math.min(S.deler,S.spelers.length-1);zet()}
 $('erbij').addEventListener('click',()=>{S.spelers.push('');aantal();$('spelers').lastElementChild.querySelector('input').focus()});
-$('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.spelers.splice(+b.dataset.weg,1);aantal()});
+$('spelers').addEventListener('click',e=>{const b=e.target.closest('[data-weg]');if(!b)return;S.spelers.splice(+b.dataset.weg,1);S.bonus?.splice(+b.dataset.weg,1);aantal()});
 // Elke volgorde heeft evenveel kans, dus ook de volgorde die er al stond. Daarom zegt de knop even dat het gebeurd is.
 // Wie er schudt blijft dezelfde plek aan tafel, en is dus ook geloot.
 let gehusseld=0;
 $('hussel').addEventListener('click',()=>{
   document.activeElement?.blur(); // het vak waar je in typt wordt anders niet bijgewerkt
-  const s=S.spelers;for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}
+  const s=S.spelers;for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];if(S.bonus)[S.bonus[i],S.bonus[j]]=[bonus(j),bonus(i)]} // de bonus verhuist mee
   zet();$('hussel').textContent='Gehusseld';clearTimeout(gehusseld);gehusseld=setTimeout(()=>{$('hussel').textContent='Husselen'},1200);
 });
 for(const k of ['deler','max','goed','slag','fout'])$(k).addEventListener('change',e=>{S[k]=+e.target.value;zet()});
@@ -677,6 +694,8 @@ $('dubbel').addEventListener('change',e=>{S.dubbel=!!e.target.value;zet()});
 $('verschil').addEventListener('click',()=>{if(!menu.open)menu.showModal();$('rt').scrollIntoView()});
 $('vorm').addEventListener('change',e=>{S.vorm=e.target.value;zet()});
 $('som').addEventListener('change',e=>{S.som=e.target.value==='ja';zet()});
+$('bonus').addEventListener('change',e=>{if(e.target.value)S.bonus=S.spelers.map(()=>0);else delete S.bonus;zet()});
+$('bonussen').addEventListener('change',e=>{S.bonus[+e.target.dataset.bonus]=+e.target.value;zet()});
 $('start').addEventListener('click',()=>{onthoud();S.bezig=true;S.rondes=[];D={nu:leeg(),ed:-1,oud:null};zet();window.scrollTo(0,0)});
 
 const gespeeld=()=>S.rondes.length>0;
